@@ -115,3 +115,5 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 - `PlaneCharge.plane_charge`: on a connected plane graph (Pegden's `PlaneFaceData`) with real and dummy vertices and no dummy–dummy edges, `4·e_RR + 6·e_RD + 32 ≤ 16·|V|`. The proof is face discharging plus Euler.
 - `CutPiece`: segment and relative-interior facts for Pegden's `PolygonalArcPointCutData`.
 - `Resolve.drawing`: resolving one crossing `x` of two vertex-disjoint edges gives an ordinary polygonal drawing on `Option W`. The new vertex is placed at `x`, the two edges are split into four pieces, and the crossing set becomes `crossingSet.erase x`.
+- `Density1.density1` (proved): the **1-planar density** `m ≤ 4(n−2)`, for drawings without adjacent crossings. Crossings are resolved one at a time (`Resolve.drawing`); the quantity `4·e_RR + 6·e_RD − 16|V|` is invariant, and `plane_charge` bounds it at the end. `KPlanarDensity` now quantifies over drawings without adjacent crossings, which is all `peel` uses.
+- `Density1.cr_ge_two_m` (proved): `cr ≥ 2m − 7(n−2)`. `chain_of''` needs only the 2-, 3- and 4-planar densities.

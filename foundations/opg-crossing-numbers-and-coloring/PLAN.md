@@ -83,3 +83,4 @@ Source: Büngener–Kaufmann, arXiv:2409.01733v2 (JGAA 29(3) 2025). The arXiv ve
 Total ≈ 70–130k lines, consistent with the audit's "extreme" rating. Recommendation: carry D5 and BK(a) as explicit hypotheses (already in this form in `bk4b_of`) and spend effort on step 1 (planarization) and step 2, which are reusable.
 Caveat: `KPlanarDensity` quantifies over all ordinary polygonal drawings. `peel` only applies it to optimal no-adjacent-crossing drawings, so it could be weakened to that class if a source theorem needs it.
 - 02:27 pushed 8cdfeb3 (Module 3: Sampling) and 7298074 (KPlanar). Module 6 not started.
+- 02:47 1-planar density proved (Density1.lean); pushing.

@@ -35,10 +35,12 @@ def IsKPlanar {G : SimpleGraph V} [Fintype G.edgeSet] (D : OrdinaryPolygonalDraw
   ∀ g, (edgeCrossings D g).card ≤ k
 
 /-- Edge density for `k`-planar graphs on the vertex type `V`: any graph with a `k`-planar
-drawing has `m ≤ c(n−2)` when `n ≥ 3`. This is a hypothesis, not an axiom. -/
+drawing in which adjacent edges do not cross has `m ≤ c(n−2)` when `n ≥ 3`. (Optimal drawings
+can be taken without adjacent crossings, by Pegden's `NoAdjacentMinimalDrawing`, so this is
+all that peeling needs.) -/
 def KPlanarDensity (V : Type*) [Fintype V] (k : ℕ) (c : ℝ) : Prop :=
   ∀ (G : SimpleGraph V) [Fintype G.edgeSet] (D : OrdinaryPolygonalDrawing G),
-    IsKPlanar D k → 3 ≤ Fintype.card V →
+    D.adjacentEdgeCrossingCount = 0 → IsKPlanar D k → 3 ≤ Fintype.card V →
       (G.edgeFinset.card : ℝ) ≤ c * ((Fintype.card V : ℝ) - 2)
 
 open Classical in
@@ -94,9 +96,9 @@ theorem peel (k : ℕ) (a b c : ℝ) (hak : a ≤ k + 1) (hn : 3 ≤ Fintype.car
   induction N using Nat.strong_induction_on with
   | _ N ih =>
   intro G _ hN
-  obtain ⟨D, hD, -⟩ := NoAdjacentMinimalDrawing G
+  obtain ⟨D, hD, hadj⟩ := NoAdjacentMinimalDrawing G
   by_cases hk : IsKPlanar D k
-  · have hm := hdens G D hk hn
+  · have hm := hdens G D hadj hk hn
     have hb := hbase G
     rw [hN] at hm hb
     have h0 : 0 ≤ (k : ℝ) + 1 - a := by linarith
@@ -162,7 +164,7 @@ lemma crossingSet_empty_of_zero {G : SimpleGraph V} [Fintype G.edgeSet]
 This is Pegden's connected bound `ConnectedPlanarEdgeBound` applied component by component. -/
 theorem density0 : KPlanarDensity V 0 3 := by
   classical
-  intro G _ D hD hn
+  intro G _ D _ hD hn
   have hD0 := crossingSet_empty_of_zero D hD
   have hcomp : ∀ c : G.ConnectedComponent,
       (G.induce c.supp).edgeFinset.card ≤ budget (Fintype.card c.supp) := by
