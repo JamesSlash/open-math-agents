@@ -184,6 +184,8 @@ lemma DeleteEdgeInheritedFaceData {V : Type*} [Fintype V] (G : SimpleGraph V)
       clockwiseNext_first_after := B.clockwiseNext_first_after
       clockwiseNext_eq_self_iff_isolated := B.clockwiseNext_eq_self_iff_isolated
       clockwiseNext_transitive := B.clockwiseNext_transitive
+      germDirection_ray_distinct := B.germDirection_ray_distinct
+      clockwiseNext_antipodal_halfPlane := B.clockwiseNext_antipodal_halfPlane
       successor := B.successor
       successor_tail := B.successor_tail
       successor_eq_clockwiseNext := B.successor_eq_clockwiseNext

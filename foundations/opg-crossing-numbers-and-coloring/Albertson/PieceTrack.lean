@@ -267,6 +267,8 @@ structure PState {V : Type u} [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet
   vp_real : ∀ v, DH.vertexPlacement (ι v) = D.vertexPlacement v
   img : OrdinaryDrawingImage H DH = OrdinaryDrawingImage G D
   conn : G.Connected → H.Connected
+  dummy_pos : ∀ w, w ∉ Set.range ι → ∀ e : H.edgeFinset, w ∈ e.1 →
+    DH.vertexPlacement w ∈ (D.edgeArc (own e)).relativeInterior
 
 attribute [instance] PState.fW PState.fH
 
@@ -296,6 +298,7 @@ def PState.init (hG : Good D) : PState G D where
   vp_real := fun _ => rfl
   img := rfl
   conn := id
+  dummy_pos := fun w hw => (hw ⟨w, rfl⟩).elim
 
 
 /-- One resolution step preserves the invariants. -/
@@ -424,7 +427,18 @@ theorem PState.step (hG : Good D) (S : PState G D) (hne : S.DH.crossingSet.Nonem
       · intro h; exact ⟨by rw [h]; exact hf, h⟩
     vp_real := fun v => by rw [hD1]; exact S.vp_real v
     img := by rw [hD1, image_resolve]; exact S.img
-    conn := fun hc => Density1.connected' (S.conn hc) }, ?_⟩
+    conn := fun hc => Density1.connected' (S.conn hc)
+    dummy_pos := by
+      intro w hw e he
+      rw [hD1]
+      rcases w with _ | w
+      · show x ∈ _
+        rcases none_owner he with h | h
+        · simp only [own']; rw [h]; exact S.relint_sub g₁ hx₁
+        · simp only [own']; rw [h]; exact S.relint_sub g₂ hx₂
+      · have hw' : w ∉ Set.range S.ι := by
+          rintro ⟨v, rfl⟩; exact hw ⟨v, rfl⟩
+        exact S.dummy_pos w hw' _ (some_mem_owner he) }, ?_⟩
   show D1.crossingSet.card + 1 = _
   rw [hcs]; exact card_erase_add_one hx
 

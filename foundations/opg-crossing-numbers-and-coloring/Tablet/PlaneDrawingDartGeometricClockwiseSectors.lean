@@ -1,3 +1,4 @@
+import Tablet.AntipodalNextHalfPlane
 import Mathlib.Tactic
 import Tablet.CrossingFreeEdgeInteriorDisjoint
 import Tablet.DartSuccessorFromLocalClockwiseNext
@@ -459,6 +460,18 @@ lemma PlaneDrawingDartGeometricClockwiseSectors {V : Type*} [Fintype V]
         rw [clockwiseNext_eq_of_nonempty v hv]
         obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, htr⟩ := localSector_spec v hv
         exact htr d e
+      germDirection_ray_distinct := by
+        intro v d e h
+        have hv : Nonempty {d : G.Dart // d.toProd.1 = v} := ⟨d⟩
+        exact hposRayDistinct v h
+      clockwiseNext_antipodal_halfPlane := by
+        intro v d hanti e a b he
+        have hv : Nonempty {d : G.Dart // d.toProd.1 = v} := ⟨d⟩
+        rw [clockwiseNext_eq_of_nonempty v hv] at hanti
+        obtain ⟨-, -, -, -, -, -, -, hsec, -, -, hdisj, -, -⟩ := localSector_spec v hv
+        exact AntipodalNextHalfPlane (D.vertexPlacement v) (localDiskRadius v)
+          (germDirection v) (hgermDirection_ne_zero v) (localClockwiseNext v hv) d
+          (localSector v hv d) (hsec d) (hlocalDiskRadius_pos v) (hdisj d) hanti e a b he
       successor := successor
       successor_tail := hsuccessor_tail
       successor_eq_clockwiseNext := hsuccessor_eq_clockwiseNext

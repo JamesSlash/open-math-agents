@@ -1,3 +1,4 @@
+import Tablet.PlanarRot90
 import Tablet.OrdinaryPolygonalDrawing
 import Tablet.OrdinaryDrawingImage
 import Tablet.DrawingFaceComponent
@@ -96,6 +97,15 @@ structure PlaneFaceData {V : Type*} [Fintype V] (G : SimpleGraph V)
   clockwiseNext_transitive :
     ∀ (v : V) (d e : {d : G.Dart // d.toProd.1 = v}),
       ∃ n : ℕ, ((clockwiseNext v) ^ n) d = e
+  germDirection_ray_distinct :
+    ∀ (v : V) (d e : {d : G.Dart // d.toProd.1 = v}),
+      (∃ t : ℝ, 0 < t ∧ germDirection v e = t • germDirection v d) → d = e
+  clockwiseNext_antipodal_halfPlane :
+    ∀ (v : V) (d : {d : G.Dart // d.toProd.1 = v}),
+      (∃ t : ℝ, 0 < t ∧ germDirection v (clockwiseNext v d) = (-t) • germDirection v d) →
+      ∀ (e : {d : G.Dart // d.toProd.1 = v}) (a b : ℝ),
+        germDirection v e = a • germDirection v d + b • PlanarRot90 (germDirection v d) →
+        0 ≤ b
   successor : Equiv.Perm G.Dart
   successor_tail : ∀ d : G.Dart, (successor d).toProd.1 = d.toProd.2
   successor_eq_clockwiseNext :

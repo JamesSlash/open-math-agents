@@ -135,3 +135,26 @@ Caveat: `KPlanarDensity` quantifies over all ordinary polygonal drawings. `peel`
 ### 03:48 Option (B) chosen: the full programme, in layers
 - Layers: L1 cleanification and extremal choice; L2 alternation (expose the angle construction); L3 multigraph encoding; L4 Jordan-region lemmas (reuse Begué); L5 the Binucci et al. Thm 4 case analysis.
 - **L1 DONE** (Clean.lean): `clean_of` (Pegden's cleanification keeps the drawing good and k-planar and does not add crossings) and `exists_extremal` (a supergraph with the most edges, then a clean, edge-maximal, crossing-minimal good k-planar drawing). Axioms: propext, choice, Quot.sound.
+
+### 04:07 Switch: a cheaper sound discharging route (layers L3 and L4 dropped)
+A local discharging argument proves `m ≤ 5(n−2)` for clean 2-planar good drawings without edge-maximality, multigraphs or Jordan regions. Following the instruction "if a cheaper sound route shows up, document it and switch", L3 (multigraph encoding), L4 (region lemmas) and the edge-maximal setup are no longer needed for 2-planar. Clean.lean and Chord.lean stay useful for 3-planar.
+- Charge per orbit (units of 1/15): ε(O) = 15|O| + 9v(O) − 60. The target ε ≥ 0 gives 0.4·#real-tail darts ≤ 4n − 8, so m ≤ 5n − 10.
+- Rules:
+  - R1: a 0-real triangle T0 takes 5 through each side.
+  - R2: a 1-real triangle T1 takes 6 through its dummy–dummy side.
+  - R3: a DDD corner at a dummy z takes 3 from the face at the opposite corner of z.
+- Facts used:
+  - Alternation (L2, proved).
+  - In a 2-planar drawing each owner edge has ≤ 3 pieces and ≤ 2 dummies.
+  - Hence the opposite corner of a DDD corner is RDR.
+  - The face across a T0 side contains two distinct real endpoints, because the two owners cross so they share no endpoint.
+  - The face across the DD side of a T1 is not a triangle: otherwise one owner would have 4 pieces.
+  - In a 0-real quadrilateral, two opposite sides cannot both be demanded: otherwise the two owners would share both endpoints.
+- Accounting: per dummy position, 0.4·[DD side] (split between the two ends) − 0.2·[DDD] + 0.2·[RDR] = 0.2 exactly. So a general face keeps ≥ 24v + 12d − 60 ≥ 0 when 2v + d ≥ 5. The cases T0, T1 and the 0-real quad are handled by the facts above. Orbits of size ≤ 2 are impossible when H is connected and n ≥ 3. The pentagram configuration is exactly tight.
+- Credit: the scheme is a simplification in the spirit of Pach–Tóth and Binucci et al. (arXiv 2308.13401, Thm 4). It is credited in the README.
+- 04:07 **L2 DONE** (Alternation.lean; axioms clean).
+  - Two new PlaneFaceData fields, `germDirection_ray_distinct` and `clockwiseNext_antipodal_halfPlane`, are backported through Pegden's structures. The new Tablet/AntipodalNextHalfPlane.lean says that if the next germ is the opposite ray, the sector is a half-disk, so no ray lies on its clockwise side.
+  - PState has a new field `dummy_pos`: a dummy's position lies in the relative interior of each owner's arc.
+  - `arc_local`: near an interior point of a segment, the arc is that segment.
+  - `germ_parallel`: germs at a dummy are parallel to the owner's segment.
+  - `alternation`: in a clean drawing, clockwiseNext at a dummy always switches owner.

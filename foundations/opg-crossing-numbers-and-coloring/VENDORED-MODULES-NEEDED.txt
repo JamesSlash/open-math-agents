@@ -635,3 +635,4 @@ Tablet.TwoCirclesIntersectionsAtMostTwo
 Tablet.TwoPointFiberSurjectiveCard
 Tablet.TwoSegmentPolygonalArc
 Tablet.CyclicAngleSuccessorTransitive
+Tablet.AntipodalNextHalfPlane
