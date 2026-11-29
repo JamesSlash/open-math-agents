@@ -11,3 +11,4 @@ import AlbertsonComb.Terminal2
 import AlbertsonComb.Dirac1
 import AlbertsonComb.Dirac2
 import AlbertsonComb.Dirac3
+import AlbertsonComb.E6

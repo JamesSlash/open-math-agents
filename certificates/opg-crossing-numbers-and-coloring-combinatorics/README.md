@@ -29,11 +29,13 @@ so everything here is built from scratch on `SimpleGraph`. Not an upstream submi
   A. Kostochka, *Sparse color-critical graphs* (lecture notes, 2016), Thm 3: minimal counterexample,
   identification graph H(G;y,z) and its critical subgraph G* (`glue_package`), Dirac's
   (k−1)-edge-connectivity (`IsCritical.cut_ge`, via a cyclic colour shift), Cases 1–2.
+* `E6.lean`: **Gallai's edge bound (E6; Sadhu Lemma 2.4 second part)** `gallai_edge'`:
+  k-critical ⇒ 2m ≥ (k−1)n + (n−k)(2k−n) − 2 (we get it for all n; equivalently `compl_edges_le`:
+  m(Hᶜ) ≤ (n−k)² + 1). Proof: split along components of Hᶜ; factor with n_C ≠ 2k_C−1 by min degree,
+  n_C = 2k_C−1 by `dirac` (k_C ≥ 4) or min degree (k_C ≤ 3); then Σ(p_C² + [p_C>0]) ≤ (Σp_C)² + 1.
 
 ## Remaining
-* Gallai edge bound E6 (k+2 ≤ n ≤ 2k−1), now unblocked: induction over the Gallai join, with `dirac`
-  for indecomposable factors of order 2k_i − 1.
 * L3.1, C3.2, T3.4 (module 4).
 
 ## Build
-`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.
+`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3 E6` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.
