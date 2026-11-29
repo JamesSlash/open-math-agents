@@ -83,3 +83,15 @@ three distinct concyclic points being affinely independent).
 (cut points as new vertices), its straight-line `GeometricArcDrawing` (`geo`), the
 subdivision structure (`subdiv`), and `noSelfCross` (Pegden's strong replacement of `geo`
 has no self-crossing subdivided edges).
+
+## Bridge: the crossing lemma for our `crossingNumber` (complete)
+`Albertson/Bridge.lean`:
+* `PF.localPairCount_le`: local pair count of the straight-line drawing ≤ `crossingCount D`.
+* `exists_ordinary_le`: every `Drawing G` yields an `OrdinaryPolygonalDrawing G` with no more crossings.
+* `CrossingNumber_le_crossingNumber`: Pegden's `CrossingNumber G ≤ crossingNumber G`.
+* `crossingNumber_ge_cubic`: for `n ≥ 1`, `m ≥ 4n`: `crossingNumber G ≠ ⊤` and
+  `m³ / (100 n²) ≤ crossingNumber G`.
+All depend only on `propext, Classical.choice, Quot.sound` (`#print axioms` in the file).
+Crossing lemma and polygonal replacement: Pegden / Trellis crossing-consequences; polygonal
+redrawing: Begué's schoenflies-lean. Import closure (VENDORED-MODULES-NEEDED.txt): ~7.4 MB,
+over the 4096 KiB single-file cap; pruning/minification not done yet.
