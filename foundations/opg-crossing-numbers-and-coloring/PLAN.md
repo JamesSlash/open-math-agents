@@ -388,3 +388,8 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   ≤1/6 one real end, 0 real–real) and `ch5_gen : ch₅(f) ≥ 2|f|/3 + |V(f)| − 4` (scaled ×3).
   Hence Prop 2.13 reduces to: 0-triangles, 0-quadrilaterals, 1-triangles, 1-quadrilaterals.
   Next: those four cases (1-triangles: Prop 2.9 + Step 4(a)/(b); 1-quads: Prop 2.11).
+- DONE `Albertson/AckTri.lean`: Prop 2.13 for 0-triangles (`ch5_tri0`), 0-quadrilaterals
+  (`ch5_q0`) and 1-triangles (`ch5_tri1`: Prop 2.9 + rule 4(a)/(b) via `s4_one`, then Step 5).
+  `q1_vals` (`ch₃` of a 1-quad ∈ {0,1/3,2/3}), `nb_tail_ge`/`nb_head_ge`. Axioms std only.
+  Remaining for Prop 2.13: 1-quadrilaterals (Prop 2.11; uses min degree ≥ 7 — available in
+  `AckCore`, must be added as a `PMap` hypothesis). Then Step 6.
