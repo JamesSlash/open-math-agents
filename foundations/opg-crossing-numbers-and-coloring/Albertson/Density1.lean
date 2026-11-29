@@ -384,7 +384,7 @@ lemma sum_budget4_le {ι : Type*} [Fintype ι] (n : ι → ℕ) (hN : 3 ≤ ∑ 
 /-- **1-planar density** (proved): a graph with a 1-planar drawing without adjacent crossings
 has `m ≤ 4(n−2)`. -/
 theorem density1 {V : Type u} [Fintype V] : KPlanarDensity V 1 4 := by
-  intro G _ D hadj h1 hn
+  intro G _ D hadj _ h1 hn
   have hcomp : ∀ c : G.ConnectedComponent,
       (G.induce c.supp).edgeFinset.card ≤ budget4 (Fintype.card c.supp) := by
     intro c

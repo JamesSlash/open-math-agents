@@ -1,5 +1,6 @@
 import Albertson.Sampling
 import Albertson.EulerBound
+import Albertson.GoodDrawing
 
 /-!
 # k-planar drawings and the edge-peeling lemma
@@ -34,13 +35,20 @@ def IsKPlanar {G : SimpleGraph V} [Fintype G.edgeSet] (D : OrdinaryPolygonalDraw
     (k : ℕ) : Prop :=
   ∀ g, (edgeCrossings D g).card ≤ k
 
+/-- Two distinct edges share at most one interior point (no lenses). Together with
+`adjacentEdgeCrossingCount = 0` this says the drawing is *good*. -/
+def LensFree {G : SimpleGraph V} [Fintype G.edgeSet] (D : OrdinaryPolygonalDrawing G) : Prop :=
+  ∀ e f : G.edgeFinset, e ≠ f → ∀ x y : EuclideanSpace ℝ (Fin 2),
+    x ∈ (D.edgeArc e).relativeInterior → x ∈ (D.edgeArc f).relativeInterior →
+    y ∈ (D.edgeArc e).relativeInterior → y ∈ (D.edgeArc f).relativeInterior → x = y
+
 /-- Edge density for `k`-planar graphs on the vertex type `V`: any graph with a `k`-planar
-drawing in which adjacent edges do not cross has `m ≤ c(n−2)` when `n ≥ 3`. (Optimal drawings
+good drawing (adjacent edges do not cross, two edges cross at most once) has `m ≤ c(n−2)` when `n ≥ 3`. (Optimal drawings
 can be taken without adjacent crossings, by Pegden's `NoAdjacentMinimalDrawing`, so this is
 all that peeling needs.) -/
 def KPlanarDensity (V : Type*) [Fintype V] (k : ℕ) (c : ℝ) : Prop :=
   ∀ (G : SimpleGraph V) [Fintype G.edgeSet] (D : OrdinaryPolygonalDrawing G),
-    D.adjacentEdgeCrossingCount = 0 → IsKPlanar D k → 3 ≤ Fintype.card V →
+    D.adjacentEdgeCrossingCount = 0 → LensFree D → IsKPlanar D k → 3 ≤ Fintype.card V →
       (G.edgeFinset.card : ℝ) ≤ c * ((Fintype.card V : ℝ) - 2)
 
 open Classical in
@@ -98,7 +106,8 @@ theorem peel (k : ℕ) (a b c : ℝ) (hak : a ≤ k + 1) (hn : 3 ≤ Fintype.car
   intro G _ hN
   obtain ⟨D, hD, hadj⟩ := NoAdjacentMinimalDrawing G
   by_cases hk : IsKPlanar D k
-  · have hm := hdens G D hadj hk hn
+  · have hm := hdens G D hadj
+      (fun _ _ hef _ _ a b c d => GoodDrawing.lens_free D hD hef a b c d) hk hn
     have hb := hbase G
     rw [hN] at hm hb
     have h0 : 0 ≤ (k : ℝ) + 1 - a := by linarith
@@ -164,7 +173,7 @@ lemma crossingSet_empty_of_zero {G : SimpleGraph V} [Fintype G.edgeSet]
 This is Pegden's connected bound `ConnectedPlanarEdgeBound` applied component by component. -/
 theorem density0 : KPlanarDensity V 0 3 := by
   classical
-  intro G _ D _ hD hn
+  intro G _ D _ _ hD hn
   have hD0 := crossingSet_empty_of_zero D hD
   have hcomp : ∀ c : G.ConnectedComponent,
       (G.induce c.supp).edgeFinset.card ≤ budget (Fintype.card c.supp) := by
@@ -206,6 +215,25 @@ theorem chain_of' (hn : 3 ≤ Fintype.card V) (h1 : KPlanarDensity V 1 4)
     (5 : ℝ) * G.edgeFinset.card - 47 / 2 * ((Fintype.card V : ℝ) - 2) ≤ CrossingNumber G :=
   chain_of hn density0 h1 h2 h3 h4 G
 
+/-- Lens-freeness in terms of per-edge crossing sets. -/
+theorem lens_free_card {G : SimpleGraph V} [Fintype G.edgeSet] (D : OrdinaryPolygonalDrawing G)
+    (hmin : D.crossingSet.card = CrossingNumber G) {e f : G.edgeFinset} (hef : e ≠ f) :
+    (edgeCrossings D e ∩ edgeCrossings D f).card ≤ 1 := by
+  rw [Finset.card_le_one]
+  intro a ha b hb
+  simp only [edgeCrossings, Finset.mem_inter, Finset.mem_filter] at ha hb
+  exact GoodDrawing.lens_free D hmin hef ha.1.2 ha.2.2 hb.1.2 hb.2.2
+
+/-- **Good-drawing normalisation.** Every graph has a crossing-minimal drawing in which adjacent
+edges do not cross and any two edges cross at most once. -/
+theorem exists_good_minimal (G : SimpleGraph V) [Fintype G.edgeSet] :
+    ∃ D : OrdinaryPolygonalDrawing G, D.crossingSet.card = CrossingNumber G ∧
+      D.adjacentEdgeCrossingCount = 0 ∧
+      ∀ e f : G.edgeFinset, e ≠ f →
+        (edgeCrossings D e ∩ edgeCrossings D f).card ≤ 1 := by
+  obtain ⟨D, hD, -⟩ := NoAdjacentMinimalDrawing G
+  exact ⟨D, hD, GoodDrawing.minimal_no_adj D hD, fun e f hef => lens_free_card D hD hef⟩
+
 end OMA.AlbertsonFoundations.KPlanar
 
 #print axioms OMA.AlbertsonFoundations.KPlanar.peel
@@ -214,3 +242,4 @@ end OMA.AlbertsonFoundations.KPlanar
 #print axioms OMA.AlbertsonFoundations.KPlanar.density0
 #print axioms OMA.AlbertsonFoundations.KPlanar.cr_ge_m_sub
 #print axioms OMA.AlbertsonFoundations.KPlanar.chain_of'
+#print axioms OMA.AlbertsonFoundations.KPlanar.exists_good_minimal

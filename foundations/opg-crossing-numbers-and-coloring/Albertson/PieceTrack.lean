@@ -212,6 +212,29 @@ lemma piece_sum (D1 : OrdinaryPolygonalDrawing (H' H g₁.1 g₂.1))
         (fun h => hg (Or.inr (Subtype.ext h))) hr
     rw [erase_eq_of_notMem hx]
 
+/-- Resolving a crossing does not change the drawn point set. -/
+lemma image_resolve :
+    OrdinaryDrawingImage _ (Resolve.drawing D hx₁ hx₂ h12 hdisj) = OrdinaryDrawingImage H D := by
+  ext p
+  unfold OrdinaryDrawingImage
+  simp only [Set.mem_union, Set.mem_range, Set.mem_iUnion]
+  constructor
+  · rintro (⟨w, rfl⟩ | ⟨e, he⟩)
+    · rcases w with _ | w
+      · exact Or.inr ⟨g₁, (PA.mem_carrier_iff _).mpr (Or.inl hx₁)⟩
+      · exact Or.inl ⟨w, rfl⟩
+    · exact Or.inr ⟨_, arc_carrier D hx₁ hx₂ e he⟩
+  · rintro (⟨w, rfl⟩ | ⟨f, hf⟩)
+    · exact Or.inl ⟨some w, rfl⟩
+    · obtain ⟨u, v, -, -, hs, ht⟩ := ends D f
+      rcases (PA.mem_carrier_iff _).mp hf with hr | rfl | rfl
+      · by_cases hpx : p = x
+        · exact Or.inl ⟨none, hpx.symm⟩
+        · obtain ⟨e, -, he⟩ := lift D hx₁ hx₂ h12 hdisj f hr hpx
+          exact Or.inr ⟨e, (PA.mem_carrier_iff _).mpr (Or.inl he)⟩
+      · exact Or.inl ⟨some u, hs.symm⟩
+      · exact Or.inl ⟨some v, ht.symm⟩
+
 end Cr
 
 
@@ -241,6 +264,8 @@ structure PState {V : Type u} [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet
   card_W : Fintype.card W + DH.crossingSet.card = Fintype.card V + D.crossingSet.card
   fiber : ∀ g, ∑ e ∈ univ.filter (fun e => own e = g), (1 + (edgeCrossings DH e).card) =
     1 + (edgeCrossings D g).card
+  vp_real : ∀ v, DH.vertexPlacement (ι v) = D.vertexPlacement v
+  img : OrdinaryDrawingImage H DH = OrdinaryDrawingImage G D
 
 attribute [instance] PState.fW PState.fH
 
@@ -267,6 +292,8 @@ def PState.init (hG : Good D) : PState G D where
   fiber := by
     intro g
     rw [show (univ.filter fun e : G.edgeFinset => id e = g) = {g} by ext; simp, sum_singleton]
+  vp_real := fun _ => rfl
+  img := rfl
 
 
 /-- One resolution step preserves the invariants. -/
@@ -392,7 +419,9 @@ theorem PState.step (hG : Good D) (S : PState G D) (hne : S.DH.crossingSet.Nonem
       simp only [mem_filter, mem_univ, true_and, own'] at hf ⊢
       constructor
       · exact fun h => h.2
-      · intro h; exact ⟨by rw [h]; exact hf, h⟩ }, ?_⟩
+      · intro h; exact ⟨by rw [h]; exact hf, h⟩
+    vp_real := fun v => by rw [hD1]; exact S.vp_real v
+    img := by rw [hD1, image_resolve]; exact S.img }, ?_⟩
   show D1.crossingSet.card + 1 = _
   rw [hcs]; exact card_erase_add_one hx
 

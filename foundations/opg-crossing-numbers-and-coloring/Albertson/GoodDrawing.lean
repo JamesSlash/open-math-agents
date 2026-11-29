@@ -1,5 +1,5 @@
 import Albertson.Unresolve
-import Albertson.KPlanar
+import Albertson.Sampling
 
 /-!
 # Good-drawing normalisation (closes audit gap G1)
@@ -75,26 +75,6 @@ theorem lens_free (D : OrdinaryPolygonalDrawing G) (hmin : D.crossingSet.card = 
   have hCN := Sampling.crossingNumber_le_card (Unresolve.drawing D3 hadj3 hdisj hef)
   omega
 
-/-- Lens-freeness in terms of per-edge crossing sets. -/
-theorem lens_free_card (D : OrdinaryPolygonalDrawing G)
-    (hmin : D.crossingSet.card = CrossingNumber G) {e f : G.edgeFinset} (hef : e ≠ f) :
-    (KPlanar.edgeCrossings D e ∩ KPlanar.edgeCrossings D f).card ≤ 1 := by
-  rw [Finset.card_le_one]
-  intro a ha b hb
-  simp only [KPlanar.edgeCrossings, Finset.mem_inter, Finset.mem_filter] at ha hb
-  exact lens_free D hmin hef ha.1.2 ha.2.2 hb.1.2 hb.2.2
-
-/-- **Good-drawing normalisation.** Every graph has a crossing-minimal drawing in which adjacent
-edges do not cross and any two edges cross at most once. -/
-theorem exists_good_minimal (G : SimpleGraph V) [Fintype G.edgeSet] :
-    ∃ D : OrdinaryPolygonalDrawing G, D.crossingSet.card = CrossingNumber G ∧
-      D.adjacentEdgeCrossingCount = 0 ∧
-      ∀ e f : G.edgeFinset, e ≠ f →
-        (KPlanar.edgeCrossings D e ∩ KPlanar.edgeCrossings D f).card ≤ 1 := by
-  obtain ⟨D, hD, -⟩ := NoAdjacentMinimalDrawing G
-  exact ⟨D, hD, minimal_no_adj D hD, fun e f hef => lens_free_card D hD hef⟩
-
 end OMA.AlbertsonFoundations.GoodDrawing
 
 #print axioms OMA.AlbertsonFoundations.GoodDrawing.lens_free
-#print axioms OMA.AlbertsonFoundations.GoodDrawing.exists_good_minimal

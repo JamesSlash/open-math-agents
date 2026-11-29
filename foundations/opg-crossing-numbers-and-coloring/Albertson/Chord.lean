@@ -368,5 +368,13 @@ theorem density_of_maximal (k : ℕ) (c : ℝ)
     exact SimpleGraph.edgeSet_mono hle he
   exact le_trans (by exact_mod_cast hsub) (h G' D' hg' hk' hm' hn)
 
+/-- `KPlanarDensity` from the edge-maximal case. -/
+theorem kdensity_of_maximal (k : ℕ) (c : ℝ)
+    (h : ∀ (G : SimpleGraph V) [Fintype G.edgeSet] (D : OrdinaryPolygonalDrawing G),
+      Good D → IsKPlanar D k → EdgeMaximal D → 3 ≤ Fintype.card V →
+        (G.edgeFinset.card : ℝ) ≤ c * ((Fintype.card V : ℝ) - 2)) :
+    KPlanarDensity V k c :=
+  fun G _ D h0 hl hk hn => density_of_maximal k c h G D ⟨h0, hl⟩ hk hn
+
 end OMA.AlbertsonFoundations.Chord
 
