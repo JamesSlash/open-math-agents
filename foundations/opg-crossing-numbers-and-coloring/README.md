@@ -172,3 +172,9 @@ The proof goes in four steps:
 The local discharging is a simplification in the spirit of the discharging proofs of Pach–Tóth and of Binucci, Büngener, Di Battista, Didimo, Dujmović, Hong, Kaufmann, Liotta, Morin and Tappini ("Min-k-planar drawings of graphs", arXiv 2308.13401, Thm 4). Credit for the method goes to them.
 
 `Density2.chain_of'''` is the density chain with the 0-, 1- and 2-planar inputs discharged. #print axioms: propext, Classical.choice, Quot.sound.
+
+Sanity checks (`Albertson/Sanity2.lean`):
+- `K3_instance`: a real drawing of `K₃` meets every hypothesis of `KPlanarDensity · 2 ·`, and `density2` applies to it.
+- `cr_ge_three_m`: `cr(G) ≥ 3m − 12(n−2)` for every simple graph with `n ≥ 3`, with no hypotheses (`density2` used through `peel`, whose crossing-minimal drawings supply the good-drawing hypotheses). `chain_of'''` passes `density2` to `peel` with the constant 5 unchanged.
+
+Scope: `KPlanarDensity` quantifies over *good* drawings (adjacent edges do not cross, two edges cross at most once). That is all the peel needs, since it only ever applies the density to crossing-minimal drawings. The statement "every graph with *some* 2-planar drawing has `m ≤ 5(n−2)`" would also need a redrawing that removes bad crossings without breaking 2-planarity. That is not formalized and not needed for the chain.
