@@ -66,3 +66,9 @@ No file in the package (Schoenflies 44 + Tablet 495 + Albertson modules, ~133k l
 lake exe cache get
 lake build Albertson.PlanarBridge Albertson.EulerBound
 ```
+
+## PolyFamily (step C1)
+`Albertson/PolyFamily.lean`: `exists_polyFamily` glues the polygonal pieces of the planarization
+(Begué's polygonal redrawing) into one simple polygonal arc per edge, oriented between the
+vertex images; two arcs meet only at common vertices, and a common non-vertex point is a
+crossing of the original drawing. Axioms: propext, Classical.choice, Quot.sound.
