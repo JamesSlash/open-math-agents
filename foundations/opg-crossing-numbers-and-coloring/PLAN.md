@@ -351,3 +351,10 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   the AckCore hypotheses (no cut vertex, no crossing 2-edge cut, δ > 0, Euler), no face of
   `toPMap S P` repeats a vertex. Axioms: propext, choice, Quot.sound.
   Next: wedges for Local 4 (generalise `Trails` tau/strt/no3q; Obs 2.3), then Steps 1–6.
+- DONE (7:02 AM) `Albertson/Wedge.lean`: **Ackerman Obs. 2.3**. Wedge = iteration of the bijection
+  `T = succ² ∘ rev` until leaving `0`-quadrilaterals (`wj`, `wend`); termination by periodicity
+  (no crossing count needed). `wend_inj`: distinct non-`0`-quad darts have distinct wedge-neighbour
+  darts. `wend_size`: for a triangle edge joining two crossings, the wedge-neighbour has size ≥ 5
+  or is a quadrilateral with a real vertex (monotone potential along `eₓ` + `once`/`adj`/`NoParX`).
+  (`FaceWalk.head_rev` renamed `head_rev'` to avoid a clash with `Trails.head_rev`.)
+  Next: the charge-flow framework (conservation) + Steps 1–3, Obs 2.4/2.5, Prop 2.6–2.8.

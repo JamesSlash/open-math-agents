@@ -31,7 +31,7 @@ lemma av_rev (w : M.W) (d : M.D) : Relation.EqvGen (M.avoid w) d (M.rev d) :=
 lemma av_rot (w : M.W) (d : M.D) (h : M.tail d ≠ w) : Relation.EqvGen (M.avoid w) d (M.rot d) :=
   Relation.EqvGen.rel _ _ (Or.inr ⟨h, rfl⟩)
 
-lemma head_rev (d : M.D) : M.head (M.rev d) = M.tail d := by
+lemma head_rev' (d : M.D) : M.head (M.rev d) = M.tail d := by
   unfold head; rw [M.rev_rev]
 
 lemma walk_up (hst : ∀ d, ¬ M.real (M.tail d) → M.own (M.rot (M.rot d)) = M.own d)
@@ -56,7 +56,7 @@ lemma walk_up (hst : ∀ d, ¬ M.real (M.tail d) → M.own (M.rot (M.rot d)) = M
   have hown : M.own d' = g := by rw [hd', hst _ hr, M.own_rev, hg]
   have ht' : M.tail d' = M.head d := by rw [hd', M.tail_rot, M.tail_rot]; rfl
   have hmono := hm (M.rev d) hr (by rw [M.own_rev, hg])
-  rw [head_rev, hrt] at hmono
+  rw [head_rev', hrt] at hmono
   have hup : t (M.tail d') < t (M.head d') := by
     rw [ht']
     by_contra hc; push Not at hc
