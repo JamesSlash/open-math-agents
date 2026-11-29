@@ -123,3 +123,9 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 - `GoodDrawing.minimal_no_adj`: in a crossing-minimal drawing, adjacent edges do not cross (from Pegden's `AdjacentEdgeTailFreeReroute`).
 - `GoodDrawing.lens_free` / `lens_free_card`: in a crossing-minimal drawing, two distinct edges cross at most once. Proof: resolve one crossing, so the second becomes an adjacent crossing; reroute it; unresolve. This gives fewer crossings than the minimum.
 - `GoodDrawing.exists_good_minimal`: every graph has a crossing-minimal good drawing.
+
+## Full planarization of good drawings (`Albertson/PlanarizeGood.lean`)
+- `good_resolve`: resolving a crossing of a good drawing (no adjacent crossings, pairs cross at most once) gives a good drawing.
+- `degree_some` / `degree_none`: after resolution, old vertices keep their degree and the new vertex has degree 4.
+- `planarize`: a good drawing with `N` crossings becomes a plane drawing (empty crossing set) of a graph on `|W| + N` vertices. Original vertices keep their degrees and new vertices have degree 4. `planar_edges` gives `|E(P)| = m + 2N`.
+- `planarize_minimal`: the same for a crossing-minimal drawing of any graph, with `N = CrossingNumber G`.
