@@ -474,6 +474,7 @@ def dumOf (e : M.E) : Finset M.W :=
 /-- The local axioms. -/
 structure Local (k : ℕ) : Prop where
   deg4 : ∀ d, ¬ M.real (M.tail d) → (univ.filter fun d' => M.tail d' = M.tail d).card = 4
+  dummy_used : ∀ w, ¬ M.real w → ∃ d, M.tail d = w
   rot_cyc : ∀ d d', M.tail d = M.tail d' → M.rot.SameCycle d d'
   alt : ∀ d, ¬ M.real (M.tail d) → M.own (M.rot d) ≠ M.own d
   straight : ∀ d, ¬ M.real (M.tail d) → M.own (M.rot (M.rot d)) = M.own d
@@ -482,6 +483,7 @@ structure Local (k : ℕ) : Prop where
   once : ∀ e f, e ≠ f → (M.dumOf e ∩ M.dumOf f).card ≤ 1
   adj : ∀ e f, e ≠ f → (∃ d d', M.real (M.tail d) ∧ M.tail d = M.tail d' ∧ M.own d = e ∧
     M.own d' = f) → Disjoint (M.dumOf e) (M.dumOf f)
+  ends : ∀ e, (univ.filter fun d => M.real (M.tail d) ∧ M.own d = e).card = 2
 
 section InsLocal
 
@@ -530,7 +532,7 @@ lemma ins_local {k : ℕ} (hL : M.Local k) : (M.ins hab).Local k := by
     fun z hz => by
       obtain ⟨d, rfl⟩ := ins_tail_real_new M ra rb z hz
       exact ⟨d, rfl, hz⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro z hz
     obtain ⟨d, rfl, hd⟩ := tailD z hz
     rw [← hL.deg4 d hd]
@@ -545,6 +547,9 @@ lemma ins_local {k : ℕ} (hL : M.Local k) : (M.ins hab).Local k := by
       obtain ⟨d', rfl, -⟩ := tailD z' (by rw [h]; exact hd)
       exact ⟨d', h, rfl⟩
     · rintro ⟨d', h, rfl⟩; exact h
+  · intro w hw
+    obtain ⟨d, hd⟩ := hL.dummy_used w hw
+    exact ⟨some (some d), hd⟩
   · -- rotation still transitive at each vertex
     have step : ∀ d : M.D, (insRot M hab).SameCycle (some (some d)) (some (some (M.rot d))) := by
       intro d
@@ -638,6 +643,23 @@ lemma ins_local {k : ℕ} (hL : M.Local k) : (M.ins hab).Local k := by
     · exact absurd hf (by simp [insOwn])
     · exact absurd hf (by simp [insOwn])
     exact ⟨d, d', hr, ht, Option.some.inj he, Option.some.inj hf⟩
+  · intro e
+    have key : (univ.filter fun z : Option (Option M.D) => M.real (insTail M a b z) ∧
+        insOwn M z = e).card = 2 := by
+      rcases e with _ | e
+      · have : (univ.filter fun z : Option (Option M.D) => M.real (insTail M a b z) ∧
+            insOwn M z = none) = {none, some none} := by
+          ext z; rw [Finset.mem_filter]
+          rcases z with _ | _ | d <;> simp [insTail, insOwn, ra, rb]
+        rw [this, card_insert_of_notMem (by simp), card_singleton]
+      · rw [← hL.ends e, ← Finset.card_image_of_injective _
+          (f := fun d : M.D => (some (some d) : Option (Option M.D)))
+          (fun x y h => Option.some.inj (Option.some.inj h))]
+        congr 1
+        ext z
+        rw [Finset.mem_filter, Finset.mem_image]
+        rcases z with _ | _ | d <;> simp [insTail, insOwn]
+    convert key using 3
 
 end InsLocal
 
@@ -696,3 +718,48 @@ theorem exists_filled {k : ℕ} (M : PMap.{u}) (he : M.Euler) (h3 : M.Faces3) (h
 end PMap
 
 end OMA.AlbertsonFoundations.Maps
+
+namespace OMA.AlbertsonFoundations.Maps.PMap
+
+variable (M : PMap.{u})
+
+/-- **Orbit charge on a plane map.** With `R` the darts with real tail:
+`|D| + R − 4F ≤ 4·n_R − 8`, i.e. `Σ_faces (|f| + r(f) − 4) ≤ 4 n_R − 8`. -/
+theorem charge {k : ℕ} (he : M.Euler) (hl : M.Local k) :
+    (Fintype.card M.D : ℤ) + (univ.filter fun d => M.real (M.tail d)).card - 4 * M.nfaces ≤
+      4 * (univ.filter M.real).card - 8 := by
+  have hX : (univ.filter fun d => ¬ M.real (M.tail d)).card =
+      4 * (univ.filter fun w => ¬ M.real w).card := by
+    rw [card_eq_sum_card_fiberwise (f := M.tail) (t := univ.filter fun w => ¬ M.real w)
+      (fun d hd => by simpa using hd)]
+    rw [sum_congr rfl (g := fun _ => 4), sum_const, smul_eq_mul, mul_comm]
+    intro w hw
+    simp only [mem_filter, mem_univ, true_and] at hw
+    obtain ⟨d, rfl⟩ := hl.dummy_used w hw
+    rw [← hl.deg4 d hw]
+    congr 1; ext d'; simp only [mem_filter, mem_univ, true_and]
+    constructor
+    · exact fun h => h.2
+    · intro h; exact ⟨h ▸ hw, h⟩
+  have hD := card_filter_add_card_filter_not (s := (univ : Finset M.D))
+    (fun d => M.real (M.tail d))
+  have hW := card_filter_add_card_filter_not (s := (univ : Finset M.W)) M.real
+  rw [card_univ] at hD hW
+  unfold Euler at he
+  have hD' : (Fintype.card M.D : ℤ) = (univ.filter fun d => M.real (M.tail d)).card +
+      4 * (univ.filter fun w => ¬ M.real w).card := by
+    rw [← hD, hX]; push_cast; ring
+  have hW' : (Fintype.card M.W : ℤ) = (univ.filter M.real).card +
+      (univ.filter fun w => ¬ M.real w).card := by
+    rw [← hW]; push_cast; ring
+  linarith
+
+/-- In a map with the local axioms, the darts with real tail number `2|E|`. -/
+lemma card_real_darts {k : ℕ} (hl : M.Local k) :
+    (univ.filter fun d => M.real (M.tail d)).card = 2 * Fintype.card M.E := by
+  rw [card_eq_sum_card_fiberwise (f := M.own) (t := univ) (fun _ _ => mem_univ _)]
+  rw [sum_congr rfl (g := fun _ => 2), sum_const, smul_eq_mul, card_univ, mul_comm]
+  intro e _
+  rw [← hl.ends e, filter_filter]
+
+end OMA.AlbertsonFoundations.Maps.PMap

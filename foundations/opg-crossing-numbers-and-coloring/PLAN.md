@@ -206,3 +206,22 @@ Done (axioms: propext, choice, Quot.sound): chord insertion `ins`, face split `i
 on that face), by induction on 6|W| − |D| using |D| ≤ 6|W| − 12.
 Next: build a PMap from the geometric planarization of a good k-plane drawing; charge inequality
 from Euler; 3-planar discharging following Goetze et al./BK.
+
+### PMap bridge done (Nov 29, 2026, ~5:05 AM UTC-5)
+- `PMapOf.lean`: `toPMap S P` (planarization → map); `toPMap_euler`, `toPMap_faces3`,
+  `toPMap_local` (deg 4, rotation transitive, alternation, straightness, one dart per owner at a
+  real vertex, ≤k dummies per owner, two owners share ≤1 dummy, adjacent owners share none, each
+  owner has exactly two real ends).
+- `PMap.charge`: `|D| + R − 4F ≤ 4n_R − 8`; `card_real_darts`: `R = 2|E|`.
+- `MapDensity.lean`: `MapBound k c` (filled maps with the local axioms have `|E| ≤ c(n_R − 2)`)
+  and `kdensity_of_mapBound : 3/2 ≤ c → MapBound k c → KPlanarDensity V k c` (components,
+  cleaning, planarization, filling). Axioms clean.
+- **Gap found (to fix before the discharging): non-homotopy.** Goetze et al. use "parallel edges do
+  not form an empty lens" (e.g. Lemma 9: a trail from a 1-triangle cannot end in a 1-triangle).
+  `Faces3` is weaker. Plan: define trails combinatorially in `PMap` (needed anyway for the LP) and
+  add the invariant "no trail joins two 1-triangles" (plus any other lens shape the LP lemmas use)
+  to `MapBound`. It holds initially (simple graph: the two bounding owners would both be the same
+  u–v edge) and is preserved by `ins`: chord insertion only splits faces with ≥ 2 real vertices,
+  and both new faces contain both chord ends, so no 1-triangle or 0-quad is created or destroyed.
+- Next: trails + lens invariant, then the 3-planar discharging (Goetze et al. LP, Fig. 12) as
+  `MapBound 3 (11/2)`.
