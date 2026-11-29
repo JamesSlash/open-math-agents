@@ -129,3 +129,7 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 - `degree_some` / `degree_none`: after resolution, old vertices keep their degree and the new vertex has degree 4.
 - `planarize`: a good drawing with `N` crossings becomes a plane drawing (empty crossing set) of a graph on `|W| + N` vertices. Original vertices keep their degrees and new vertices have degree 4. `planar_edges` gives `|E(P)| = m + 2N`.
 - `planarize_minimal`: the same for a crossing-minimal drawing of any graph, with `N = CrossingNumber G`.
+
+## Face charging infrastructure (`Albertson/OrbitCharge.lean`, `Albertson/PieceTrack.lean`)
+- `OrbitCharge.orbit_charge`: on a connected plane graph whose dummy vertices have degree 4, `Σ_O (|O| + v(O) − 4) ≤ 4·n_real − 8`. The sum runs over orbits of Pegden's face successor, which is enough for discharging (`faces_le_orbits`).
+- `PieceTrack.planarize_track`: planarization of a good drawing that tracks which original edge owns each piece. Each edge `g` splits into exactly `1 + #crossings(g)` pieces. Real vertices see each incident edge once. Every dummy vertex carries two pieces each of two distinct, vertex-disjoint edges. `pieces_le`: a k-planar edge splits into at most `k+1` pieces.
