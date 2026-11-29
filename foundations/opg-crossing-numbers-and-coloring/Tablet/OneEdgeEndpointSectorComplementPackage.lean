@@ -259,7 +259,7 @@ lemma OneEdgeEndpointSectorComplementPackage
     ⟨clockwiseNext, fullClockwiseTurn, clockwiseTurn, sector,
       hfull_eq, hfull_pos, hturn_pos, hturn_le, hturn_full, hfirst_after,
       hfixed, hsector_def, hsector_open_connected, hsector_ball,
-      hsector_disjoint, hsector_cover⟩
+      hsector_disjoint, hsector_cover, -⟩
   have hcenter_not_sector :
       ∀ i : Option Incident, p ∉ sector i := by
     intro i hpsec

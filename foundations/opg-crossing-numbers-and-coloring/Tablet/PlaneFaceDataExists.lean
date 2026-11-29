@@ -116,6 +116,7 @@ lemma PlaneFaceDataExists {V : Type*} [Fintype V] (G : SimpleGraph V)
     clockwiseTurn_full_iff_same := B.clockwiseTurn_full_iff_same
     clockwiseNext_first_after := B.clockwiseNext_first_after
     clockwiseNext_eq_self_iff_isolated := B.clockwiseNext_eq_self_iff_isolated
+    clockwiseNext_transitive := B.clockwiseNext_transitive
     successor := B.successor
     successor_tail := B.successor_tail
     successor_eq_clockwiseNext := B.successor_eq_clockwiseNext

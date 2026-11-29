@@ -1,5 +1,6 @@
 import Mathlib.Tactic
 import Tablet.FiniteCyclicAngleSuccessor
+import Tablet.CyclicAngleSuccessorTransitive
 import Tablet.PlanarClockwiseSweptTwoRayEndpointConesInSector
 import Tablet.PlanarNormalizedAngleRepresentation
 import Tablet.PlanarRot90ClockwiseWedgeRayPartition
@@ -73,7 +74,8 @@ lemma FinitePlanarClockwiseSuccessorSectors {ι : Type*} [Fintype ι] [Nonempty 
             q ≠ p →
               (∀ i : ι,
                 q ∉ {x | ∃ t : ℝ, 0 < t ∧ x = p + t • u i}) →
-                ∃ i : ι, q ∈ sector i) := by
+                ∃ i : ι, q ∈ sector i) ∧
+        (∀ i j : ι, ∃ n : ℕ, (clockwiseNext ^ n) i = j) := by
 -- BODY
   classical
   let θ : ι → ℝ := fun i =>
@@ -122,7 +124,7 @@ lemma FinitePlanarClockwiseSuccessorSectors {ι : Type*} [Fintype ι] [Nonempty 
             rw [hui]
   rcases FiniteCyclicAngleSuccessor θ hθ_mem hθ_inj with
     ⟨clockwiseNext, clockwiseTurn, hturn_eq, hturn_pos, hturn_le, hturn_full,
-      hminimal_le, _hminimal_lt, hfixed, hgap_empty, hgap_cover⟩
+      hminimal_le, hminimal_lt, hfixed, hgap_empty, hgap_cover⟩
   rcases PlanarRot90ClockwiseWedgeRayPartition p ρ u θ clockwiseNext clockwiseTurn
       hρ hu hposRayDistinct hθ_mem hθ_inj hθ_ray hturn_eq hfixed
       hgap_empty hgap_cover with
@@ -130,5 +132,7 @@ lemma FinitePlanarClockwiseSuccessorSectors {ι : Type*} [Fintype ι] [Nonempty 
       hsector_disjoint, hsector_cover⟩
   refine ⟨clockwiseNext, 2 * Real.pi, clockwiseTurn, sector, rfl, ?_,
     hturn_pos, hturn_le, hturn_full, hminimal_le, hfixed, hsector_def,
-    hsector_open_connected, hsector_ball, hsector_disjoint, hsector_cover⟩
+    hsector_open_connected, hsector_ball, hsector_disjoint, hsector_cover,
+    CyclicAngleSuccessorTransitive θ hθ_mem hθ_inj clockwiseNext clockwiseTurn hturn_eq
+      hminimal_lt hfixed⟩
   exact mul_pos (by norm_num) Real.pi_pos

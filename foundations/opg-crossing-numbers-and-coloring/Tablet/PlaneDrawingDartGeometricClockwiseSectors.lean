@@ -305,7 +305,9 @@ lemma PlaneDrawingDartGeometricClockwiseSectors {V : Type*} [Fintype V]
                 (∀ i : {d : G.Dart // d.toProd.1 = v},
                   q ∉ {x | ∃ t : ℝ, 0 < t ∧
                     x = D.vertexPlacement v + t • germDirection v i}) →
-                  ∃ i : {d : G.Dart // d.toProd.1 = v}, q ∈ sector i) := by
+                  ∃ i : {d : G.Dart // d.toProd.1 = v}, q ∈ sector i) ∧
+          (∀ i j : {d : G.Dart // d.toProd.1 = v},
+            ∃ n : ℕ, (clockwiseNext ^ n) i = j) := by
     intro v hv
     letI : Nonempty {d : G.Dart // d.toProd.1 = v} := hv
     exact
@@ -451,6 +453,12 @@ lemma PlaneDrawingDartGeometricClockwiseSectors {V : Type*} [Fintype V]
         rw [clockwiseNext_eq_of_nonempty v hv, clockwiseTurn_eq_of_nonempty v hv]
         exact hfirst_after d e hne
       clockwiseNext_eq_self_iff_isolated := clockwiseNext_eq_self_iff_isolated
+      clockwiseNext_transitive := by
+        intro v d e
+        have hv : Nonempty {d : G.Dart // d.toProd.1 = v} := ⟨d⟩
+        rw [clockwiseNext_eq_of_nonempty v hv]
+        obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, htr⟩ := localSector_spec v hv
+        exact htr d e
       successor := successor
       successor_tail := hsuccessor_tail
       successor_eq_clockwiseNext := hsuccessor_eq_clockwiseNext
@@ -1123,7 +1131,7 @@ lemma PlaneDrawingDartGeometricClockwiseSectors {V : Type*} [Fintype V]
       rcases localSector_spec v hv with
         ⟨_hfull_eq, _hfull_pos, _hturn_pos, _hturn_le, _hturn_full,
           _hfirst_after, _hfixed, _hsector_def, _hopen_connected, _hball,
-          _hdisjoint, hcover⟩
+          _hdisjoint, hcover, -⟩
       have hnot_ray :
           ∀ i : {e : G.Dart // e.toProd.1 = v},
             y ∉ {x | ∃ t : ℝ, 0 < t ∧

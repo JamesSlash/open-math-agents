@@ -93,6 +93,9 @@ structure PlaneFaceData {V : Type*} [Fintype V] (G : SimpleGraph V)
   clockwiseNext_eq_self_iff_isolated :
     ∀ (v : V) (d : {d : G.Dart // d.toProd.1 = v}),
       clockwiseNext v d = d ↔ ∀ e : {d : G.Dart // d.toProd.1 = v}, e = d
+  clockwiseNext_transitive :
+    ∀ (v : V) (d e : {d : G.Dart // d.toProd.1 = v}),
+      ∃ n : ℕ, ((clockwiseNext v) ^ n) d = e
   successor : Equiv.Perm G.Dart
   successor_tail : ∀ d : G.Dart, (successor d).toProd.1 = d.toProd.2
   successor_eq_clockwiseNext :

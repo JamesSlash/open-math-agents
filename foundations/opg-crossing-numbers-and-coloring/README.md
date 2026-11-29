@@ -133,3 +133,6 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 ## Face charging infrastructure (`Albertson/OrbitCharge.lean`, `Albertson/PieceTrack.lean`)
 - `OrbitCharge.orbit_charge`: on a connected plane graph whose dummy vertices have degree 4, `Σ_O (|O| + v(O) − 4) ≤ 4·n_real − 8`. The sum runs over orbits of Pegden's face successor, which is enough for discharging (`faces_le_orbits`).
 - `PieceTrack.planarize_track`: planarization of a good drawing that tracks which original edge owns each piece. Each edge `g` splits into exactly `1 + #crossings(g)` pieces. Real vertices see each incident edge once. Every dummy vertex carries two pieces each of two distinct, vertex-disjoint edges. `pieces_le`: a k-planar edge splits into at most `k+1` pieces.
+
+## Rotation systems (backport to Pegden's face data)
+`PlaneFaceData` (and the vertex-star and sector data it is built from) now has the field `clockwiseNext_transitive`: the clockwise order of darts at each vertex is a single cycle. This is proved in `Tablet/CyclicAngleSuccessorTransitive.lean` from the angle-based construction and threaded through the existing constructors. The changes are listed in `BACKPORT-tablet.diff`.

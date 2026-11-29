@@ -76,6 +76,16 @@
          · simpa [ed, Sym2.attachWith_map_subtypeVal]
  
      let oldPoint : DX.crossingSet → CrossingPoint := fun z =>
+--- ../ext/crossing-consequences/Tablet/DeleteEdgeInheritedFaceData.lean	2026-11-29 00:11:52.608672433 -0500
++++ Tablet/DeleteEdgeInheritedFaceData.lean	2026-11-29 03:18:02.171825271 -0500
+@@ -183,6 +183,7 @@
+       clockwiseTurn_full_iff_same := B.clockwiseTurn_full_iff_same
+       clockwiseNext_first_after := B.clockwiseNext_first_after
+       clockwiseNext_eq_self_iff_isolated := B.clockwiseNext_eq_self_iff_isolated
++      clockwiseNext_transitive := B.clockwiseNext_transitive
+       successor := B.successor
+       successor_tail := B.successor_tail
+       successor_eq_clockwiseNext := B.successor_eq_clockwiseNext
 --- ../ext/crossing-consequences/Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-29 00:11:34.892822185 -0500
 +++ Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-29 00:11:51.328675562 -0500
 @@ -25,6 +25,6 @@
@@ -455,6 +465,43 @@
        have hji :=
          hrestrict_path (u := j) (v := i) hj hji_base
        have hi_reachable : i ∈ reachableFrom i :=
+--- ../ext/crossing-consequences/Tablet/FinitePlanarClockwiseSuccessorSectors.lean	2026-11-29 00:11:39.428755879 -0500
++++ Tablet/FinitePlanarClockwiseSuccessorSectors.lean	2026-11-29 03:17:10.620057330 -0500
+@@ -1,5 +1,6 @@
+ import Mathlib.Tactic
+ import Tablet.FiniteCyclicAngleSuccessor
++import Tablet.CyclicAngleSuccessorTransitive
+ import Tablet.PlanarClockwiseSweptTwoRayEndpointConesInSector
+ import Tablet.PlanarNormalizedAngleRepresentation
+ import Tablet.PlanarRot90ClockwiseWedgeRayPartition
+@@ -73,7 +74,8 @@
+             q ≠ p →
+               (∀ i : ι,
+                 q ∉ {x | ∃ t : ℝ, 0 < t ∧ x = p + t • u i}) →
+-                ∃ i : ι, q ∈ sector i) := by
++                ∃ i : ι, q ∈ sector i) ∧
++        (∀ i j : ι, ∃ n : ℕ, (clockwiseNext ^ n) i = j) := by
+ -- BODY
+   classical
+   let θ : ι → ℝ := fun i =>
+@@ -122,7 +124,7 @@
+             rw [hui]
+   rcases FiniteCyclicAngleSuccessor θ hθ_mem hθ_inj with
+     ⟨clockwiseNext, clockwiseTurn, hturn_eq, hturn_pos, hturn_le, hturn_full,
+-      hminimal_le, _hminimal_lt, hfixed, hgap_empty, hgap_cover⟩
++      hminimal_le, hminimal_lt, hfixed, hgap_empty, hgap_cover⟩
+   rcases PlanarRot90ClockwiseWedgeRayPartition p ρ u θ clockwiseNext clockwiseTurn
+       hρ hu hposRayDistinct hθ_mem hθ_inj hθ_ray hturn_eq hfixed
+       hgap_empty hgap_cover with
+@@ -130,5 +132,7 @@
+       hsector_disjoint, hsector_cover⟩
+   refine ⟨clockwiseNext, 2 * Real.pi, clockwiseTurn, sector, rfl, ?_,
+     hturn_pos, hturn_le, hturn_full, hminimal_le, hfixed, hsector_def,
+-    hsector_open_connected, hsector_ball, hsector_disjoint, hsector_cover⟩
++    hsector_open_connected, hsector_ball, hsector_disjoint, hsector_cover,
++    CyclicAngleSuccessorTransitive θ hθ_mem hθ_inj clockwiseNext clockwiseTurn hturn_eq
++      hminimal_lt hfixed⟩
+   exact mul_pos (by norm_num) Real.pi_pos
 --- ../ext/crossing-consequences/Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-29 00:11:37.148785910 -0500
 +++ Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-29 00:11:39.896750356 -0500
 @@ -80,13 +80,13 @@
@@ -537,7 +584,7 @@
    have hρcontinuous : Continuous ρ :=
      continuous_const.add (continuous_id.smul continuous_const)
 --- ../ext/crossing-consequences/Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-29 00:11:48.508685525 -0500
-+++ Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-29 00:11:46.328696503 -0500
++++ Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-29 03:18:39.067659628 -0500
 @@ -94,7 +94,7 @@
        (∀ i : Option Incident, u i ≠ 0) ∧
          (∀ {i j : Option Incident},
@@ -547,6 +594,15 @@
        OneEdgeEndpointGermPositiveRayDistinct A V E p q hA
          hEdgeNondegenerate hEdgeOpenInteriorsDisjoint hpq hNewInteriorDisjoint
    have hnew_segment_ray :
+@@ -259,7 +259,7 @@
+     ⟨clockwiseNext, fullClockwiseTurn, clockwiseTurn, sector,
+       hfull_eq, hfull_pos, hturn_pos, hturn_le, hturn_full, hfirst_after,
+       hfixed, hsector_def, hsector_open_connected, hsector_ball,
+-      hsector_disjoint, hsector_cover⟩
++      hsector_disjoint, hsector_cover, -⟩
+   have hcenter_not_sector :
+       ∀ i : Option Incident, p ∉ sector i := by
+     intro i hpsec
 --- ../ext/crossing-consequences/Tablet/OrdinaryAdjacentEdgesFavorableTailFreeTerminalRefinement.lean	2026-11-29 00:11:47.732689065 -0500
 +++ Tablet/OrdinaryAdjacentEdgesFavorableTailFreeTerminalRefinement.lean	2026-11-29 00:12:03.968672151 -0500
 @@ -2136,7 +2136,7 @@
@@ -893,8 +949,41 @@
      linarith
    obtain ⟨eps, heps, hepsU⟩ := (Metric.isOpen_iff.mp hUopen) q hqU
 --- ../ext/crossing-consequences/Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-29 00:11:46.360696321 -0500
-+++ Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-29 00:11:59.548667367 -0500
-@@ -1149,8 +1149,8 @@
++++ Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-29 03:18:39.063659645 -0500
+@@ -305,7 +305,9 @@
+                 (∀ i : {d : G.Dart // d.toProd.1 = v},
+                   q ∉ {x | ∃ t : ℝ, 0 < t ∧
+                     x = D.vertexPlacement v + t • germDirection v i}) →
+-                  ∃ i : {d : G.Dart // d.toProd.1 = v}, q ∈ sector i) := by
++                  ∃ i : {d : G.Dart // d.toProd.1 = v}, q ∈ sector i) ∧
++          (∀ i j : {d : G.Dart // d.toProd.1 = v},
++            ∃ n : ℕ, (clockwiseNext ^ n) i = j) := by
+     intro v hv
+     letI : Nonempty {d : G.Dart // d.toProd.1 = v} := hv
+     exact
+@@ -451,6 +453,12 @@
+         rw [clockwiseNext_eq_of_nonempty v hv, clockwiseTurn_eq_of_nonempty v hv]
+         exact hfirst_after d e hne
+       clockwiseNext_eq_self_iff_isolated := clockwiseNext_eq_self_iff_isolated
++      clockwiseNext_transitive := by
++        intro v d e
++        have hv : Nonempty {d : G.Dart // d.toProd.1 = v} := ⟨d⟩
++        rw [clockwiseNext_eq_of_nonempty v hv]
++        obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, htr⟩ := localSector_spec v hv
++        exact htr d e
+       successor := successor
+       successor_tail := hsuccessor_tail
+       successor_eq_clockwiseNext := hsuccessor_eq_clockwiseNext
+@@ -1123,7 +1131,7 @@
+       rcases localSector_spec v hv with
+         ⟨_hfull_eq, _hfull_pos, _hturn_pos, _hturn_le, _hturn_full,
+           _hfirst_after, _hfixed, _hsector_def, _hopen_connected, _hball,
+-          _hdisjoint, hcover⟩
++          _hdisjoint, hcover, -⟩
+       have hnot_ray :
+           ∀ i : {e : G.Dart // e.toProd.1 = v},
+             y ∉ {x | ∃ t : ℝ, 0 < t ∧
+@@ -1149,8 +1157,8 @@
        cases hdart_tail
        refine ⟨dart.symm, by simp [SimpleGraph.Dart.symm], ?_⟩
        dsimp [successorSector]
@@ -905,6 +994,62 @@
    refine ⟨C, ?_⟩
    intro d
    let rev : {e : G.Dart // e.toProd.1 = d.toProd.2} :=
+--- ../ext/crossing-consequences/Tablet/PlaneDrawingDartSectorCompatibility.lean	2026-11-29 00:11:47.776688846 -0500
++++ Tablet/PlaneDrawingDartSectorCompatibility.lean	2026-11-29 03:18:02.175825253 -0500
+@@ -53,6 +53,7 @@
+     clockwiseTurn_full_iff_same := B.clockwiseTurn_full_iff_same
+     clockwiseNext_first_after := B.clockwiseNext_first_after
+     clockwiseNext_eq_self_iff_isolated := B.clockwiseNext_eq_self_iff_isolated
++    clockwiseNext_transitive := B.clockwiseNext_transitive
+     successor := B.successor
+     successor_tail := B.successor_tail
+     successor_eq_clockwiseNext := B.successor_eq_clockwiseNext
+--- ../ext/crossing-consequences/Tablet/PlaneDrawingDartSectorData.lean	2026-11-29 00:11:41.068737720 -0500
++++ Tablet/PlaneDrawingDartSectorData.lean	2026-11-29 03:18:02.171825271 -0500
+@@ -85,6 +85,9 @@
+   clockwiseNext_eq_self_iff_isolated :
+     ∀ (v : V) (d : {d : G.Dart // d.toProd.1 = v}),
+       clockwiseNext v d = d ↔ ∀ e : {d : G.Dart // d.toProd.1 = v}, e = d
++  clockwiseNext_transitive :
++    ∀ (v : V) (d e : {d : G.Dart // d.toProd.1 = v}),
++      ∃ n : ℕ, ((clockwiseNext v) ^ n) d = e
+   successor : Equiv.Perm G.Dart
+   successor_tail : ∀ d : G.Dart, (successor d).toProd.1 = d.toProd.2
+   successor_eq_clockwiseNext :
+--- ../ext/crossing-consequences/Tablet/PlaneDrawingDartVertexStarData.lean	2026-11-29 00:11:54.908668661 -0500
++++ Tablet/PlaneDrawingDartVertexStarData.lean	2026-11-29 03:18:39.079659574 -0500
+@@ -62,6 +62,9 @@
+   clockwiseNext_eq_self_iff_isolated :
+     ∀ (v : V) (d : {d : G.Dart // d.toProd.1 = v}),
+       clockwiseNext v d = d ↔ ∀ e : {d : G.Dart // d.toProd.1 = v}, e = d
++  clockwiseNext_transitive :
++    ∀ (v : V) (d e : {d : G.Dart // d.toProd.1 = v}),
++      ∃ n : ℕ, ((clockwiseNext v) ^ n) d = e
+   successor : Equiv.Perm G.Dart
+   successor_tail : ∀ d : G.Dart, (successor d).toProd.1 = d.toProd.2
+   successor_eq_clockwiseNext :
+--- ../ext/crossing-consequences/Tablet/PlaneFaceData.lean	2026-11-29 00:11:35.272815647 -0500
++++ Tablet/PlaneFaceData.lean	2026-11-29 03:18:02.171825271 -0500
+@@ -93,6 +93,9 @@
+   clockwiseNext_eq_self_iff_isolated :
+     ∀ (v : V) (d : {d : G.Dart // d.toProd.1 = v}),
+       clockwiseNext v d = d ↔ ∀ e : {d : G.Dart // d.toProd.1 = v}, e = d
++  clockwiseNext_transitive :
++    ∀ (v : V) (d e : {d : G.Dart // d.toProd.1 = v}),
++      ∃ n : ℕ, ((clockwiseNext v) ^ n) d = e
+   successor : Equiv.Perm G.Dart
+   successor_tail : ∀ d : G.Dart, (successor d).toProd.1 = d.toProd.2
+   successor_eq_clockwiseNext :
+--- ../ext/crossing-consequences/Tablet/PlaneFaceDataExists.lean	2026-11-29 00:11:35.404813430 -0500
++++ Tablet/PlaneFaceDataExists.lean	2026-11-29 03:18:02.175825253 -0500
+@@ -116,6 +116,7 @@
+     clockwiseTurn_full_iff_same := B.clockwiseTurn_full_iff_same
+     clockwiseNext_first_after := B.clockwiseNext_first_after
+     clockwiseNext_eq_self_iff_isolated := B.clockwiseNext_eq_self_iff_isolated
++    clockwiseNext_transitive := B.clockwiseNext_transitive
+     successor := B.successor
+     successor_tail := B.successor_tail
+     successor_eq_clockwiseNext := B.successor_eq_clockwiseNext
 --- ../ext/crossing-consequences/Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-29 00:11:51.644674717 -0500
 +++ Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-29 00:11:51.168675991 -0500
 @@ -40,7 +40,7 @@
