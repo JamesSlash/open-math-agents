@@ -55,6 +55,7 @@ namespace AlbertsonCert
 
 theorem noKS_length : noKSLeaves.length = 489 := by decide +kernel
 
+set_option maxHeartbeats 0 in
 theorem noKS_all_index : ∀ i < 489, leafCheckNK 203 9 (noKSLeaves.getD i dfltLeaf) = true
   | 0, _ => leafCheckNK_of_eq (by decide +kernel) (by decide +kernel) lk203_0
   | 1, _ => leafCheckNK_of_eq (by decide +kernel) (by decide +kernel) lk203_1

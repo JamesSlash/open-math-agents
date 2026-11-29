@@ -122,6 +122,7 @@ namespace AlbertsonCert
 
 theorem {lname}_length : {lname}Leaves.length = {n} := by decide +kernel
 
+set_option maxHeartbeats 0 in
 theorem {lname}_all_index : ∀ i < {n}, {chk} ({lname}Leaves.getD i dfltLeaf) = true
 {chr(10).join(arms)}
   | k + {n}, h => absurd h (by omega)

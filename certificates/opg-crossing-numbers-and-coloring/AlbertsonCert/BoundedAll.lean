@@ -55,6 +55,7 @@ namespace AlbertsonCert
 
 theorem bounded_length : boundedLeaves.length = 463 := by decide +kernel
 
+set_option maxHeartbeats 0 in
 theorem bounded_all_index : ∀ i < 463, leafCheck 203 9 (boundedLeaves.getD i dfltLeaf) = true
   | 0, _ => leafCheck_of_eq (by decide +kernel) lk203_0
   | 1, _ => leafCheck_of_eq (by decide +kernel) lk203_1
