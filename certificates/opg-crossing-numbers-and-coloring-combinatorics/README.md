@@ -42,8 +42,19 @@ so everything here is built from scratch on `SimpleGraph`. Not an upstream submi
   `D ≤ r + w`, (3.5) quadratic bound, (3.6) for `D ≥ 2w`, (3.7) for `D ≤ w` (all as `2m ≥ …` over ℤ).
   The paper's two exact identities for `2(Ξ_L − R)` and `2(Ξ_Q − Q_2)` are checked by `ring`.
 
+* `Shannon.lean`: **Shannon's theorem** (C. E. Shannon, J. Math. Phys. 28, 1949) `Shannon.shannon`:
+  a loopless multigraph of max degree q has a proper ⌊3q/2⌋-edge-colouring (Kempe-chain proof).
+* `Routing1–7.lean`: **Sadhu Lemma 4.3 (reserved routing)** `reserved_routing`, following the routing
+  argument of Fox–Pach–Suk (SoCG 2025): branch sets per Gallai factor (`avg_branch`, Lemma 4.1:
+  4τ ≤ c(c+1)), private entrance maps, the auxiliary multigraph coloured by Shannon, the pool
+  inequality, edge-disjoint routes (`route_disjoint`) avoiding a reserved `K_{c,b}` (`route_reserve`),
+  passage bounds. Packaged as the structure `ReservedImmersion G r c b`.
+* `SmoothingHyp` (Routing7): **Sadhu Lemma 4.4 (smoothing cost Λ) is an explicit hypothesis**,
+  stated for a generic crossing-number functional. It is drawing-side and not proved here.
+
 ## Remaining
-* Module 4 complete (L3.1, C3.2, L3.3, T3.4); E5, factor size, E6 done. Awaiting next assignment.
+* Smoothing (L4.4) on the drawing side. Kleitman's theorem for `KleitmanHyp`: plan and size estimate
+  only, in KLEITMAN_PLAN.md (huge).
 
 ## Build
-`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3 E6 Descent1 Descent2 Descent3` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.
+`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3 E6 Descent1 Descent2 Descent3 Shannon Routing1 Routing2 Routing3 Routing4 Routing5 Routing6 Routing7` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.

@@ -13,3 +13,5 @@ import AlbertsonComb.Dirac2
 import AlbertsonComb.Dirac3
 import AlbertsonComb.E6
 import AlbertsonComb.Descent3
+import AlbertsonComb.Shannon
+import AlbertsonComb.Routing7
