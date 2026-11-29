@@ -190,6 +190,42 @@ theorem wj_le {k : ℕ} (hl : M.Local k) {d : M.D} (h3 : M.fs d = 3) (hi : M.Inn
     M.wj d + 1 + (if M.real (M.tail (M.succ (M.succ d))) then 0 else 1) ≤ k :=
   (M.wedge_chain h3 hi).count_le hl
 
+/-! ### Straight steps and rotations at crossings -/
+
+variable (M) in
+/-- Straight step through the head: `c ↦ rot² (rev c)`. -/
+def St : Perm M.D := M.rev.trans (M.rot.trans M.rot)
+
+lemma St_apply (c : M.D) : M.St c = M.rot (M.rot (M.rev c)) := rfl
+
+lemma ochain_St (c₀ : M.D) (n : ℕ) (h : ∀ j < n, ¬ M.real (M.head ((M.St ^ j) c₀))) :
+    M.OChain (fun j => (M.St ^ j) c₀) n := fun j hj =>
+  ⟨by simp only; rw [pow_succ', Perm.mul_apply]; rfl, h j hj⟩
+
+lemma rot_pow_tail' (c : M.D) (n : ℕ) : M.tail ((M.rot ^ n) c) = M.tail c := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [pow_succ', Perm.mul_apply, M.tail_rot, ih]
+
+/-- At a crossing the rotation has order `4`. -/
+lemma rot4 {k : ℕ} (hl : M.Local k) {c : M.D} (hc : ¬ M.real (M.tail c)) :
+    M.rot (M.rot (M.rot (M.rot c))) = c := by
+  have hO : orbitF M.rot c = univ.filter fun x => M.tail x = M.tail c := by
+    ext x
+    simp only [mem_orbitF, mem_filter, mem_univ, true_and]
+    constructor
+    · intro h
+      obtain ⟨n, -, hn⟩ := h.exists_pow_eq'
+      rw [← hn, rot_pow_tail']
+    · intro h; exact hl.rot_cyc c x h.symm
+  have h4 := hl.deg4 c hc
+  have := pow_card_orbitF M.rot c
+  rw [hO, h4] at this
+  simpa [pow_succ, Perm.mul_apply] using this
+
+lemma St_tail (c : M.D) : M.tail (M.St c) = M.head c := by
+  rw [St_apply, M.tail_rot, M.tail_rot]; rfl
+
 end OMA.AlbertsonFoundations.Maps.PMap
 
 #print axioms OMA.AlbertsonFoundations.Maps.PMap.OChain.count_le

@@ -369,3 +369,8 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   crossings); `OChain.own`, `OChain.up` (potential strictly monotone), `chainX` (its crossings),
   `OChain.count_le : n + [tail c₀ crossing] ≤ k`. Corollary `wj_le`: wedge length
   `wj + 1 + [apex is a crossing] ≤ k` (Ackerman's `j ≤ 4`).
+- DONE (7:30 AM) `Count.lean` additions: `St` (straight step perm), `ochain_St`, `rot4`, `St_tail`.
+  `Albertson/Prop27.lean`: **Prop. 2.7, tail side** `prop27_tail` — for a Step-3 receiver `r`
+  (1-triangle, both neighbours 1-triangles), no Step-1/3 receiver has wedge dart `rot r`
+  (= the edge of `face(rev r)` after `e` at `x`). Owner chain `z→w→x→y→u` count + `adj`/`NoParX`.
+  Next: head side (mirror), Prop 2.6, 2.9, Step 4/5 flows, 2.10–2.13.
