@@ -95,3 +95,11 @@ All depend only on `propext, Classical.choice, Quot.sound` (`#print axioms` in t
 Crossing lemma and polygonal replacement: Pegden / Trellis crossing-consequences; polygonal
 redrawing: Begué's schoenflies-lean. Import closure (VENDORED-MODULES-NEEDED.txt): ~7.4 MB,
 over the 4096 KiB single-file cap; pruning/minification not done yet.
+
+## Module 3: sampling and averaging (`Albertson/Sampling.lean`)
+These rest on `crossing_profile`, which takes an optimal drawing with no adjacent crossings (Pegden's `NoAdjacentMinimalDrawing`) and assigns each crossing its pair of vertex-disjoint edges. Every subgraph's crossing number is at most the number of crossings whose edge pair it keeps.
+- `sampling_lemma` is Sadhu's Lemma 2.3. If every `s`-vertex induced subgraph satisfies `a·m_S − b(s−2) ≤ cr`, then `a·m·(n−2)(n−3)/((s−2)(s−3)) − b·n(n−1)(n−2)(n−3)/(s(s−1)(s−3)) ≤ cr(G)`.
+- `cq_bound` is (2.5): `cr(K_q) ≥ q(q−1)(q−2)(q−3)(q−7)/(80(q−6))` for `q ≥ 7`.
+- `kct_bound` is Lemma 2.7: `cr(K_{c,t}) ≥ (c(c−1)/5)⌊t/2⌋⌊(t−1)/2⌋` for `c ≥ 5`.
+
+Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_bound` and `kct_bound` only as the explicit hypothesis `KleitmanHyp`, not as an axiom. All three theorems depend only on `[propext, Classical.choice, Quot.sound]`.
