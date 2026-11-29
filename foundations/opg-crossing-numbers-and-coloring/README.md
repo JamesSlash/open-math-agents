@@ -17,6 +17,14 @@ multi-module development will be inlined into the final proof file once complete
 | `K5_crossingCount_ne_zero` | `K₅` has no crossing-free drawing |
 | `crossingNumber_K5` | `crossingNumber (⊤ : SimpleGraph (Fin 5)) = 1` |
 
+`Albertson/EulerBound.lean`, same axioms:
+
+| Theorem | Statement |
+|---|---|
+| `planar_edge_bound` | `n ≥ 3`, crossing-free drawing ⇒ `|E| ≤ 3n − 6` (no connectivity assumption) |
+| `edge_card_le_crossingCount_add` | every drawing: `|E| ≤ crossingCount D + (3n − 6)` |
+| `crossingNumber_ge_euler` | `|E| − (3n − 6) ≤ cr(G)` for `n ≥ 3` |
+
 `Albertson/Statement.lean` is the corrected statement (without `main`); `Albertson/Regression.lean`
 is the Phase 1 regression file (cr(K₄) = 0, cr(K₅) ≤ 1, finiteness, attainment, monotonicity).
 
@@ -42,5 +50,5 @@ No file in the import closure (388 modules, ~85.7k lines) contains `sorry`, `adm
 
 ```sh
 lake exe cache get
-lake build Albertson.PlanarBridge
+lake build Albertson.PlanarBridge Albertson.EulerBound
 ```
