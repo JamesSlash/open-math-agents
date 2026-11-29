@@ -21,6 +21,11 @@ Target: discharge `KleitmanHyp` (Sampling.lean): `cr(K_{5,t}) ≥ Z5(t) = 4⌊t/
   `crossings + Σ_{x∉br} C(f x,2) + Σ_{p∈br} (⌊(r−3)/2⌋ f p + f p(f p+1)/2)` crossings (Fox–Pach–Suk,
   SoCG 2025, proof of Lemma 8; Sadhu, proof of Lemma 4.4).
 
+* `Super.lean`: `cr_superadd`: `cr(G') + cr(R) ≤ cr(G)` for edge-disjoint `G', R ≤ G`.
+* `PolyDraw.lean`: **bridge** `crossingNumber_eq : crossingNumber G = CrossingNumber G` (general
+  continuous drawings of Statement.lean vs Pegden's polygonal drawings); `polyArc_isArc`, `toDrawing`
+  (polygonal drawing → `Drawing` with the same crossing count).
+
 ## Remaining for Kleitman (odd case)
 Polygonal Jordan separation and even intersection of closed paths are already vendored
 (`PolygonalJordanSeparation`, `ClosedPolygonalPathEvenIntersections`). Next: rotation systems of good
@@ -31,4 +36,4 @@ Planar face machinery, Euler formula, polygonal drawings and `CrossingNumber`: P
 development (vendored Tablet); polygonal Jordan/Schoenflies: Begué's schoenflies-lean.
 
 ## Build
-`./mk.sh KEven K33 Smooth` (LEAN_PATH in `.leanpath`).
+`./mk.sh KEven K33 Smooth Super PolyDraw` (LEAN_PATH in `.leanpath`).

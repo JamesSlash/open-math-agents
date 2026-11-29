@@ -4,3 +4,5 @@
 - K33.lean OK: face_deg_four, tf_planar_bound, cr_K33. Axioms std.
 - Smooth.lean OK: WeakImm, passes, cost, LocalSmoothing (narrowed geometric fact), cost_le, smoothingHyp_of_local (crV = CrossingNumber). Axioms std.
 - Note: deletion+parity alone does not give the odd case (bound ≥ Z−2); Kleitman/Woodall rotation (antipodal) argument needed.
+- 03:21 pushed 9ae544ff (Kleitman I–II) and fa3df55c (Smooth) to JamesSlash:albertson-combinatorics.
+- Super.lean OK (cr_superadd). PolyDraw.lean OK: crossingNumber_eq (general = polygonal) — final-assembly bridge. Plan LocalSmoothing: surgery in the continuous Drawing world (radial strands, chords, circular bypasses at nested radii), loop removal by chain-of-arcs, back via exists_ordinary_le.
