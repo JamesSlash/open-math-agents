@@ -72,3 +72,10 @@ lake build Albertson.PlanarBridge Albertson.EulerBound
 (Begué's polygonal redrawing) into one simple polygonal arc per edge, oriented between the
 vertex images; two arcs meet only at common vertices, and a common non-vertex point is a
 crossing of the original drawing. Axioms: propext, Classical.choice, Quot.sound.
+
+## Corner cutting (step C2, geometry)
+`Albertson/CornerCut.lean`, `Albertson/CornerCut2.lean`: segment geometry of a polygonal
+family, a radius `ρ` small against all vertex/segment distances (`exists_good`), cut points,
+S-pieces and corner chords. `ri_disj`: open pieces meet only as chords of two different arcs
+at a common corner; `cr_sub`: distinct closed pieces meet in at most one point (chords via
+three distinct concyclic points being affinely independent).
