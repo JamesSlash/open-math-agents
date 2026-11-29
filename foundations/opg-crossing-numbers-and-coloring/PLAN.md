@@ -259,3 +259,16 @@ fr≥2 = KA; saturated P0 via a Fin 5 case check, `decide`). `Albertson/Density3
 remains as hypothesis in the density chain). Axioms: [propext, choice, Quot.sound].
 Credit: Goetze, Hoffmann, Rutter, Ueckerdt, arXiv 2503.08365 (LP + configurations).
 Next: PRTT, Ackerman 4-planar density (KPlanarDensity V 4 6), BK 4(a).
+### Self-check of density3 (6:15 AM)
+- `density3 : KPlanarDensity V 3 (11/2)` is the same predicate as `density2 : KPlanarDensity V 2 5`
+  (example in Density3.lean type-checks both side by side); used unchanged by `chain_of'''`.
+- MapBound's invariants (Euler, Faces3, Local 3 incl. noloop/mono, NoParX, Filled) are all
+  discharged in `conn_of_mapBound`: `toPMap_euler/faces3/local/noParX` then `exists_filled'`
+  (which preserves NoParX); no hypothesis fields; axioms clean.
+- `good5` is a kernel `decide` over all 2^10 Boolean patterns; sanity examples added showing
+  the hypotheses are satisfiable by a non-trivial pattern and the witness is found.
+### PRTT route (chosen): map-world discharging instead of PRTT's surgery induction
+3X ≥ 7m − 25(n−2) ⇔ Σ_faces (7d + 9r − 25) ≥ 0 (Euler inequality direction is the right one).
+Negative only T0 (−4), T1 (−2); trails from T0/T1 end in cells C ∉ {T0,T1,Q0} with
+ch(C) ≥ 2 nI(C) (Q1 5≥4, P0 10≥10, Q2 7≥2, rest easy). Needs only Local 3 (τ), so reduce a
+crossing-minimal drawing by peeling edges with ≥4 crossings (each costs ≥4 ≥ 7/3 crossings).

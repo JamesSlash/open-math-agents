@@ -35,3 +35,9 @@ end OMA.AlbertsonFoundations.Maps
 #print axioms OMA.AlbertsonFoundations.Maps.PMap.configC
 #print axioms OMA.AlbertsonFoundations.Maps.density3
 #print axioms OMA.AlbertsonFoundations.Maps.chain_of4
+
+/-- Self-check: `density3` and `density2` instantiate the very same predicate. -/
+example (V : Type) [Fintype V] :
+    OMA.AlbertsonFoundations.KPlanar.KPlanarDensity V 2 5 ∧
+      OMA.AlbertsonFoundations.KPlanar.KPlanarDensity V 3 (11 / 2) :=
+  ⟨OMA.AlbertsonFoundations.Density2.density2, OMA.AlbertsonFoundations.Maps.density3 V⟩

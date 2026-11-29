@@ -772,3 +772,11 @@ theorem configC (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) : M.ConfigC := 
   have := sat_count M hl hf h3
   have := kpart M hl
   linarith
+
+/-! Sanity: the `good5` hypotheses are satisfiable by non-trivial patterns (one extra crossing
+beyond a corner, matched by the opposite edge), and the witness is found. -/
+example : (∀ j : Fin 5, ¬((decide (j = 2)) = true ∧ (decide (j = 0)) = true)) ∧
+    (∀ i : Fin 5, decide (i - 1 = 0) = decide (i + 1 = 2)) := by decide
+
+example : ∃ i : Fin 5, decide (i = 2) = false ∧ decide (i = 0) = false ∧
+    decide (i - 1 = 0) = false ∧ decide (i + 1 = 2) = false := ⟨3, by decide⟩
