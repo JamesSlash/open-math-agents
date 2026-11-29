@@ -84,3 +84,15 @@ Total ≈ 70–130k lines, consistent with the audit's "extreme" rating. Recomme
 Caveat: `KPlanarDensity` quantifies over all ordinary polygonal drawings. `peel` only applies it to optimal no-adjacent-crossing drawings, so it could be weakened to that class if a source theorem needs it.
 - 02:27 pushed 8cdfeb3 (Module 3: Sampling) and 7298074 (KPlanar). Module 6 not started.
 - 02:47 1-planar density proved (Density1.lean); pushing.
+
+### Status at the planarization checkpoint (America/Bogota)
+- Done and kernel-checked: plane discharging (`PlaneCharge`), arc cutting (`CutPiece`), single-crossing resolution (`Resolve.drawing`), and the **1-planar density** `m ≤ 4(n−2)` (`Density1.density1`). This gives `cr ≥ 2m − 7(n−2)` with no hypotheses.
+- Next, for the 2- and 3-planar densities (PRTT):
+  1. **Lens removal.** In a crossing-minimal drawing, two edges cross at most once. This is needed so that repeated `Resolve` steps stay inside simple graphs: after a lens is resolved, the two pieces share the new vertex. Pegden's `BigonReroute` covers only adjacent edges; the non-adjacent lens swap is new surgery. Estimate: 3–6k lines.
+  2. **General planarization by iterating `Resolve`.** Track real and dummy vertices and the "edge segment" structure (an RR edge with j crossings becomes a path of j+1 pieces). This mostly generalizes `charge_bound`. Estimate: 1–2k.
+  3. **Face charging on the planarization.** Use `ch(f) = |f| + v(f) − 4` with `Σ ch = 4n − 8`. The targets are `ch'(f) ≥ (2/c)·v(f)`: 2/5 for 2-planar, 4/11 for 3-planar.
+     - PRTT's discharging needs local structure: 0-triangles, and the lens-free and adjacency-free properties.
+     - It also needs "maximal density" redrawing arguments, or else a proof that avoids them.
+     - Pegden's `PlaneFaceData` gives faces and the successor permutation; the face boundary walks (successor orbits) still need to be connected to real vertices.
+     - Estimate: 8–15k lines per density.
+  4. **PRTT linear bound** `7/3 m − 25/3 (n−2)`. This is peeling with densities 3, 4, 5, 5.5 plus PRTT's refinement. Estimate: 1–2k after step 3.
