@@ -31,6 +31,8 @@ multi-module development will be inlined into the final proof file once complete
 |---|---|
 | `CrossingLemma` | `e ≥ 4n`, `n ≥ 1` ⇒ `e³/(100 n²) ≤ CrossingNumber G`, where `CrossingNumber` is Pegden's minimum over *ordinary polygonal* drawings (adjacent-edge crossings removed inside Pegden's development) |
 
+`Albertson/Planarize.lean`, same axioms: `isDrawing_planar` (cutting every arc at the vertex and crossing points gives a plane multigraph `planarGraph D` in the sense of `schoenflies-lean`) and `exists_polygonal_planarization` (it has a polygonal plane redrawing, by Begué's lemma).
+
 Not yet done: the bridge from Pegden's `CrossingNumber` to our `crossingNumber` (polygonal approximation of an arbitrary `Drawing` without increasing the crossing count).
 
 `Albertson/Statement.lean` is the corrected statement (without `main`); `Albertson/Regression.lean`
