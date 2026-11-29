@@ -358,3 +358,153 @@ lemma ka (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) {d : M.D} (hd : M.Inne
     · rw [M.own_rev, own_strt M hl (M.succ d) hXs]
       have := mem_dumOf M (x := M.succ d) (by rw [tail_succ]; exact hd.2) rfl
       rwa [tail_succ] at this
+
+/-! ### Saturated `P0` cells -/
+
+/-- Crossing-even trail ends from a `P0` cell (as in the `ConfigC` sum). -/
+def SE (y : M.D) : Prop := M.Ty 3 0 y ∨ M.Ty 5 0 y ∨ M.Ty 3 1 y
+
+/-- Extra crossing on `own x` beyond `tail x` / beyond `head x`. -/
+def XB (x : M.D) : Prop := ¬ M.real (M.head (M.strt (M.rev x)))
+def XF (x : M.D) : Prop := ¬ M.real (M.head (M.strt x))
+
+lemma strt_rev_rev (x : M.D) : M.strt (M.rev x) = M.rot (M.rot x) := by
+  unfold strt; rw [M.rev_rev]
+
+lemma p0_tail {d y : M.D} (h : M.Ty 5 0 d) (hy : y ∈ orbitF M.succ d) : ¬ M.real (M.tail y) :=
+  (M.fr_eq_zero.mp h.2) y hy
+
+lemma p0_head {d : M.D} (h : M.Ty 5 0 d) : ¬ M.real (M.head d) := by
+  rw [← tail_succ]; exact p0_tail M h (mem_s M d)
+
+lemma not_XB_XF (hl : M.Local 3) {x : M.D} (h : M.Ty 5 0 x) : ¬ (M.XB x ∧ M.XF x) := by
+  rintro ⟨hb, hf⟩
+  have hx : ¬ M.real (M.tail x) := p0_tail M h (self_mem_orbitF _ _)
+  have hs : M.strt (M.rev (M.strt (M.rev x))) = x := by
+    rw [strt_rev_rev, strt_rev_rev, rot4 M hl hx]
+  refine no_straight4 M hl (M.rev (M.strt (M.rev x))) hb ?_ (by rw [hs]; exact p0_head M h)
+    (by rw [hs]; exact hf)
+  rw [head_rev, tail_strt, head_rev]; exact hx
+
+/-- The four darts of the face across `x` around its two crossing corners. -/
+lemma across (hl : M.Local 3) {x : M.D} (h : M.Ty 5 0 x) :
+    M.succ (M.rev (M.strt (M.rev (M.succ x)))) = M.rev x ∧
+      M.succ (M.rev x) = M.strt (M.succ.symm x) := by
+  have hx : ¬ M.real (M.tail x) := p0_tail M h (self_mem_orbitF _ _)
+  have hsx : ¬ M.real (M.tail (M.succ x)) := p0_tail M h (mem_s M x)
+  constructor
+  · rw [succ_apply, M.rev_rev, strt_rev_rev, ← rot_symm_eq M hl hsx, succ_apply,
+      Equiv.symm_apply_apply]
+  · rw [strt_pred]
+
+lemma sat_local (hl : M.Local 3) {x : M.D} (h : M.Ty 5 0 x) (hS : M.SE (M.tau x)) :
+    (M.XF (M.succ.symm x) ↔ M.XB (M.succ x)) ∧
+      (¬ M.XF (M.succ.symm x) → ¬ M.XB (M.succ x) → M.Ty 3 1 (M.rev x)) := by
+  obtain ⟨a1, a2⟩ := across M hl h
+  set y := M.rev (M.strt (M.rev (M.succ x))) with hy
+  have hty : M.tail y = M.head (M.strt (M.rev (M.succ x))) := rfl
+  have h3y : M.tail (M.succ (M.succ (M.succ y))) = M.head (M.strt (M.succ.symm x)) := by
+    rw [a1, a2, tail_succ]
+  have hmem : M.rev x ∈ orbitF M.succ y := by rw [← a1]; exact mem_s M y
+  have hfr_eq : M.fr (M.rev x) = M.fr y := fr_of_mem M hmem
+  have hfs_eq : M.fs (M.rev x) = M.fs y := fs_of_mem M hmem
+  -- if a real corner exists then the trail ends at `rev x`
+  have key : (M.real (M.tail y) ∨ M.real (M.tail (M.succ (M.succ (M.succ y))))) →
+      M.tau x = M.rev x ∧ 1 ≤ M.fr y := by
+    intro hr
+    have h1 : 1 ≤ M.fr y := by
+      unfold fr; apply card_pos.mpr
+      rcases hr with hr | hr
+      · exact ⟨y, mem_filter.mpr ⟨self_mem_orbitF _ _, hr⟩⟩
+      · exact ⟨_, mem_filter.mpr ⟨mem_s3 M y, hr⟩⟩
+    refine ⟨?_, h1⟩
+    have hq : ¬ M.Q0 (M.rev x) := fun hq => by
+      have := hq.2; rw [hfr_eq] at this; omega
+    unfold tau; rw [if_pos hq]
+  have hS' : ∀ (hr : M.real (M.tail y) ∨ M.real (M.tail (M.succ (M.succ (M.succ y))))),
+      M.fs y = 3 := by
+    intro hr
+    obtain ⟨ht, h1⟩ := key hr
+    rw [ht] at hS
+    rcases hS with c | c | c
+    · have := c.2; rw [hfr_eq] at this; omega
+    · have := c.2; rw [hfr_eq] at this; omega
+    · rw [← hfs_eq]; exact c.1
+  constructor
+  · unfold XF XB
+    rw [← h3y, ← hty]
+    constructor
+    · intro hq hp
+      have h3 := hS' (Or.inl hp)
+      have := (orbit3 M.succ y h3).1
+      rw [this] at hq; exact hq hp
+    · intro hp hq
+      have h3 := hS' (Or.inr hq)
+      have := (orbit3 M.succ y h3).1
+      rw [this] at hq; exact hp hq
+  · intro hq hp
+    simp only [XF, XB, not_not] at hq hp
+    obtain ⟨ht, h1⟩ := key (Or.inl hp)
+    rw [ht] at hS
+    rcases hS with c | c | c
+    · have := c.2; rw [hfr_eq] at this; omega
+    · have := c.2; rw [hfr_eq] at this; omega
+    · exact c
+
+/-- At a good corner the `T1` across `x` has `T2` cells on both outer sides. -/
+lemma dbl (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) {x : M.D} (h : M.Ty 5 0 x)
+    (b0 : ¬ M.XB x) (f0 : ¬ M.XF x) (fm : ¬ M.XF (M.succ.symm x)) (bp : ¬ M.XB (M.succ x)) :
+    M.Ty 3 2 (M.rev (M.succ (M.rev x))) ∧ M.Ty 3 2 (M.rev (M.succ.symm (M.rev x))) := by
+  simp only [XB, XF, not_not] at b0 f0 fm bp
+  have hx : ¬ M.real (M.tail x) := p0_tail M h (self_mem_orbitF _ _)
+  have hsx : ¬ M.real (M.tail (M.succ x)) := p0_tail M h (mem_s M x)
+  obtain ⟨a1, a2⟩ := across M hl h
+  constructor
+  · rw [a2]
+    apply t2_of M hl hf h3
+    · show M.real (M.head _); exact fm
+    · rw [head_rev, strt_pred, tail_succ, head_rev]; exact hx
+    · rw [succ_apply, M.rev_rev, strt_pred, succ_apply, M.rev_rev, ← strt_rev_rev]; exact b0
+  · set w := M.rev (M.strt x) with hw
+    have hT := t2_of M hl hf h3 (p := w) f0
+      (by rw [hw, head_rev, tail_strt]; exact p0_head M h)
+      (by rw [hw, succ_apply, M.rev_rev]; unfold strt
+          rw [← strt_rev_rev, ← succ_apply]; exact bp)
+    have : M.rev (M.succ.symm (M.rev x)) = M.succ w := by
+      rw [pred_eq, M.rev_rev, hw, succ_apply, M.rev_rev, rot_symm_eq M hl
+        (by show ¬ M.real (M.head x); exact p0_head M h)]
+      rfl
+    rw [this]; exact (ty_of_mem M (mem_s M w)).mpr hT
+
+theorem good5 : ∀ B F : Fin 5 → Bool, (∀ j, ¬(B j = true ∧ F j = true)) →
+    (∀ i, F (i - 1) = B (i + 1)) →
+      ∃ i, B i = false ∧ F i = false ∧ F (i - 1) = false ∧ B (i + 1) = false := by
+  decide
+
+/-- Saturated `P0` face: every trail end is crossing-even. -/
+def Sat (d : M.D) : Prop := M.Ty 5 0 d ∧ ∀ y ∈ orbitF M.succ d, M.SE (M.tau y)
+
+lemma exists_good (hl : M.Local 3) {d : M.D} (hs : M.Sat d) :
+    ∃ x ∈ orbitF M.succ d, ¬ M.XB x ∧ ¬ M.XF x ∧ ¬ M.XF (M.succ.symm x) ∧ ¬ M.XB (M.succ x) := by
+  have h5 : (M.succ ^ 5) d = d := by
+    have := pow_card_orbitF M.succ d; rwa [show (orbitF M.succ d).card = 5 from hs.1.1] at this
+  let dd : Fin 5 → M.D := fun i => (M.succ ^ (i : ℕ)) d
+  have hmem : ∀ i, dd i ∈ orbitF M.succ d := fun i => pow_mem_orbitF M.succ d _
+  have hty : ∀ i, M.Ty 5 0 (dd i) := fun i => (ty_of_mem M (hmem i)).mpr hs.1
+  have hsucc : ∀ i, M.succ (dd i) = dd (i + 1) := by
+    intro i
+    show M.succ ((M.succ ^ (i : ℕ)) d) = (M.succ ^ ((i + 1 : Fin 5) : ℕ)) d
+    rw [Fin.val_add, show ((1 : Fin 5) : ℕ) = 1 from rfl, ← pow_mod_of M.succ d h5,
+      pow_succ', Perm.mul_apply]
+  have hpred : ∀ i, M.succ.symm (dd i) = dd (i - 1) := by
+    intro i
+    rw [Equiv.symm_apply_eq, hsucc, sub_add_cancel]
+  obtain ⟨i, b0, f0, fm, bp⟩ := good5 (fun i => decide (M.XB (dd i))) (fun i => decide (M.XF (dd i)))
+    (fun j hj => not_XB_XF M hl (hty j) ⟨of_decide_eq_true hj.1, of_decide_eq_true hj.2⟩)
+    (fun i => by
+      have := (sat_local M hl (hty i) (hs.2 _ (hmem i))).1
+      rw [hpred, hsucc] at this
+      exact Bool.decide_congr this)
+  refine ⟨dd i, hmem i, of_decide_eq_false b0, of_decide_eq_false f0, ?_, ?_⟩
+  · rw [hpred]; exact of_decide_eq_false fm
+  · rw [hsucc]; exact of_decide_eq_false bp
