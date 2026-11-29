@@ -12,3 +12,4 @@ import AlbertsonComb.Dirac1
 import AlbertsonComb.Dirac2
 import AlbertsonComb.Dirac3
 import AlbertsonComb.E6
+import AlbertsonComb.Descent3

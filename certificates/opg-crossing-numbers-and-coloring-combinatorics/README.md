@@ -34,8 +34,16 @@ so everything here is built from scratch on `SimpleGraph`. Not an upstream submi
   m(Hᶜ) ≤ (n−k)² + 1). Proof: split along components of Hᶜ; factor with n_C ≠ 2k_C−1 by min degree,
   n_C = 2k_C−1 by `dirac` (k_C ≥ 4) or min degree (k_C ≤ 3); then Σ(p_C² + [p_C>0]) ≤ (Σp_C)² + 1.
 
+* `Descent1.lean`: **Sadhu Lemma 3.1 (deletion bounds)** `deletion_bounds`.
+* `Descent2.lean`: **Sadhu Corollary 3.2 (descent bound)** `descent`: iterated independent-triple
+  deletion down to a terminal `k`-critical graph with `α ≤ 2`, both summed estimates, packaged with
+  the terminal data of Lemma 3.3 (`|H_t| = 2k − ℓ`, `1 ≤ ℓ ≤ min(k,w)`, edge bound).
+* `Descent3.lean`: **Sadhu Theorem 3.4 (clique-sensitive edge bounds)** `clique_edge`:
+  `D ≤ r + w`, (3.5) quadratic bound, (3.6) for `D ≥ 2w`, (3.7) for `D ≤ w` (all as `2m ≥ …` over ℤ).
+  The paper's two exact identities for `2(Ξ_L − R)` and `2(Ξ_Q − Q_2)` are checked by `ring`.
+
 ## Remaining
-* L3.1, C3.2, T3.4 (module 4).
+* Module 4 complete (L3.1, C3.2, L3.3, T3.4); E5, factor size, E6 done. Awaiting next assignment.
 
 ## Build
-`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3 E6` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.
+`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3 E6 Descent1 Descent2 Descent3` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.

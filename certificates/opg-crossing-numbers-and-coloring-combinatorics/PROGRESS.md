@@ -21,3 +21,4 @@
 - 02:32 Dirac route: DKS proof (Kostochka notes 2016, Thm 3). Dirac1 (cut_ge edge-connectivity via cyclic colour shift, clique_eq_univ, adj_of_card_eq) and Dirac2 (glue graph H(G;y,z), glue_package = relations (4)-(6)) compile, axioms std. Next Dirac3 main induction.
 - 02:36 Dirac3.lean OK: **dirac** (k≥4, k-critical, n>k ⇒ (k−1)n + k−3 ≤ 2m), full theorem by strong induction (DKS proof). Axioms std. Next: E6.
 - 02:38 E6.lean OK: compl_edges_le (m(Hᶜ) ≤ (n−k)²+1), gallai_edge, gallai_edge' (Sadhu form, all n, all k≥1). Axioms std. Next: L3.1, C3.2, T3.4.
+- 02:47 Module 4 done: Descent1 (L3.1 deletion_bounds), Descent2 (C3.2 descent), Descent3 (T3.4 clique_edge; paper identities checked by ring). Axioms std.
