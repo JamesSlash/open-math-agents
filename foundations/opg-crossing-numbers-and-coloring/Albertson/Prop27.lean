@@ -240,6 +240,225 @@ theorem prop27_tail (hl : M.Local 4) (hnp : M.NoParX) {r : M.D}
       rw [e, show M.succ (M.rev ws) = M.rot ws by rw [succ_apply, M.rev_rev],
         ← head_eq_tail_succ]; exact hzr
 
+/-- **Proposition 2.7** (head side): no wedge dart precedes `rev r` in its face. -/
+theorem prop27_head (hl : M.Local 4) (hnp : M.NoParX) {r : M.D}
+    (hT : M.Tri1 r) (hI : M.Inner r) (hg1 : M.Tri1 (M.rev (M.succ r)))
+    (hg2 : M.Tri1 (M.rev (M.succ (M.succ r))))
+    {r' : M.D} (hr' : M.Recv13 r') : M.succ (M.wend r') ≠ M.rev r := by
+  intro hwe
+  have hr3 := M.succ3 hT.1
+  have hO3 := orbit3_eq M.succ r hT.1
+  -- the real corner `A` of `t`
+  have hA : M.real (M.tail (M.succ (M.succ r))) := by
+    by_contra hA
+    have h1 : ¬ M.real (M.tail (M.succ r)) := by rw [M.tail_succ]; exact hI.2
+    have : M.fr r = 0 := by
+      unfold fr; rw [hO3, card_eq_zero, filter_eq_empty_iff]
+      intro z hz hzr
+      simp only [mem_insert, mem_singleton] at hz
+      rcases hz with rfl | rfl | rfl
+      · exact hI.1 hzr
+      · exact h1 hzr
+      · exact hA hzr
+    rw [hT.2] at this; exact absurd this (by norm_num)
+  -- the neighbour `g₂` (through `x`)
+  set c := M.rev (M.succ (M.succ r)) with hc
+  have hc3 := M.succ3 hg2.1
+  have htc : M.tail c = M.tail r := by
+    show M.head (M.succ (M.succ r)) = _; rw [head_eq_tail_succ, hr3]
+  have hsc : M.tail (M.succ c) = M.tail (M.succ (M.succ r)) := by
+    rw [M.tail_succ]; show M.tail (M.rev c) = _; rw [hc, M.rev_rev]
+  have hfr1 : M.fr (M.succ c) = 1 := by rw [fr_succ]; exact hg2.2
+  have hfs1 : M.fs (M.succ c) = 3 := by rw [fs_succ]; exact hg2.1
+  have hw : ¬ M.real (M.tail (M.succ (M.succ c))) := by
+    have := fr1_other hfr1 (by rw [hsc]; exact hA) (n := 1) (by norm_num) (by omega)
+    simpa using this
+  have F1 : M.rot c = r := by rw [← hr3]; rfl
+  set xw := M.rev (M.succ (M.succ c)) with hxw
+  have F2 : M.rot xw = c := by rw [← hc3]; rfl
+  have htxw : M.tail xw = M.tail r := by
+    show M.head (M.succ (M.succ c)) = _; rw [head_eq_tail_succ, hc3, htc]
+  have R4 := rot4 hl (show ¬ M.real (M.tail xw) by rw [htxw]; exact hI.1)
+  have Rr : M.rot (M.rot r) = xw := by rw [← F1, ← F2]; exact R4
+  -- the neighbour `g₁` (through `y`)
+  set g1 := M.rev (M.succ r) with hg1d
+  have htg1 : M.tail g1 = M.tail (M.succ (M.succ r)) := by
+    show M.head (M.succ r) = _; rw [head_eq_tail_succ]
+  set yu := M.succ g1 with hyu
+  have hu : ¬ M.real (M.head yu) := by
+    rw [head_eq_tail_succ]
+    have := fr1_other hg1.2 (by rw [htg1]; exact hA) (n := 2) (by norm_num) (by rw [hg1.1]; norm_num)
+    simpa [pow_succ, Perm.mul_apply] using this
+  -- the owner chain `w → x → y → u`
+  set c0 := M.succ (M.succ c) with hc0
+  have S1 : M.St c0 = r := by
+    rw [St_apply, ← hxw, ← F1, ← F2]
+  have S2 : M.St r = yu := by
+    rw [St_apply, hyu, succ_apply, hg1d, M.rev_rev]; rfl
+  have hx0 : ¬ M.real (M.head c0) := by
+    rw [hc0, head_eq_tail_succ, hc3, htc]; exact hI.1
+  -- the potential separates `w` and `x`
+  have hch : M.OChain (fun j => (M.St ^ j) c0) 3 := by
+    apply ochain_St
+    intro j hj
+    interval_cases j
+    · simpa using hx0
+    · simpa [St_pow_succ, S1] using hI.2
+    · simpa [St_pow_succ, S1, S2] using hu
+  obtain ⟨t, ht⟩ := hch.exists_up hl (Or.inl (by norm_num))
+  have hwx : M.tail c0 ≠ M.head c0 := by
+    intro h; have := (ht 0 (by norm_num)).1; simp only [pow_zero, Perm.one_apply] at this
+    rw [h] at this; exact lt_irrefl _ this
+  set wA := M.rev (M.succ c) with hwA
+  have RwA : M.rot wA = c0 := rfl
+  have htwA : M.tail wA = M.tail c0 := by
+    show M.head (M.succ c) = _; rw [head_eq_tail_succ]
+  have R4w := rot4 hl (show ¬ M.real (M.tail wA) by rw [htwA]; exact hw)
+  -- rotation at `y` and `u`
+  have hyd : ¬ M.real (M.tail (M.rev r)) := hI.2
+  have Ry1 : M.rot (M.rev r) = M.succ r := rfl
+  have Ry2 : M.rot (M.succ r) = yu := by rw [hyu, M.succ_apply g1, hg1d, M.rev_rev]
+  set yp := M.rot yu with hyp
+  have R4y := rot4 hl hyd
+  have Ryp : M.rot yp = M.rev r := by rw [hyp, ← Ry2, ← Ry1]; exact R4y
+  have hg13 := M.succ3 hg1.1
+  set uy := M.rev yu with huy
+  set uA := M.succ (M.succ g1) with huA
+  have Ru1 : M.rot uy = uA := by rw [huA, ← hyu, succ_apply, ← huy]
+  have htu : M.tail uy = M.head yu := rfl
+  have R4u := rot4 hl (show ¬ M.real (M.tail uy) by rw [htu]; exact hu)
+  set uz := M.rot uA with huz
+  set us := M.rot uz with hus
+  have Rus : M.rot us = uy := by rw [hus, huz, ← Ru1]; exact R4u
+  have sus : M.succ (M.rev us) = uy := by rw [succ_apply, M.rev_rev, Rus]
+  have suy : M.succ uy = yp := by rw [succ_apply, huy, M.rev_rev]
+  have htuA : M.tail (M.rev uA) = M.tail g1 := by
+    show M.head uA = _; rw [huA, head_eq_tail_succ, hg13]
+  have hAg : M.real (M.tail g1) := by rw [htg1]; exact hA
+  have htuA' : M.tail uA = M.tail uy := by
+    rw [← Ru1, M.tail_rot]
+  -- chain facts
+  have S3 : M.St yu = uz := by rw [St_apply, ← huy, Ru1]
+  have hch : M.OChain (fun j => (M.St ^ j) c0) 3 := by
+    apply ochain_St
+    intro j hj
+    interval_cases j
+    · simpa using hx0
+    · simpa [St_pow_succ, S1] using hI.2
+    · simpa [St_pow_succ, S1, S2] using hu
+  obtain ⟨t, ht⟩ := hch.exists_up hl (Or.inl (by norm_num))
+  have hyu' : M.head r ≠ M.head yu := by
+    intro h
+    have := (ht 2 (by norm_num)).2.2 1 (by norm_num)
+    simp [St_pow_succ, S1, S2] at this; rw [h] at this; exact lt_irrefl _ this
+  have count5 : ∀ (hz : ¬ M.real (M.head uz)), False := by
+    intro hz
+    have hch' : M.OChain (fun j => (M.St ^ j) c0) 4 := by
+      apply ochain_St
+      intro j hj
+      interval_cases j
+      · simpa using hx0
+      · simpa [St_pow_succ, S1] using hI.2
+      · simpa [St_pow_succ, S1, S2] using hu
+      · simpa [St_pow_succ, S1, S2, S3] using hz
+    have := hch'.count_le hl
+    simp only [pow_zero, Perm.one_apply] at this
+    rw [if_neg hw] at this
+    omega
+  -- owners
+  set a := M.own (M.succ r) with ha
+  set b := M.own uA with hb
+  have hoyp : M.own yp = a := by
+    rw [hyp, ← Ry2, hl.straight _ (by rw [M.tail_succ]; exact hI.2)]
+  have hous : M.own us = b := by
+    rw [hus, huz, hl.straight _ (by rw [htuA', htu]; exact hu)]
+  have hog1 : M.own g1 = a := by rw [hg1d, M.own_rev]
+  have hab : a ≠ b := by
+    intro h
+    have := hl.real_inj g1 (M.rev uA) hAg htuA.symm (by rw [hog1, h, M.own_rev])
+    apply hyu'
+    have e1 : M.head g1 = M.head r := by rw [hg1d, head_rev, M.tail_succ]
+    have e2 : M.head (M.rev uA) = M.head yu := by rw [head_rev, htuA', htu]
+    rw [← e1, ← e2, this]
+  -- the giving dart
+  set i := M.wj r' with hi
+  set D := (M.T ^ i) r' with hD
+  have hDe : D = yp := by
+    apply M.rot.injective
+    rw [Ryp]
+    have : M.succ (M.rev D) = M.rev r := hwe
+    rw [succ_apply, M.rev_rev] at this; exact this
+  have hnq' := M.recv_nq hr'
+  cases hi0 : i with
+  | zero =>
+    have hDr : D = r' := by rw [hD, hi0, pow_zero, Perm.one_apply]
+    have h3r' : M.fs r' = 3 := by rcases hr' with ⟨h, -⟩ | ⟨⟨h, -⟩, -⟩ <;> exact h
+    have hs3 := M.succ3 h3r'
+    rw [← hDr] at hs3
+    have hs2 : M.succ (M.succ D) = uy := by
+      apply M.succ.injective; rw [hs3, suy, hDe]
+    have hs1 : M.succ D = M.rev us := by
+      apply M.succ.injective; rw [hs2, sus]
+    have hp : M.head D = M.tail (M.rev us) := by rw [head_eq_tail_succ, hs1]
+    have hAp : M.tail g1 ≠ M.head D := by
+      intro h
+      have := hl.real_inj g1 (M.rev D) hAg h
+        (by rw [hog1, M.own_rev, hDe, hoyp])
+      have e : D = M.succ r := by rw [← M.rev_rev D, ← this, hg1d, M.rev_rev]
+      apply rot2_ne hl (show ¬ M.real (M.tail (M.succ r)) by rw [M.tail_succ]; exact hI.2)
+      rw [Ry2, ← hyp, ← hDe, e]
+    by_cases hpr : M.real (M.head D)
+    · exact hnp g1 (M.rev D) (M.rev uA) (M.rev us) hAg hpr hAp htuA hp.symm
+        (by rw [M.own_rev, hDe, hoyp, hog1]) (by rw [M.own_rev, M.own_rev, hous])
+        (by rw [hog1, M.own_rev]; exact hab)
+        ⟨M.head r, mem_dumOf' (M.succ r) hI.2 (M.tail_succ r) (by rw [hog1])⟩
+        ⟨M.head yu, mem_dumOf' uA hu (by rw [htuA', htu]) (by rw [M.own_rev])⟩
+    · have hdis := hl.adj a b hab ⟨g1, M.rev uA, hAg, htuA.symm, hog1, M.own_rev _⟩
+      exact Finset.disjoint_left.mp hdis
+        (mem_dumOf' (M.rev D) hpr rfl (by rw [M.own_rev, hDe, hoyp]))
+        (mem_dumOf' (M.rev us) hpr hp.symm (by rw [M.own_rev, hous]))
+  | succ j =>
+    have hq0 := M.wj_min r' hnq' (show j < M.wj r' by omega)
+    set Q := M.rev ((M.T ^ j) r') with hQ
+    have hDQ : D = M.succ (M.succ Q) := by rw [hD, hi0, M.T_succ_pow]
+    have hQ1 : M.succ Q = uy := by
+      apply M.succ.injective; rw [← hDQ, suy, hDe]
+    have hQe : Q = M.rev us := by
+      apply M.succ.injective; rw [hQ1, sus]
+    have hTj : (M.T ^ j) r' = us := by rw [← M.rev_rev ((M.T ^ j) r'), ← hQ, hQe, M.rev_rev]
+    have suz : M.succ (M.rev uz) = us := by rw [succ_apply, M.rev_rev]
+    apply count5
+    cases j with
+    | zero =>
+      have hr'e : r' = us := by simpa using hTj
+      intro hzr
+      rcases hr' with ⟨h3, h0⟩ | ⟨⟨h3, -⟩, -, -, hT2⟩
+      · have hs3 := M.succ3 h3
+        have hs2 : M.succ (M.succ r') = M.rev uz := by
+          apply M.succ.injective; rw [hs3, suz, hr'e]
+        have := M.fr0_dummy h0 2
+        rw [succ_pow2, hs2] at this
+        exact this hzr
+      · have hs3 := M.succ3 h3
+        have hs2 : M.succ (M.succ r') = M.rev uz := by
+          apply M.succ.injective; rw [hs3, suz, hr'e]
+        rw [hs2, M.rev_rev] at hT2
+        have suA : M.succ (M.rev uA) = uz := by rw [succ_apply, M.rev_rev]
+        have hfr : M.fr (M.rev uA) = 1 := by rw [← fr_succ, suA]; exact hT2.2
+        have hfs : M.fs (M.rev uA) = 3 := by rw [← fs_succ, suA]; exact hT2.1
+        have := fr1_other hfr (by rw [htuA]; exact hAg) (n := 2) (by norm_num) (by omega)
+        rw [succ_pow2, suA, ← head_eq_tail_succ] at this
+        exact this hzr
+    | succ j' =>
+      have hq1 := M.wj_min r' hnq' (show j' < M.wj r' by omega)
+      have hT2 : (M.T ^ (j' + 1)) r' = M.succ (M.succ (M.rev ((M.T ^ j') r'))) := M.T_succ_pow _ _
+      have e : M.succ (M.rev ((M.T ^ j') r')) = M.rev uz := by
+        apply M.succ.injective; rw [suz, ← hTj, hT2]
+      have := M.q0_dummy hq1 1
+      intro hzr; apply this
+      simp only [pow_one]; rw [e]; exact hzr
+
 end OMA.AlbertsonFoundations.Maps.PMap
 
 #print axioms OMA.AlbertsonFoundations.Maps.PMap.prop27_tail
+#print axioms OMA.AlbertsonFoundations.Maps.PMap.prop27_head
