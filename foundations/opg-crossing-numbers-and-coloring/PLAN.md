@@ -245,3 +245,8 @@ from Euler; 3-planar discharging following Goetze et al./BK.
 - (~6:55 AM) `MapNoPar.lean`: `NoParX` for `toPMap` (simple graph), preserved by `ins`;
   `exists_filled'`. `MapBound` now assumes `NoParX`. `kdensity3_of_config`:
   `KPlanarDensity V 3 (11/2)` from the single hypothesis `ConfigC` on filled maps. Axioms clean.
+
+## ConfigC (in progress, Albertson/ConfigC.lean)
+Goetze et al. 9.C as an injection of configuration claims into T2 darts with a dummy endpoint,
+classified by the face type across. Done: t2_of (real-crossing-real face is T2), t1_side (KD),
+kc (KC), rot4, ka (KA, claimA). Next: saturated P0 (Fin 5 case check), final count.
