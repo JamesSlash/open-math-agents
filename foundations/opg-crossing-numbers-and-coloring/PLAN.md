@@ -1,0 +1,85 @@
+# Albertson Phase 1 (statement fix) — state
+- Corrected statement: work/opg-crossing-numbers-and-coloring.lean (lint OK, compiles, 1 sorry = main)
+- Regression proofs: work/Regression.lean (all kernel-checked; axioms propext/Classical.choice/Quot.sound)
+- Build: fc/ = formal-conjectures @9097e2f9 (Lean v4.33.1, Mathlib v4.33.1); statement copied to fc/OMAStatements/S_opg_crossing_numbers_and_coloring.lean
+  cd fc && PATH=$HOME/.elan/bin:$PATH lake env lean ../work/Regression.lean
+- PR: https://github.com/lefttosolve2/open-math-agents/pull/58236 (branch JamesSlash:statement-fix-opg-crossing-numbers-and-coloring)
+- Companion: https://github.com/JamesSlash/open-math-agents/blob/albertson-regression/regression/opg-crossing-numbers-and-coloring/Regression.lean
+- Blocked: cr(K5) >= 1 needs topological K5 nonplanarity -> Jordan curve theorem (not in Mathlib v4.33.1; out-of-Mathlib Lean proofs: rkirov/jordan_pick, alok/JordanCurveTheorem on Lean v4.35)
+- Related open PR #15854 (@Dugongue) with a similar definition.
+
+# Phase 3 foundations (2026-11-28, executor)
+- Project: /workspace/albertson/found (lake project, mathlib = path ../fc/.lake/packages/mathlib, v4.33.1)
+  build: cd found && PATH=$HOME/.elan/bin:$PATH lake build Albertson.PlanarBridge Albertson.EulerBound
+- Vendored+backported: Schoenflies/ (Begué schoenflies-lean @05a43d29, closure of Graph.Redrawing + PolyArcRealize, 44 mods, 1-line fix)
+  Tablet/ (Pegden crossing-consequences @8769d142, closure of ConnectedPlanarEdgeBound, 341 mods, ~30 fixes) — diffs in pkg/.../BACKPORT-*.diff
+- Proved (std axioms): Albertson/PlanarBridge.lean: isDrawing_of_crossings_eq_empty, exists_ordinary_of_crossings_eq_empty,
+  edge_bound_of_crossingCount_eq_zero, K5_crossingCount_ne_zero, crossingNumber_K5 (= 1).
+  Albertson/EulerBound.lean: planar_edge_bound, edge_card_le_crossingCount_add, crossingNumber_ge_euler.
+- Pushed: JamesSlash/open-math-agents branch albertson-foundations (commits 51dfe18, e81096a) under foundations/opg-crossing-numbers-and-coloring/
+- Next: G2 with crossings (planarize at crossing points -> Begué polygonal_redrawing on multigraph -> local chord surgery to general position)
+  -> bridge to Tablet OrdinaryPolygonalDrawing -> Pegden CrossingLemma (closure 495 mods/115k lines, not yet backported).
+  Own averaging proof needs good drawings (adjacent crossings survive w.p. p^3) -> only cr >= m^2/(12n) without G1.
+
+## Phase 3b (Nov 29 ~00:30 COT)
+- Box was replaced at ~00:14: .lake builds lost; re-ran `lake exe cache get` in fc. Source fixes in found/Tablet survived.
+- Logs now in /workspace/albertson/logs (not /tmp). Building Tablet.CrossingLemma -> logs/tablet5.log.
+- Fixed so far (Crossinglemma closure): sphere simpa (+dist_eq_norm), union simpa (+Set.union_def, or_assoc), getElem_reverse blocks (rfl-cast h1 + congr 1 + omega), prefixPiece match (try dsimp only), convert..ring -> nlinarith.
+- 01:10 COT: Tablet.CrossingLemma builds on v4.33.1; axioms [propext, Classical.choice, Quot.sound]. Pushed 8f68d04 to albertson-foundations (diff: 57 files patched). Next: G2 polygonal approximation with crossings, then bridge to our crossingNumber.
+- ~03:00 COT: pushed 358a30c (Albertson/Planarize.lean: isDrawing_planar, exists_polygonal_planarization) and c7c8000 (Pegden PolygonalReplacementForGeometricArcs closure backported, 579 Tablet modules; VENDORED-MODULES-NEEDED.txt).
+- Plan for rest of G2/bridge:
+  C. From the polygonal planarization build G' = subdivision of G (vertices: V ⊕ bend points), straight segments,
+     with each pass of an edge through a crossing point c replaced by a chord of a small circle at c.
+     Then GeometricArcDrawing G' with localPairCount ≤ crossingCount D (pairs of chords meet ≤ once).
+  D. Pegden ⇒ OrdinaryPolygonalDrawing G' with ≤ that many crossings. Need from Pegden internals
+     (OrdinaryDrawingFromAssemblies: crossings lie in local chains of disks at original intersection points)
+     that segments of the same G-edge path do not cross.
+  E. Concatenate paths ⇒ OrdinaryPolygonalDrawing G, same crossing set. Then CrossingNumber G ≤ crossingNumber G
+     and CrossingLemma gives the cubic bound for our crossingNumber.
+- Smoothing.lean (step E) kernel-checked: Subdivision.smoothing.
+- C1 PolyFamily.lean done 01:52
+- C2 geometry CornerCut/CornerCut2 done 02:02
+- CornerCut3/4 (geo, subdiv, noSelfCross) done 02:08; next: count + Bridge
+- Bridge DONE 02:11: crossingNumber_ge_cubic axioms clean
+
+## BK Theorem 4(b) scope (written 2026-11-29, America/Bogota)
+Source: Büngener–Kaufmann, arXiv:2409.01733v2 (JGAA 29(3) 2025). The arXiv version labels it Thm 6/3.9; the JGAA version labels it Thm 4. The proof is in §5.
+**Structure of the proof of (b):**
+- If m ≤ 6(n−2), use (a).
+- Otherwise, take a crossing-minimal drawing and repeatedly delete the edge with the most crossings until 6(n−2) edges remain. Each deleted edge has ≥5 crossings because 4-planar ⇒ m ≤ 6(n−2) (Ackerman).
+- So cr ≥ 5(m−6(n−2)) + (a) at 6(n−2) = 5m − 203/9 (n−2).
+- **DONE as `KPlanar.bk4b_of`** (generic `peel` lemma, with (a) and Ackerman as explicit hypotheses).
+
+**Dependencies of (a)** (cr ≥ 37/9 m − 155/9 (n−2)):
+- D1. PRTT linear bound cr ≥ 7/3 m − 25/3 (n−2) [PRTT06]. It needs densities 0..3: 3, 4, 5, 5.5 (n−2). Ours: `chain_of` gives the peeling version from the densities. PRTT's 7/3 needs their extra refinement.
+- D2. BK Thm 1: a 2-planar F5²-free drawing has m ≤ (13/3)(n−2)-type bound (discharging).
+- D3. BK Thm 3: a 3-planar F6³-free drawing has m ≤ 5(n−2). Discharging Steps 1–7, Props 12–20, ~10 pp.
+- D4. Props 21–23: auxiliary triangulation H with properties (1)–(5); counts c_pent/c_hex; discharging for m4 ≤ m3 + c_hex + 4m0 + 2c△ (App. B).
+- D5. Ackerman: 4-planar ⇒ m ≤ 6(n−2) (DCG 2019, ~25 pp discharging).
+- D6. Common infrastructure for all of D1–D5:
+  - planarization of a k-planar drawing (crossings → degree-4 dummy vertices);
+  - faces, face sizes and Euler charge for possibly disconnected or non-2-connected plane graphs;
+  - "0-/1-/2-faces", lenses, homotopic parallel edges (the densities are proved for drawings of multigraphs without homotopic edges; our setting only needs simple graphs, but the proofs pass through multigraphs);
+  - reduction from arbitrary drawings to drawings where adjacent edges don't cross and pairs cross at most once.
+
+**What Pegden's Tablet already has:**
+- Euler formula (`ConnectedEulerFormula`), `FaceDegreeLowerBound`, `ConnectedPlanarEdgeBound` (m ≤ 3n−6, connected), and face/dart machinery (`DrawingFaceComponent`, `DartSuccessorPreservesFace`, `EveryFaceIncidentDart`).
+- `LinearCrossingInequality` (m − 3n ≤ cr), edge deletion (`OrdinaryPolygonalDrawingDeleteEdges`), induced subdrawings, `NoAdjacentMinimalDrawing`.
+- **Nothing** k-planar for k ≥ 1, no planarization with dummy vertices, no discharging.
+
+**Done now** (Albertson/KPlanar.lean, axioms clean):
+- `edgeCrossings`, `IsKPlanar`, `KPlanarDensity` (hypothesis type).
+- `delete_heavy`, `peel` (generic peeling), `density0` (proved, non-connected 3(n−2)), `cr_ge_m_sub`.
+- `chain_of`/`chain_of'` (densities 1–4 ⇒ cr ≥ 5m − 47/2 (n−2)).
+- `bk4b_of`.
+
+**Plan and size estimates (Lean lines):**
+1. Planarization: ordinary drawing → plane graph on V ⊕ crossings, with face structure reusing Tablet faces. 4–8k.
+2. 1-planar density 4(n−2): charging on planarization, the shortest discharging. 2–4k. This is the next reusable target.
+3. 2-planar 5(n−2) and 3-planar 5.5(n−2) [PRTT]. 8–15k each.
+4. Ackerman 4-planar 6(n−2). 20–40k.
+5. BK Thm 1 and Thm 3, plus Props 21–23. 25–45k.
+6. Assembly of (a): 1–2k. (b) is done given (a) and 4.
+Total ≈ 70–130k lines, consistent with the audit's "extreme" rating. Recommendation: carry D5 and BK(a) as explicit hypotheses (already in this form in `bk4b_of`) and spend effort on step 1 (planarization) and step 2, which are reusable.
+Caveat: `KPlanarDensity` quantifies over all ordinary polygonal drawings. `peel` only applies it to optimal no-adjacent-crossing drawings, so it could be weakened to that class if a source theorem needs it.
+- 02:27 pushed 8cdfeb3 (Module 3: Sampling) and 7298074 (KPlanar). Module 6 not started.
