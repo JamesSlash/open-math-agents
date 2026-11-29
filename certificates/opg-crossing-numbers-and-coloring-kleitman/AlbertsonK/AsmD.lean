@@ -15,18 +15,18 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {r : ℕ} (
   [Fintype W.pathGraph.edgeSet] (D : OrdinaryPolygonalDrawing W.pathGraph)
 
 /-- The neighbours of `w` on the route `E`. -/
-def tri (w : V) (E : Sym2 V) : V × V :=
+def triW (w : V) (E : Sym2 V) : V × V :=
   if h : ∃ x y, [x, w, y] <:+: W.route E then (h.choose, h.choose_spec.choose) else (w, w)
 
 lemma tri_spec {E : Sym2 V} (hE : E ∈ pairs W.br) {x w y : V} (h : [x, w, y] <:+: W.route E) :
-    tri W w E = (x, y) := by
+    triW W w E = (x, y) := by
   have hex : ∃ x y, [x, w, y] <:+: W.route E := ⟨x, y, h⟩
-  rw [tri, dif_pos hex]
+  rw [triW, dif_pos hex]
   obtain ⟨e1, e2⟩ := triple_unique (W.nodup E hE) hex.choose_spec.choose_spec h
   exact Prod.ext e1 e2
 
-def dIn (w : V) (i : ℕ) : Plane := dirS D s((tri W w (passAt W w i)).1, w) w
-def dOut (w : V) (i : ℕ) : Plane := dirS D s(w, (tri W w (passAt W w i)).2) w
+def dIn (w : V) (i : ℕ) : Plane := dirS D s((triW W w (passAt W w i)).1, w) w
+def dOut (w : V) (i : ℕ) : Plane := dirS D s(w, (triW W w (passAt W w i)).2) w
 
 /-- Strand `c` is strictly between the two directions of pass `i` (first side). -/
 def inS (w : V) (i : ℕ) (c : Sym2 V × Sym2 V) : Prop :=
@@ -146,7 +146,7 @@ lemma carc_wit {w : V} {E₁ E₂ : Sym2 V} (hE₁ : E₁ ∈ Pw W w) (hE₂ : E
   have dh1 := dirS_ne W D hR hE₂ hE₁p hh1 g1 hhw hw1 (own _ g1)
   have dh2 := dirS_ne W D hR hE₂ hE₁p hh1 g2 hhw hw2 (own _ g2)
   obtain ⟨htρ, hiff⟩ := side_of_carc u1 u2 uh d12 dh1 dh2 (ρv_pos hR.pos _).1 ht hθ (hz.symm.trans hz')
-  have htri : tri W w (passAt W w (idx W w E₁)) = (x, y) := by
+  have htri : triW W w (passAt W w (idx W w E₁)) = (x, y) := by
     rw [passAt_idx W hE₁]; exact tri_spec W hE₁p hxy
   refine ⟨idx_lt W hE₁, mem_cand W hE₂ hc hh, ?_, by rw [hz', htρ]⟩
   have hin : dIn W D w (idx W w E₁) = dirS D s(x, w) w := by simp only [dIn, htri]
