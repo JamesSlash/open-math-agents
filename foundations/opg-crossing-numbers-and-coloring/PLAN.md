@@ -383,3 +383,8 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   `KUncond.lean` = unconditional `cq_bound`/`kct_bound`) into this tree; building.
   Route note: `hK` cannot be removed *inside* `Albertson.Sampling` (AlbertsonK imports it — cycle);
   instead downstream consumers use `AlbertsonK.cq_bound`/`kct_bound`.
+- DONE (7:37 AM) `Albertson/AckS45.lean`: Steps 4 and 5 as flows (`R4`/`fl4`, `R5`/`fl5`,
+  `ch3`/`ch4`/`ch5`), per-dart output bound `out_le` (Obs. 2.4 + 2.12: ≤1/3 crossing–crossing,
+  ≤1/6 one real end, 0 real–real) and `ch5_gen : ch₅(f) ≥ 2|f|/3 + |V(f)| − 4` (scaled ×3).
+  Hence Prop 2.13 reduces to: 0-triangles, 0-quadrilaterals, 1-triangles, 1-quadrilaterals.
+  Next: those four cases (1-triangles: Prop 2.9 + Step 4(a)/(b); 1-quads: Prop 2.11).
