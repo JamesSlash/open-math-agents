@@ -174,3 +174,20 @@ The cheap route does not carry over to the 3-planar density.
 - Pegden's tablet has rerouting machinery (bigon/adjacent-edge reroutes) but no lemma that inserts an uncrossed edge inside a face.
 
 So the remaining densities share one missing layer: **edge insertion into a face** (a polygonal arc between two boundary vertices inside a cell that meets the `OrdinaryPolygonalDrawing` conditions), plus either multigraph encoding or a simple-graph saturation variant. The alternative is a new saturation-free discharging, which is research risk.
+
+## 3-planar density: design notes after the saturation layer (Nov 29, 2026, ~5:30 AM UTC-5)
+
+Done: `Albertson/Saturate.lean`. `kdensity_of_saturated` reduces `KPlanarDensity V 3 (11/2)` to saturated good 3-planar drawings. In those, two real vertices on a common planarization face are joined by an uncrossed edge (`face_real_sat`).
+
+Target, at scale 11: every face orbit ends with `Σ val ≥ 44`, where dart value = `11 + 7·[tail real]`. Then `4n−8 ≥ (4/11)·2m`, i.e. `m ≤ 11/2 (n−2)`.
+
+Wedge (trail) facts. These are checked by hand and need only goodness, alternation and ≤3 crossings per edge.
+- Across a 0-triangle side, the trail passes through at most one 0-quad. Its end cell has ≥4 sides and is not a 0-quad: the two bounding edges cross at the apex, so goodness and lens-freeness rule out a closing triangle.
+- Across the DD side of a 1-triangle, the trail passes through at most two 0-quads. The end cell has ≥4 sides: the bounding edges share the real corner, so a closing triangle would need a parallel edge or an adjacent crossing.
+
+Naive rule: a 0-triangle sends 11/3 down each of its 3 wedges, and a 1-triangle sends 4 down its DD wedge. A receiver with `s` sides and `r` reals has at most `s−r−1` 0-edges when `r ≥ 1`. So `7s + 11r − 40 ≥ 0` covers every receiver except three classes:
+- **1-quads (R,D,D,D)**: short by 1. The two-0-triangle example is realizable.
+- **0-pentagons**: excess 11. In a 0-pentagon, two directly attached 0-triangles must sit on adjacent sides; otherwise a side edge gets 4 crossings. Trails ending at 1-triangles still need a case analysis.
+- **0-hexagons** with ≥5 incoming 1-triangle wedges.
+
+These three classes are the whole remaining combinatorial core. Büngener–Kaufmann (GD 2024, §4.2) handle them with extra steps: 2-quads pay 0-triangles, 2-triangles pay 1-triangles, and 0-pentagons are paid through vertex-neighbours and minimal planar cycles. Their step 7 and Prop. 10(d) use filled faces and 2-connectivity. With simple saturation, (d) weakens to "joined by an uncrossed edge somewhere". Next step: a scheme that closes these three classes using only `face_real_sat`, goodness and alternation, then a formalization in the style of `Discharge2`.
