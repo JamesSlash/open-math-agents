@@ -6,3 +6,4 @@
 - Note: deletion+parity alone does not give the odd case (bound ≥ Z−2); Kleitman/Woodall rotation (antipodal) argument needed.
 - 03:21 pushed 9ae544ff (Kleitman I–II) and fa3df55c (Smooth) to JamesSlash:albertson-combinatorics.
 - Super.lean OK (cr_superadd). PolyDraw.lean OK: crossingNumber_eq (general = polygonal) — final-assembly bridge. Plan LocalSmoothing: surgery in the continuous Drawing world (radial strands, chords, circular bypasses at nested radii), loop removal by chain-of-arcs, back via exists_ordinary_le.
+- 03:48 Chain (Reach chains of arcs), Geo (angles, circular arcs), Trunc (truncating polygonal arcs), Local (good radius R, local ray structure, distinct directions, edge truncation mpiece), Bypass (radial-circle-radial bypass, side lemma). All std axioms. Remaining for LocalSmoothing: per-route assembly + crossing count (Assemble).
