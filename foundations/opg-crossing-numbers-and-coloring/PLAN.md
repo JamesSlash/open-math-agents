@@ -358,3 +358,6 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   or is a quadrilateral with a real vertex (monotone potential along `eₓ` + `once`/`adj`/`NoParX`).
   (`FaceWalk.head_rev` renamed `head_rev'` to avoid a clash with `Trails.head_rev`.)
   Next: the charge-flow framework (conservation) + Steps 1–3, Obs 2.4/2.5, Prop 2.6–2.8.
+- DONE `Albertson/AckFlow.lean`: flow framework. A step is `fl r g` (face of `g` sends to face of
+  `r`); `dens6_of_flow`: if every face's final scaled charge `fch fl d ≥ 0` then `|E| ≤ 6(n−2)`.
+  So AckCore reduces to exhibiting Ackerman's Steps 1,3–6 as one flow and checking faces.
