@@ -338,3 +338,8 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   axioms clean). Next: apply to PMaps (α = rev, β = rot) to get simple-cycle face boundaries
   (a repeated vertex on a face ⇒ map cut vertex ⇒ graph vertex cut / crossing 2-edge cut), then
   Local-4 wedges (Obs 2.3), then Ackerman Steps 1–6.
+- DONE (6:49 AM) `Albertson/FaceSimple.lean`: `PMap.face_rep_cut` — on an Euler map where every
+  vertex has a dart and rotations are vertex-transitive, a face visiting `w` twice yields two darts
+  off `w` not joined by any walk that never turns at `w` (map cut vertex). Also `two_cyc_rev`,
+  `cyc_rot`. Next: transfer map cut ⇒ graph cut (real `w`: `G − w` disconnected; crossing `w`:
+  `G − {e₁,e₂}` disconnected) for maps from `PMapOf`.
