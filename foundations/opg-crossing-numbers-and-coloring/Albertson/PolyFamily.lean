@@ -32,6 +32,7 @@ structure PolyFamily (D : Drawing G) where
     p ∈ (A e).vertices ∧ p ∈ (A f).vertices
   cross : ∀ e f, e ≠ f → ∀ p, p ∈ (A e).carrier → p ∈ (A f).carrier → p ∉ range (vpt D) →
     ∃ q : ℝ × ℝ, toPlane q = p ∧ (s(toE e, toE f), q) ∈ crossings D
+  avoid : ∀ e (v : V), vpt D v ∈ (A e).carrier → vpt D v = vpt D (eu e) ∨ vpt D v = vpt D (ev e)
 
 section Exist
 
@@ -278,7 +279,7 @@ theorem exists_polyFamily : Nonempty (PolyFamily D) := by
       show (orient _ _).source = _ ∧ (orient _ _).target = _
       rw [orient_neg hs]
       exact ⟨(hBt _).trans h1, (hBs _).trans h0⟩
-  refine ⟨⟨A, fun e => (hAst e).1, fun e => (hAst e).2, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨A, fun e => (hAst e).1, fun e => (hAst e).2, ?_, ?_, ?_, ?_⟩⟩
   · intro e j hj hj0 ⟨w, hw⟩
     have hxB : (A e).vertices[j] ∈ (B (toE e)).vertices := (hAv e _).mp (List.getElem_mem _)
     have hxc := PolygonalArcVertexMemCarrier _ hxB
@@ -327,6 +328,22 @@ theorem exists_polyFamily : Nonempty (PolyFamily D) := by
       rcases Sym2.mem_iff.mp hg with rfl | rfl
       · exact ⟨_, hta, rfl⟩
       · exact ⟨_, htb, toPlane_injective (hpb.symm.trans hpa)⟩
+
+  · intro e v hv
+    rw [hAc, hBc] at hv
+    obtain ⟨i, hi, hxi⟩ := hv
+    have hspec : vpt D v ∈ special D := Or.inl ⟨v, rfl⟩
+    have hx01 : ∃ a, ∃ ha : a < (ts D (toE e)).length,
+        vpt D v = γ D (toE e) (ts D (toE e))[a] := by
+      rcases hr.vertex_mem_edgeArc (x := γ D (toE e) (ts D (toE e))[i])
+        (y := γ D (toE e) (ts D (toE e))[i + 1]) ⟨hi, rfl⟩ hspec hxi with h | h
+      · exact ⟨i, by omega, h⟩
+      · exact ⟨i + 1, by omega, h⟩
+    obtain ⟨a, ha, hxa⟩ := hx01
+    have ht := γ_end_of_mem_range D (ts_mem_Icc D _ ha) (by rw [← hxa]; exact ⟨v, rfl⟩)
+    rw [hxa]
+    rcases ht with ht | ht <;> rw [ht] <;> rcases γ_ends D e with ⟨h0, h1⟩ | ⟨h0, h1⟩ <;>
+      simp [h0, h1]
 
 end Exist
 

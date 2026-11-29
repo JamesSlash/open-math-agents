@@ -168,15 +168,31 @@ lemma seg_inter_sub {e f : G.edgeFinset} {k l : ℕ} (hk : k < n F e) (hl : l < 
     | exact hmp (hme.trans hpe.symm)
     | exact hmq (hme.trans hqe.symm)
 
-/-- All arc vertices. -/
-def W (F : PolyFamily D) : Finset P2 := (Finset.univ : Finset G.edgeFinset).biUnion fun e => (L F e).toFinset
+/-- All arc vertices and all vertex images. -/
+def W (F : PolyFamily D) : Finset P2 :=
+  (Finset.univ : Finset G.edgeFinset).biUnion (fun e => (L F e).toFinset) ∪
+    Finset.univ.image (vpt D)
 
 lemma mem_W {e : G.edgeFinset} {p : P2} (hp : p ∈ L F e) : p ∈ W F :=
-  Finset.mem_biUnion.mpr ⟨e, Finset.mem_univ _, List.mem_toFinset.mpr hp⟩
+  Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨e, Finset.mem_univ _, List.mem_toFinset.mpr hp⟩)
 
-lemma W_mem {p : P2} (hp : p ∈ W F) : ∃ e, p ∈ L F e := by
-  obtain ⟨e, -, he⟩ := Finset.mem_biUnion.mp hp
-  exact ⟨e, List.mem_toFinset.mp he⟩
+lemma vpt_mem_W (v : V) : vpt D v ∈ W F :=
+  Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ v))
+
+lemma W_not_on_seg {e : G.edgeFinset} {k : ℕ} {y : P2} (hy : y ∈ W F) (hk : k < n F e)
+    (h1 : y ≠ vx F e k) (h2 : y ≠ vx F e (k + 1)) : y ∉ sg F e k := by
+  rcases Finset.mem_union.mp hy with hy | hy
+  · obtain ⟨f, -, hf⟩ := Finset.mem_biUnion.mp hy
+    exact not_on_seg (List.mem_toFinset.mp hf) hk h1 h2
+  · obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hy
+    intro hys
+    have hL : vpt D v ∈ L F e := by
+      rcases F.avoid e v (sg_sub hk hys) with h | h
+      · rw [h, ← vx_zero]; exact vx_mem (Nat.zero_le _)
+      · rw [h, ← vx_n]; exact vx_mem le_rfl
+    rcases vert_on_seg hL hk hys with h | h
+    · exact h1 h
+    · exact h2 h
 
 lemma isClosed_segment' (x y : P2) : IsClosed (segment ℝ x y) := by
   rw [segment_eq_image_lineMap]

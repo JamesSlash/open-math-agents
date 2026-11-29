@@ -78,8 +78,7 @@ lemma pt_ne_W {e : G.edgeFinset} {k : ℕ} (hk : k < n F e) {c : ℝ} (hc : c �
   · have := dist_pt_right (F := F) e k hc.2.le
     rw [h, e2, dist_self] at this
     nlinarith [hc.2]
-  obtain ⟨f, hf⟩ := W_mem hy
-  exact not_on_seg hf hk e1 e2 (h ▸ pt_mem_sg e k ⟨hc.1.le, hc.2.le⟩)
+  exact W_not_on_seg hy hk e1 e2 (h ▸ pt_mem_sg e k ⟨hc.1.le, hc.2.le⟩)
 
 section Good
 
@@ -115,8 +114,7 @@ lemma pt_far {e : G.edgeFinset} {k : ℕ} (hk : k < n F e) {c : ℝ} (hc : c ∈
   · rw [e1, dist_pt_left e k hc.1]; exact h1 e1
   by_cases e2 : y = vx F e (k + 1)
   · rw [e2, dist_pt_right e k hc.2]; exact h2 e2
-  obtain ⟨f, hf⟩ := W_mem hy
-  have := hρ.far y hy e k hk (not_on_seg hf hk e1 e2)
+  have := hρ.far y hy e k hk (W_not_on_seg hy hk e1 e2)
   calc ρ ≤ 4 * ρ := by linarith [hρ.pos]
     _ ≤ infDist y (sg F e k) := this
     _ ≤ dist y (pt F e k c) := infDist_le_dist_of_mem (pt_mem_sg e k hc)

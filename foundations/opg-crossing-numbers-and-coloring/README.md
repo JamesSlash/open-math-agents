@@ -79,3 +79,7 @@ family, a radius `ρ` small against all vertex/segment distances (`exists_good`)
 S-pieces and corner chords. `ri_disj`: open pieces meet only as chords of two different arcs
 at a common corner; `cr_sub`: distinct closed pieces meet in at most one point (chords via
 three distinct concyclic points being affinely independent).
+`Albertson/CornerCut3.lean`, `Albertson/CornerCut4.lean`: the subdivided graph `G'`
+(cut points as new vertices), its straight-line `GeometricArcDrawing` (`geo`), the
+subdivision structure (`subdiv`), and `noSelfCross` (Pegden's strong replacement of `geo`
+has no self-crossing subdivided edges).
