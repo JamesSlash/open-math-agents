@@ -13,9 +13,22 @@ Target: discharge `KleitmanHyp` (Sampling.lean): `cr(K_{5,t}) ≥ Z5(t) = 4⌊t/
   vendored `FaceDegreeLowerBound`), `tf_planar_bound` (`m ≤ 2n − 4`), `cr_K33` (`1 ≤ CrossingNumber (bip A B)`
   for `|A| = |B| = 3`).
 
+* `Smooth.lean`: Sadhu Lemma 4.4 wired to Pegden's `CrossingNumber`. `cost_le` (the counting half:
+  `4·cost ≤ (2r+5c−4)⌊c(c+1)/4⌋` from the `ReservedImmersion` passage bounds) and
+  `smoothingHyp_of_local : LocalSmoothing G r → 3 ≤ r → SmoothingHyp G r c b CrossingNumber (CrossingNumber K_r)`.
+  **Remaining geometric hypothesis** `LocalSmoothing`: for any weak immersion of `K_r` (edge-disjoint
+  routes) and any ordinary polygonal drawing of the path union, some drawing of `K_r` has at most
+  `crossings + Σ_{x∉br} C(f x,2) + Σ_{p∈br} (⌊(r−3)/2⌋ f p + f p(f p+1)/2)` crossings (Fox–Pach–Suk,
+  SoCG 2025, proof of Lemma 8; Sadhu, proof of Lemma 4.4).
+
+## Remaining for Kleitman (odd case)
+Polygonal Jordan separation and even intersection of closed paths are already vendored
+(`PolygonalJordanSeparation`, `ClosedPolygonalPathEvenIntersections`). Next: rotation systems of good
+drawings, the K_{3,2}/K_{m,2} rotation-parity lemma, then Woodall's cyclic-order-graph count for m = 5.
+
 ## Credits
 Planar face machinery, Euler formula, polygonal drawings and `CrossingNumber`: Pegden's crossing-consequences
 development (vendored Tablet); polygonal Jordan/Schoenflies: Begué's schoenflies-lean.
 
 ## Build
-`./mk.sh KEven K33` (LEAN_PATH in `.leanpath`).
+`./mk.sh KEven K33 Smooth` (LEAN_PATH in `.leanpath`).
