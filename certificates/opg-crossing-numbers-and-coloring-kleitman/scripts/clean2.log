@@ -1,0 +1,39 @@
+KTab rc=0 57s errors=0 sorry=0
+KTab2 rc=0 35s errors=0 sorry=0
+KComb rc=0 5s errors=0 sorry=0
+KComb2 rc=0 8s errors=0 sorry=0
+KBits rc=0 5s errors=0 sorry=0
+KCoreDef rc=0 3s errors=0 sorry=0
+KCC0 rc=0 227s errors=0 sorry=0
+KCC1 rc=0 289s errors=0 sorry=0
+KCC2 rc=0 298s errors=0 sorry=0
+KCC3 rc=0 315s errors=0 sorry=0
+KCoreChk rc=0 5s errors=0 sorry=0
+KCore rc=0 10s errors=0 sorry=0
+KRot rc=0 5s errors=0 sorry=0
+Geo rc=0 3s errors=0 sorry=0
+KPar rc=0 11s errors=0 sorry=0
+KPert rc=0 2s errors=0 sorry=0
+KSign rc=0 9s errors=0 sorry=0
+KBlk rc=0 2s errors=0 sorry=0
+KGen rc=0 2s errors=0 sorry=0
+KK23 rc=0 14s errors=0 sorry=0
+KInv rc=0 3s errors=0 sorry=0
+KK23G rc=0 2s errors=0 sorry=0
+PolyDraw rc=0 6s errors=0 sorry=0
+Trunc rc=0 2s errors=0 sorry=0
+Local rc=0 6s errors=0 sorry=0
+KDraw rc=0 6s errors=0 sorry=0
+Chain rc=0 1s errors=0 sorry=0
+Bypass rc=0 4s errors=0 sorry=0
+KTrig rc=0 5s errors=0 sorry=0
+KRank rc=0 4s errors=0 sorry=0
+KAsm rc=0 5s errors=0 sorry=0
+KAsm2 rc=0 5s errors=0 sorry=0
+KAsm3 rc=0 5s errors=0 sorry=0
+KMain rc=0 4s errors=0 sorry=0
+KUncond rc=0 5s errors=0 sorry=0
+'AlbertsonK.kleitmanHyp' depends on axioms: [propext, choice, Quot.sound]
+'AlbertsonK.cq_bound' depends on axioms: [propext, choice, Quot.sound]
+'AlbertsonK.kct_bound' depends on axioms: [propext, choice, Quot.sound]
+DONE
