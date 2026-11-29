@@ -26,7 +26,7 @@ def sgl : List Bool := [false, true, true, false, false, true, true, false, fals
 
 def bit (p k : ℕ) : Bool := p.testBit k
 
-def wt (p : ℕ) : ℕ := ((List.range 10).filter (fun k => bit p k)).length
+def wt (p : ℕ) : ℕ := ((List.range 10).map (fun k => if bit p k then 1 else 0)).sum
 
 /-- Parity law: for every black triple `t`, the three pair bits of `p` sum to `1 + e_t`. -/
 def lawE (e p : ℕ) : Bool :=
