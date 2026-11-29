@@ -136,3 +136,9 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 
 ## Rotation systems (backport to Pegden's face data)
 `PlaneFaceData` (and the vertex-star and sector data it is built from) now has the field `clockwiseNext_transitive`: the clockwise order of darts at each vertex is a single cycle. This is proved in `Tablet/CyclicAngleSuccessorTransitive.lean` from the angle-based construction and threaded through the existing constructors. The changes are listed in `BACKPORT-tablet.diff`.
+
+## Face chords and edge-maximal drawings (`Albertson/Chord.lean`)
+- `chord_arc`: two distinct vertices that are accessible from a face can be joined by a polygonal arc whose relative interior lies inside the face.
+- `insertChord`: adds that arc as a new edge `uv` of `G ⊔ edge u v`, leaving the crossing set unchanged. `insert_good` and `insert_kplanar` show the drawing stays good and k-planar.
+- `exists_edge_maximal`: every good k-planar drawing extends to an edge-maximal one, meaning no face sees two non-adjacent vertices. The supergraph has the same vertices and the same crossings.
+- `density_of_maximal`: an edge-density bound for edge-maximal drawings implies the same bound for all good k-planar drawings.
