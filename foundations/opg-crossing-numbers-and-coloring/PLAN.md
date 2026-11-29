@@ -232,3 +232,13 @@ from Euler; 3-planar discharging following Goetze et al./BK.
   PMap `Local.mono` field (owners are paths), plus `noloop`; `Filled` is now strong filling.
 - Next: trails/τ, face types and the Goetze et al. (arXiv 2503.08365, Fig. 12) LP for
   MapBound 3 (11/2).
+
+## Goetze LP on plane maps (~6:45 AM 2026-11-29, America/Bogota)
+- `Albertson/Trails.lean`: face types, trails as an involution `tau` on inner darts (at most two
+  Q0 cells, via straight-walk monotonicity + 3-planarity), bounding edges, exclusions T0–T0
+  (once), T1–T0 (adjacent crossing), T1–T1 (`NoParX`: no two crossed edges with the same ends).
+- Proved constraints (2.A–D), (5.A), (5.B, Euler), (6), (7′ = 7+8.A+8.B), (9.A), (9.B).
+- `density3_of_config`: `|E| ≤ 11/2 (n−2)` by `linarith` (LP certificate of Goetze et al.,
+  arXiv 2503.08365, Fig. 12), given the single configuration inequality `ConfigC`
+  (= 3.A + 3.C + 3.D + 4.A + 4.B + 9.C), still an explicit hypothesis. Axioms clean.
+- Remaining for the 3-planar density: prove `ConfigC`; `NoParX` for `toPMap` and under `ins`.
