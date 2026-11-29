@@ -191,3 +191,18 @@ Naive rule: a 0-triangle sends 11/3 down each of its 3 wedges, and a 1-triangle 
 - **0-hexagons** with ≥5 incoming 1-triangle wedges.
 
 These three classes are the whole remaining combinatorial core. Büngener–Kaufmann (GD 2024, §4.2) handle them with extra steps: 2-quads pay 0-triangles, 2-triangles pay 1-triangles, and 0-pentagons are paid through vertex-neighbours and minimal planar cycles. Their step 7 and Prop. 10(d) use filled faces and 2-connectivity. With simple saturation, (d) weakens to "joined by an uncrossed edge somewhere". Next step: a scheme that closes these three classes using only `face_real_sat`, goodness and alternation, then a formalization in the style of `Discharge2`.
+
+## Parallel-edge encoding: route chosen (Nov 29, 2026, America/Bogota)
+Fork: (i) geometric multigraph drawings (subdivision vertices) vs (ii) combinatorial plane maps.
+Chose (ii), `Albertson/PMap.lean`: darts with `rev` and a rotation `rot`, faces = cycles of
+`succ = rot ∘ rev`, Euler kept as `4 ≤ 2|W| − |D| + 2F`, owners `own : D → E` (parallel edges are
+just distinct owners). This is the setting of Büngener–Kaufmann (maximally dense, filled drawings,
+Prop. 10) and Goetze et al. (3-saturated, non-homotopic multigraph drawings); Faces3 (no face of
+length ≤ 2) plays the role of "non-homotopic". Reasons: termination and face tracking are finite
+combinatorics, not geometry.
+Done (axioms: propext, choice, Quot.sound): chord insertion `ins`, face split `ins_split`,
+`ins_euler`, `ins_faces3`, local k-plane axioms `Local` preserved (`ins_local`), and
+`exists_filled` (filled = any two distinct real vertices on a face are joined by an uncrossed dart
+on that face), by induction on 6|W| − |D| using |D| ≤ 6|W| − 12.
+Next: build a PMap from the geometric planarization of a good k-plane drawing; charge inequality
+from Euler; 3-planar discharging following Goetze et al./BK.
