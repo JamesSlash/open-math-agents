@@ -343,3 +343,7 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   off `w` not joined by any walk that never turns at `w` (map cut vertex). Also `two_cyc_rev`,
   `cyc_rot`. Next: transfer map cut ⇒ graph cut (real `w`: `G − w` disconnected; crossing `w`:
   `G − {e₁,e₂}` disconnected) for maps from `PMapOf`.
+- DONE `Albertson/FaceWalk.lean`: `reach_real`, `reach_other`, `reach_rot` (walks along owners via
+  the monotone potential, never turning at `w`; hypothesis `Mono2` = `Local.mono` + piece
+  separation, both supplied by `PState.tpos/tsep/tmono`). Next: `FaceGraph.lean` — for `toPMap`
+  under the AckCore hypotheses, faces never repeat a vertex.
