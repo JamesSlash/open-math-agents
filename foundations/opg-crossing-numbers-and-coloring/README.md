@@ -117,3 +117,9 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 - `Resolve.drawing`: resolving one crossing `x` of two vertex-disjoint edges gives an ordinary polygonal drawing on `Option W`. The new vertex is placed at `x`, the two edges are split into four pieces, and the crossing set becomes `crossingSet.erase x`.
 - `Density1.density1` (proved): the **1-planar density** `m ≤ 4(n−2)`, for drawings without adjacent crossings. Crossings are resolved one at a time (`Resolve.drawing`); the quantity `4·e_RR + 6·e_RD − 16|V|` is invariant, and `plane_charge` bounds it at the end. `KPlanarDensity` now quantifies over drawings without adjacent crossings, which is all `peel` uses.
 - `Density1.cr_ge_two_m` (proved): `cr ≥ 2m − 7(n−2)`. `chain_of''` needs only the 2-, 3- and 4-planar densities.
+
+## Good-drawing normalisation (`Albertson/Unresolve.lean`, `Albertson/GoodDrawing.lean`; closes audit gap G1)
+- `Unresolve.drawing`: glue the four pieces at the dummy vertex of an adjacent-crossing-free drawing of the resolved graph back into the two original edges. The crossing set becomes `insert (dummy point) crossingSet`.
+- `GoodDrawing.minimal_no_adj`: in a crossing-minimal drawing, adjacent edges do not cross (from Pegden's `AdjacentEdgeTailFreeReroute`).
+- `GoodDrawing.lens_free` / `lens_free_card`: in a crossing-minimal drawing, two distinct edges cross at most once. Proof: resolve one crossing, so the second becomes an adjacent crossing; reroute it; unresolve. This gives fewer crossings than the minimum.
+- `GoodDrawing.exists_good_minimal`: every graph has a crossing-minimal good drawing.

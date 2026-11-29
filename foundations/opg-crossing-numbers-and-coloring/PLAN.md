@@ -96,3 +96,4 @@ Caveat: `KPlanarDensity` quantifies over all ordinary polygonal drawings. `peel`
      - Pegden's `PlaneFaceData` gives faces and the successor permutation; the face boundary walks (successor orbits) still need to be connected to real vertices.
      - Estimate: 8–15k lines per density.
   4. **PRTT linear bound** `7/3 m − 25/3 (n−2)`. This is peeling with densities 3, 4, 5, 5.5 plus PRTT's refinement. Estimate: 1–2k after step 3.
+- 02:56 **Blocker 1 DONE** (Unresolve.lean, GoodDrawing.lean; axioms clean): `GoodDrawing.minimal_no_adj`, `lens_free` (minimal ⇒ two edges cross ≤ once), `lens_free_card`, `exists_good_minimal` (closes audit G1). No new surgery: resolve x, Pegden's AdjacentEdgeTailFreeReroute at y, NoAdjacentMinimalDrawing, then `Unresolve.drawing` (glue the 4 pieces back at the dummy vertex; cr ≤ cr(D*)+1).
