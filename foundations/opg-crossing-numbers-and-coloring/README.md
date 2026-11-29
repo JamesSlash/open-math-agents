@@ -156,3 +156,19 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 
 ## Alternation at crossings (`Albertson/Alternation.lean`)
 In a plane planarization of a clean drawing, the clockwise rotation at a dummy vertex alternates between the two crossing edges (`alternation`). For this we exposed two more facts from Pegden's angle construction as `PlaneFaceData` fields: germ rays are distinct, and if the next germ is the opposite ray the sector between them is a half-disk (new `Tablet/AntipodalNextHalfPlane.lean`, threaded like `clockwiseNext_transitive`; see BACKPORT-tablet.diff). The 2-planar density uses a local discharging scheme (rules R1–R3 in PLAN.md). It is a simplification in the spirit of Pach–Tóth's and Binucci et al.'s (arXiv 2308.13401, Thm 4) discharging proofs, and credit for the method goes to them.
+
+## 2-planar density (`Albertson/Discharge2.lean`, `Albertson/Density2.lean`), proved
+`Density2.density2 : KPlanarDensity V 2 5` holds for every graph with a drawing in which adjacent edges do not cross, two edges cross at most once, and every edge has at most two crossings: `m ≤ 5(n−2)`.
+
+The proof goes in four steps:
+1. Cleanify the drawing (Pegden).
+2. Planarize it with piece tracking.
+3. Discharge on the successor orbits of Pegden's face data with three local rules:
+   - 0-real triangles take 1/3 per side;
+   - 1-real triangles take 2/5 across their dummy–dummy side;
+   - DDD corners take 1/5 from the opposite corner.
+4. Close with the Euler orbit charge.
+
+The local discharging is a simplification in the spirit of the discharging proofs of Pach–Tóth and of Binucci, Büngener, Di Battista, Didimo, Dujmović, Hong, Kaufmann, Liotta, Morin and Tappini ("Min-k-planar drawings of graphs", arXiv 2308.13401, Thm 4). Credit for the method goes to them.
+
+`Density2.chain_of'''` is the density chain with the 0-, 1- and 2-planar inputs discharged. #print axioms: propext, Classical.choice, Quot.sound.

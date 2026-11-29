@@ -158,3 +158,8 @@ A local discharging argument proves `m ≤ 5(n−2)` for clean 2-planar good dra
   - `arc_local`: near an interior point of a segment, the arc is that segment.
   - `germ_parallel`: germs at a dummy are parallel to the owner's segment.
   - `alternation`: in a clean drawing, clockwiseNext at a dummy always switches owner.
+- 04:23 **2-planar density PROVED** (Discharge2.lean, Density2.lean; axioms propext, choice, Quot.sound; full build clean).
+  - `Density2.density2 : KPlanarDensity V 2 5`. It assumes no adjacent crossings, at most one crossing per pair of edges, and at most 2 crossings per edge.
+  - `chain_of'''` is the 203/9 chain input with the 0-, 1- and 2-planar densities discharged. Only the 3- and 4-planar densities remain as hypotheses there.
+  - Proof outline: cleanify (Pegden), planarize with piece tracking, take Pegden's face data, then apply rules R1–R3 to each orbit (scaled by 15). The structural lemmas are `opp_corner`, `p2` (T0), `p3` (T1, using goodness), `p4` (0-real quad) and `orbit_ge3`. Then `orbit_main` (every orbit ends with ≥ 60), `sum_orbits`, and `orbit_charge` (Euler). Components are handled with a 5k−10 budget.
+  - Next: 3-planar density (11/2), then PRTT.
