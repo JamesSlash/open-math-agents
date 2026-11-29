@@ -303,3 +303,22 @@ Published route: Büngener, "A Simplified Proof for the Edge Density of 4-Planar
   H*? This is open in the paper's wording; we must prove a measure.
 Estimate: (D) 3–5k lines; (A)+(B)+(C) surgeries 8–15k lines. Multi-session.
 Credit: Ackerman (2019); Büngener (2025) for the simplified discharging.
+### Ack4 BLOCKER on Büngener route + proposed switch (6:28 AM)
+Büngener's proof works with non-homotopic multigraphs, and its surgeries (Props 5–7) create
+crossed parallel edges and loops. Formalising it needs:
+(i) loops in PMap (`Local.noloop` is used throughout);
+(ii) a combinatorial notion of homotopy for two edges on the punctured sphere, so that
+    "non-homotopic" survives each reroute (the paper argues this topologically, via crossing
+    minimality);
+(iii) the H* replacement surgery. The paper does not check homotopy of the new H* boundary
+    edges against outside edges, and gives no termination measure for the "max #H*" choice.
+That is new theory, not a reuse of PMap/saturation.
+Proposed switch: Ackerman's original proof (arXiv 1509.01932, Thm 4). It holds for ANY simple
+topological graph with ≤4 crossings per edge. It needs no rerouting, H* or maximality. It uses only:
+induction on n (n ≤ 10 trivial; delete a vertex of degree ≤ 6; Prop 2.1 splits at a cut vertex of
+M(G), and for a cut crossing it is enough that only e1, e2 join the two sides, giving m ≤ 6n−22),
+plus local discharging on 2-connected M(G) with δ ≥ 7. It uses the same charge |f|+|V(f)|−4 as
+`dens6_of_chg4`. Our toPMap of a good drawing is exactly this setting (no filling, no parallel
+edges). Plan: Core = map discharging under [Euler, Faces3, Local 4, NoPar, SimpleFaces, δ ≥ 7];
+Wrapper = drawing-level induction using induced subdrawings.
+Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
