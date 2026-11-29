@@ -347,3 +347,7 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   the monotone potential, never turning at `w`; hypothesis `Mono2` = `Local.mono` + piece
   separation, both supplied by `PState.tpos/tsep/tmono`). Next: `FaceGraph.lean` — for `toPMap`
   under the AckCore hypotheses, faces never repeat a vertex.
+- DONE (6:55 AM) `Albertson/FaceGraph.lean`: `toPMap_face_simple` — **Ackerman Obs. 2.2**: under
+  the AckCore hypotheses (no cut vertex, no crossing 2-edge cut, δ > 0, Euler), no face of
+  `toPMap S P` repeats a vertex. Axioms: propext, choice, Quot.sound.
+  Next: wedges for Local 4 (generalise `Trails` tau/strt/no3q; Obs 2.3), then Steps 1–6.
