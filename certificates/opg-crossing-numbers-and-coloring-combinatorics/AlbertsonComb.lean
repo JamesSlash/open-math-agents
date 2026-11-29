@@ -6,3 +6,5 @@ import AlbertsonComb.Gallai2
 import AlbertsonComb.Gallai3
 import AlbertsonComb.Gallai4
 import AlbertsonComb.Gallai5
+import AlbertsonComb.Terminal1
+import AlbertsonComb.Terminal2

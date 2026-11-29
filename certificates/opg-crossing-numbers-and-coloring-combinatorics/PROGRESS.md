@@ -16,3 +16,5 @@
   points, but proving μ_G at n ≤ 2r−2 still needs, for indecomposable critical H0 with n0 = 2k0−1, excess 2m − (k0−1)n0 ≥ k0 − 3
   (Dirac 1957). SST 2016 Thm 8.5 uses Kostochka–Yancey there; the other cases (Case 3) need only δ ≥ k−1 + Gallai.
   Note SST Thm 8.2 credits Gallai with 2 ≤ p ≤ k−1 (incl. n = 2k−1), which conflicts with audit G3's attribution.
+- 02:03 pushed b539c0da (Gallai E5 + L2.5). Stopped at checkpoint; next: Dirac excess (k−3) for E6, then module 4.
+- 02:11 Session 3. Terminal1.lean (NoIndep3, card_le_of_noIndep3, part/cross, induce_part_connected, induce_of_complete, kf, part_critical, card_part |C|=2k_C-1, sum_kf Σk_C=k) and Terminal2.lean (terminal_arith ψ-superadditivity, **terminal = Sadhu L3.3**: ℓ≤c, n=2k−ℓ, m ≥ C(2k−ℓ,2) − (k−ℓ)(c−ℓ+1) − ⌊(c−ℓ+1)/2⌋). Axioms std. ω(H)≤c stated as ∀ clique s, |s|≤c; ℓ = #components of Hᶜ.
