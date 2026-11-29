@@ -23,7 +23,7 @@ def sl : List Plane → List (Plane × Plane)
 @[simp] lemma sl_single (u : Plane) : sl [u] = [] := rfl
 @[simp] lemma sl_nil : sl [] = [] := rfl
 
-lemma seg_sub_poly : ∀ (l : List Plane), ∀ s ∈ sl l, segment ℝ s.1 s.2 ⊆ poly l
+lemma sl_seg_sub : ∀ (l : List Plane), ∀ s ∈ sl l, segment ℝ s.1 s.2 ⊆ poly l
   | [], s, h => by simp at h
   | [_], s, h => by simp at h
   | u :: v :: rest, s, h => by
@@ -31,7 +31,7 @@ lemma seg_sub_poly : ∀ (l : List Plane), ∀ s ∈ sl l, segment ℝ s.1 s.2 �
     rw [poly_cons_cons]
     rcases h with rfl | h
     · exact subset_union_left
-    · exact (seg_sub_poly (v :: rest) s h).trans subset_union_right
+    · exact (sl_seg_sub (v :: rest) s h).trans subset_union_right
 
 /-- Mod-2 degree of the segment list of a path: its two ends. -/
 lemma deg_sl : ∀ (u : Plane) (rest : List Plane) (p : Plane),
@@ -328,7 +328,7 @@ theorem blk_shared : ∀ (rest : List Plane) (a b : Plane), IsArcList (a :: b ::
   | c :: rest, a, b, h => by
     have ih := blk_shared rest b c h.2.2
     have hR : ∀ t ∈ sl (c :: rest), Disjoint (segment ℝ a b) (segment ℝ t.1 t.2) := fun t ht =>
-      (arc_disj h).mono_right (seg_sub_poly _ t ht)
+      (arc_disj h).mono_right (sl_seg_sub _ t ht)
     have e1 : ∀ᶠ δ in 𝓝 (0 : Plane), ∀ t ∈ sl (c :: rest), xc (a, b) (sh δ t) = false :=
       ev_list _ fun t ht => ev_disj (hR t ht)
     have e2 : ∀ᶠ δ in 𝓝 (0 : Plane), ∀ t ∈ sl (c :: rest), xc t (sh δ (a, b)) = false :=

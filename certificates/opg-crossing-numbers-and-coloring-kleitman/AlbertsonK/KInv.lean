@@ -294,10 +294,10 @@ theorem inv {e f : List Plane} {e0 el f0 fl : Plane} (he : ∀ s ∈ sl e, s.1 �
     have m := sl_mem hs
     simp only [U', List.mem_cons, List.not_mem_nil, or_false] at ht
     rcases ht with rfl | rfl
-    · exact stab_cond (fun h => h4 (seg_sub_poly e s hs h)) (hW'e s hs)
+    · exact stab_cond (fun h => h4 (sl_seg_sub e s hs h)) (hW'e s hs)
         (by rw [o_perm]; exact neg_ne_zero.2 (hW'v _ m.1).2)
         (by rw [o_perm]; exact neg_ne_zero.2 (hW'v _ m.2).2)
-    · exact stab_cond (fun h => h3 (seg_sub_poly e s hs h)) (hW'e s hs)
+    · exact stab_cond (fun h => h3 (sl_seg_sub e s hs h)) (hW'e s hs)
         (by rw [o_perm]; exact neg_ne_zero.2 (hW'v _ m.1).1)
         (by rw [o_perm]; exact neg_ne_zero.2 (hW'v _ m.2).1)
   have sc2 : ∀ s ∈ U, ∀ t ∈ sl f, SC s t := by
@@ -306,10 +306,10 @@ theorem inv {e f : List Plane} {e0 el f0 fl : Plane} (he : ∀ s ∈ sl e, s.1 �
     refine SC_symm ?_
     simp only [U, List.mem_cons, List.not_mem_nil, or_false] at hs
     rcases hs with rfl | rfl
-    · exact stab_cond (fun h => h2 (seg_sub_poly f t ht h)) (hWf t ht)
+    · exact stab_cond (fun h => h2 (sl_seg_sub f t ht h)) (hWf t ht)
         (by rw [o_perm]; exact neg_ne_zero.2 (hWv _ m.1).2)
         (by rw [o_perm]; exact neg_ne_zero.2 (hWv _ m.2).2)
-    · exact stab_cond (fun h => h1 (seg_sub_poly f t ht h)) (hWf t ht)
+    · exact stab_cond (fun h => h1 (sl_seg_sub f t ht h)) (hWf t ht)
         (by rw [o_perm]; exact neg_ne_zero.2 (hWv _ m.1).1)
         (by rw [o_perm]; exact neg_ne_zero.2 (hWv _ m.2).1)
   have sc3 : ∀ s ∈ U, ∀ t ∈ U', SC s t := by

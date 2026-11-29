@@ -162,11 +162,11 @@ theorem blk_pair {w a b : Plane} {r1 r2 : List Plane} (h1 : IsArcList (w :: a ::
     · exact hw hy
   rw [sl_cons_cons, sl_cons_cons]
   refine blk_loc (fun t ht => key (seg_first_sub w a r1)
-      ((seg_sub_poly _ t ht).trans (poly_tail_sub w b r2)) (Or.inr fun hw => n2 (seg_sub_poly _ t ht hw)))
-    (fun s hs => key ((seg_sub_poly _ s hs).trans (poly_tail_sub w a r1)) (seg_first_sub w b r2)
-      (Or.inl fun hw => n1 (seg_sub_poly _ s hs hw)))
-    (fun s hs t ht => key ((seg_sub_poly _ s hs).trans (poly_tail_sub w a r1))
-      ((seg_sub_poly _ t ht).trans (poly_tail_sub w b r2)) (Or.inl fun hw => n1 (seg_sub_poly _ s hs hw)))
+      ((sl_seg_sub _ t ht).trans (poly_tail_sub w b r2)) (Or.inr fun hw => n2 (sl_seg_sub _ t ht hw)))
+    (fun s hs => key ((sl_seg_sub _ s hs).trans (poly_tail_sub w a r1)) (seg_first_sub w b r2)
+      (Or.inl fun hw => n1 (sl_seg_sub _ s hs hw)))
+    (fun s hs t ht => key ((sl_seg_sub _ s hs).trans (poly_tail_sub w a r1))
+      ((sl_seg_sub _ t ht).trans (poly_tail_sub w b r2)) (Or.inl fun hw => n1 (sl_seg_sub _ s hs hw)))
 
 /-- Antipodality of first directions of two arcs meeting only at their start. -/
 lemma anti_arcs {w a b : Plane} {r1 r2 : List Plane} (h1 : IsArcList (w :: a :: r1))
