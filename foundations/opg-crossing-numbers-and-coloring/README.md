@@ -110,3 +110,8 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 - `cr_ge_m_sub` (proved): `cr ≥ m − 3(n−2)`.
 - `bk4b_of`: Büngener–Kaufmann Thm 4(b), `cr ≥ 5m − (203/9)(n−2)`. It is conditional on BK 4(a) and Ackerman's 4-planar density, which are explicit hypotheses `KPlanarDensity`, not axioms.
 - `chain_of'`: the 1- to 4-planar densities (hypotheses) give `cr ≥ 5m − (47/2)(n−2)`.
+
+## Planarization toward k-planar densities (in progress)
+- `PlaneCharge.plane_charge`: on a connected plane graph (Pegden's `PlaneFaceData`) with real and dummy vertices and no dummy–dummy edges, `4·e_RR + 6·e_RD + 32 ≤ 16·|V|`. The proof is face discharging plus Euler.
+- `CutPiece`: segment and relative-interior facts for Pegden's `PolygonalArcPointCutData`.
+- `Resolve.drawing`: resolving one crossing `x` of two vertex-disjoint edges gives an ordinary polygonal drawing on `Option W`. The new vertex is placed at `x`, the two edges are split into four pieces, and the crossing set becomes `crossingSet.erase x`.
