@@ -333,3 +333,8 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
 - Next: Core via toPMap. (1) Map facts: face boundaries are simple cycles (from the two
   connectivity conditions), wedge = trail through 0-quadrilaterals for Local 4 (generalise
   `tau`), Obs 2.3. (2) Steps 1–6 discharging and Props 2.6–2.23, then `dens6_of_chg4`.
+- DONE (6:46 AM) `Albertson/PermCount.lean`: combinatorial genus bound
+  `genus_bound' : cyc α + cyc β + cyc (α*β) ≤ |X| + 2·comp α β` (swap split/merge induction,
+  axioms clean). Next: apply to PMaps (α = rev, β = rot) to get simple-cycle face boundaries
+  (a repeated vertex on a face ⇒ map cut vertex ⇒ graph vertex cut / crossing 2-edge cut), then
+  Local-4 wedges (Obs 2.3), then Ackerman Steps 1–6.
