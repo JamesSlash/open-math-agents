@@ -103,3 +103,10 @@ These rest on `crossing_profile`, which takes an optimal drawing with no adjacen
 - `kct_bound` is Lemma 2.7: `cr(K_{c,t}) ≥ (c(c−1)/5)⌊t/2⌋⌊(t−1)/2⌋` for `c ≥ 5`.
 
 Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_bound` and `kct_bound` only as the explicit hypothesis `KleitmanHyp`, not as an axiom. All three theorems depend only on `[propext, Classical.choice, Quot.sound]`.
+
+## k-planar peeling (`Albertson/KPlanar.lean`)
+- `peel`: if `a·m − b(n−2) ≤ cr` holds for all graphs on `V`, `k`-planar graphs satisfy `m ≤ c(n−2)`, and `a ≤ k+1`, then `cr ≥ (k+1)m − ((k+1−a)c+b)(n−2)`.
+- `density0` (proved): `m ≤ 3(n−2)` for a crossing-free drawing. It uses Pegden's `ConnectedPlanarEdgeBound` per component.
+- `cr_ge_m_sub` (proved): `cr ≥ m − 3(n−2)`.
+- `bk4b_of`: Büngener–Kaufmann Thm 4(b), `cr ≥ 5m − (203/9)(n−2)`. It is conditional on BK 4(a) and Ackerman's 4-planar density, which are explicit hypotheses `KPlanarDensity`, not axioms.
+- `chain_of'`: the 1- to 4-planar densities (hypotheses) give `cr ≥ 5m − (47/2)(n−2)`.
