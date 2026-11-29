@@ -40,6 +40,10 @@ noncomputable def extendColoring {α : Type*} (v : V) (c : (delV G v).coe.Colori
     · rw [dif_neg hx, dif_neg hy]
       exact c.valid (by simp [hx, hy, hxy]))
 
+open Classical in
+lemma extendColoring_apply {α : Type*} (v : V) (c : (delV G v).coe.Coloring α) (a : α) (ha) (w : V) :
+    extendColoring v c a ha w = if hw : w = v then a else c ⟨w, by simpa using hw⟩ := rfl
+
 /-- A `k`-critical graph is `k`-colourable. -/
 theorem IsCritical.colorable (h : IsCritical G k) : G.Colorable k := by
   obtain ⟨hk, hnc, hsub⟩ := h

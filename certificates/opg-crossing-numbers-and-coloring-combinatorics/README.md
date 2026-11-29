@@ -15,9 +15,15 @@ so everything here is built from scratch on `SimpleGraph`. Not an upstream submi
 * `Decomp.lean`: `IsCritical.of_iso`, `IsCritical.join_left/right` (factors of a critical join are
   critical, indices add), `IsCritical.decompose_of_compl_not_connected` (structural part of L2.5).
 
+* `Gallai1–5.lean`: **Gallai's theorem (E5)** `gallai`: k-critical with connected complement ⇒ n ≥ 2k−1;
+  `stehlik` (every v: a k-colouring whose only singleton class is {v}); `gallai_join` (Sadhu L2.5:
+  n ≤ 2k−2 ⇒ join of a- and b-critical induced subgraphs, a+b = k); `factor_size`.
+  Proof: M. Stehlík, JCTB 89 (2003), as presented by Stiebitz–Storch–Toft, J. Comb. 7 (2016) §6;
+  the shortest-path step of Claim 6.4.1 is recast as shortest alternating chains.
+
 ## Remaining
-* Gallai's theorem (E5): k-critical with n ≤ 2k-2 ⇒ complement disconnected (Stehlík 2003 / Molloy 1999).
-* |G_i| ≥ 2k_i - 1 for non-singleton factors; Gallai edge bound E6 (n ≤ 2k-2; noKS route, so n = 2k-1 not needed).
+* Gallai edge bound E6: needs Dirac's excess theorem (2m − (k−1)n ≥ k−3, Dirac 1957) for indecomposable
+  critical graphs with n = 2k−1, even for the range n ≤ 2k−2 (see PROGRESS.md "E6 obstruction").
 * L3.1, C3.2, L3.3, T3.4 (module 4).
 
 ## Build

@@ -3,3 +3,16 @@
 - 02:05 Critical.lean OK (IsCritical, colorable, chromaticNumber=k, le_degree (Dirac), card_edges 2m≥(k-1)n, exists_critical_subgraph); axioms std. Next Join.lean.
 - 02:12 Join.lean OK (join, colorable_join_iff, chromaticNumber_join additivity). Next Decomp.lean: iso invariance, factors of critical join critical, complement-disconnected ⇒ join.
 - 02:25 Decomp.lean OK. Checkpoint 1; pushing.
+- 01:45 pushed 76f6a2e4 to JamesSlash:albertson-combinatorics (earlier note times approximate). Next: Gallai E5 (Stehlík), factor size ≥2k_i-1, E6, L3.1–T3.4.
+- 02:00 Session 2. Plan for Gallai E5: Stehlík's proof in the form of Stiebitz–Storch–Toft, J. Comb. 7 (2016) §6 (Prop 6.1–6.3, Claims 6.4.1–6.4.3); 6.4.1's shortest-path argument is recast as a shortest "alternating chain" a_t ~ϕ2 b_t ~ϕ1 a_{t+1} via Nat.find. Same paper, Main Thm 2 = Gallai edge bound E6 (m ≥ C(n,2) − p² − 1, n = k+p).
+  Files: Gallai1 (iso sets, glue lemma, iso_adj), Gallai2 (chains, Claim 6.4.1), Gallai3 (6.4.2, 6.4.3, theorem).
+- 01:54 Gallai1.lean OK (Iso1/isoSet, image_eq_univ, closed_card, iso_adj, glue_exists, glue_closed, iso_glue). Writing Gallai2 (chains + Claim 6.4.1).
+- 01:56 Gallai2.lean OK (chains, 4 shortcut lemmas, 7 minimality lemmas). Writing Gallai3 (exchange ⇒ no minimal Good chain).
+- 01:58 Gallai3.lean OK (no_min_good: exchange argument of Claim 6.4.1). Writing Gallai4 (6.3b, 6.4.1, 6.4.2, 6.4.3, Gallai's theorem).
+- 01:59 Gallai4.lean OK (claim641, same_comp, claim642, claim643). Next: Gallai5 final theorem + counting; then E6 (reading SST §8 proof).
+- 02:40 Gallai5.lean OK: IsCritical.exists_iso, stehlik (∃ colouring with I(f) = {v}), gallai (n ≥ 2k−1), compl_not_connected_of_card_le, gallai_join (L2.5), factor_size. Axioms std. Full rebuild of all 8 files ≈ 35 s.
+- FINDING (E6 obstruction): Gallai's bound at n = 2k−2 for G = K1 ∨ H0 is algebraically identical to the n0 = 2k0−1 bound for H0
+  (2m(H0) ≥ 2k0² − 2k0 − 2). So E6 on n ≤ 2k−2 is NOT independent of the n = 2k−1 case: the noKS route avoids μ_G at n = 2r−1 graph
+  points, but proving μ_G at n ≤ 2r−2 still needs, for indecomposable critical H0 with n0 = 2k0−1, excess 2m − (k0−1)n0 ≥ k0 − 3
+  (Dirac 1957). SST 2016 Thm 8.5 uses Kostochka–Yancey there; the other cases (Case 3) need only δ ≥ k−1 + Gallai.
+  Note SST Thm 8.2 credits Gallai with 2 ≤ p ≤ k−1 (incl. n = 2k−1), which conflicts with audit G3's attribution.
