@@ -266,6 +266,7 @@ structure PState {V : Type u} [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet
     1 + (edgeCrossings D g).card
   vp_real : ∀ v, DH.vertexPlacement (ι v) = D.vertexPlacement v
   img : OrdinaryDrawingImage H DH = OrdinaryDrawingImage G D
+  conn : G.Connected → H.Connected
 
 attribute [instance] PState.fW PState.fH
 
@@ -294,6 +295,7 @@ def PState.init (hG : Good D) : PState G D where
     rw [show (univ.filter fun e : G.edgeFinset => id e = g) = {g} by ext; simp, sum_singleton]
   vp_real := fun _ => rfl
   img := rfl
+  conn := id
 
 
 /-- One resolution step preserves the invariants. -/
@@ -421,7 +423,8 @@ theorem PState.step (hG : Good D) (S : PState G D) (hne : S.DH.crossingSet.Nonem
       · exact fun h => h.2
       · intro h; exact ⟨by rw [h]; exact hf, h⟩
     vp_real := fun v => by rw [hD1]; exact S.vp_real v
-    img := by rw [hD1, image_resolve]; exact S.img }, ?_⟩
+    img := by rw [hD1, image_resolve]; exact S.img
+    conn := fun hc => Density1.connected' (S.conn hc) }, ?_⟩
   show D1.crossingSet.card + 1 = _
   rw [hcs]; exact card_erase_add_one hx
 
