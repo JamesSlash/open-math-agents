@@ -131,3 +131,7 @@ Caveat: `KPlanarDensity` quantifies over all ordinary polygonal drawings. `peel`
   2. Faces with several demands from T1 triangles (1-real quadrilaterals and 0-real pentagons and hexagons) are fixed by a Claim about curves and closed regions Δ that contain no vertex. That is a Jordan-region argument; we have no region or interior infrastructure for it.
 - In 2-planar drawings the demand paths have length at most 2 (b and c have only two crossings each), which is simpler. But the multi-demand faces still need the Claim.
 - Estimate: several thousand Lean lines (multigraph encoding, alternation, region lemmas, case analysis). This needs a scope decision from the user.
+
+### 03:48 Option (B) chosen: the full programme, in layers
+- Layers: L1 cleanification and extremal choice; L2 alternation (expose the angle construction); L3 multigraph encoding; L4 Jordan-region lemmas (reuse Begué); L5 the Binucci et al. Thm 4 case analysis.
+- **L1 DONE** (Clean.lean): `clean_of` (Pegden's cleanification keeps the drawing good and k-planar and does not add crossings) and `exists_extremal` (a supergraph with the most edges, then a clean, edge-maximal, crossing-minimal good k-planar drawing). Axioms: propext, choice, Quot.sound.

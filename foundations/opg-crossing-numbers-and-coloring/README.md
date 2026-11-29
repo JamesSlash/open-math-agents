@@ -148,3 +148,8 @@ Kleitman's theorem `cr(K_{5,t}) = Z(5,t)` is **not** proved here. It enters `cq_
 - `access_head` / `access_tail`: in a plane drawing, both the head and the tail of a dart can be reached from the dart's left face by a straight segment. The segment ends at a point of Pegden's clockwise sector, chosen off the lines through the germs; lines have Lebesgue measure zero.
 - `PieceTrack.PState` now also records that real vertices keep their positions (`vp_real`) and that the drawn point set is unchanged (`img`, via `image_resolve`). So the faces of the planarization are exactly the faces of the original drawing.
 - `face_real_adj`: in an edge-maximal drawing, two real vertices on a common face of the planarization are equal or adjacent.
+
+## Clean drawings and the extremal choice (`Albertson/Clean.lean`)
+- `Clean D`: every crossing is a proper X in the open interior of non-parallel segments, so there are no touchings at bends.
+- `clean_of`: Pegden's crossing-disk cleanification (`OrdinaryLabeledCrossingDiskCleanification`) keeps a drawing good and k-planar and never adds crossings. Its injective provenance map sends each new crossing to an old crossing of the same two edges.
+- `exists_extremal`: from any good k-planar drawing of `G` we get a supergraph `G'` on the same vertices with the most edges among such supergraphs, and a drawing of `G'` that is clean, edge-maximal and crossing-minimal among good k-planar drawings of `G'`.
