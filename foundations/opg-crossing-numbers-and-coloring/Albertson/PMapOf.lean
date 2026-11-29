@@ -178,7 +178,8 @@ lemma toPMap_ends (e : G.edgeFinset) :
 
 lemma toPMap_local {k : ℕ} (hcl : Clean.Clean D) (hg : PlanarizeGood.Good D) (hk : IsKPlanar D k) :
     (toPMap S P).Local k := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun e => by convert toPMap_ends S P e using 3⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun e => by convert toPMap_ends S P e using 3,
+    fun (d : S.H.Dart) => d.fst_ne_snd, ?_⟩
   · intro d hd
     have := card_rot S d.toProd.1 hd
     rw [Fintype.card_subtype] at this
@@ -248,6 +249,23 @@ lemma toPMap_local {k : ℕ} (hcl : Clean.Clean D) (hg : PlanarizeGood.Good D) (
     · rw [m1] at hv1; rw [m2] at hv2; exact hdisj v hv1 hv2
     · rw [m1] at hv1; rw [m2] at hv2; exact hdisj v hv2 hv1
     · exact hef' (m1.trans m2.symm)
-
+  · intro e
+    refine ⟨S.tpos e, fun (d : S.H.Dart) (hd : d.toProd.1 ∉ Set.range S.ι) (ho : own' S P d = e) => ?_⟩
+    have hz : IsD S d.toProd.1 := hd
+    have hf2 : (nx S P (nx S P d)).toProd.1 = d.toProd.1 := by rw [nx_fst, nx_fst]
+    have hne : P.dartEdge d ≠ P.dartEdge (nx S P (nx S P d)) := by
+      intro h
+      have he' : d.edge = (nx S P (nx S P d)).edge := by
+        rw [← P.dartEdge_eq, ← P.dartEdge_eq, h]
+      rcases (SimpleGraph.dart_edge_eq_iff _ _).mp he' with h | h
+      · exact (rot_facts S P d hz).2.1 h.symm
+      · have h1 : d.toProd.1 = (nx S P (nx S P d)).toProd.2 :=
+          (congrArg (fun x : S.H.Dart => x.toProd.1) h).trans rfl
+        exact (nx S P (nx S P d)).fst_ne_snd (hf2.trans h1)
+    have hm := S.tmono d.toProd.1 d.toProd.2 (nx S P (nx S P d)).toProd.2 (P.dartEdge d)
+      (P.dartEdge (nx S P (nx S P d))) hd (by rw [P.dartEdge_eq]; rfl)
+      (by rw [P.dartEdge_eq, ← hf2]; rfl) hne (own_nx2 S P hcl d hz).symm
+    rw [← ho]
+    exact hm
 
 end OMA.AlbertsonFoundations.Maps

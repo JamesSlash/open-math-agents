@@ -484,6 +484,10 @@ structure Local (k : ℕ) : Prop where
   adj : ∀ e f, e ≠ f → (∃ d d', M.real (M.tail d) ∧ M.tail d = M.tail d' ∧ M.own d = e ∧
     M.own d' = f) → Disjoint (M.dumOf e) (M.dumOf f)
   ends : ∀ e, (univ.filter fun d => M.real (M.tail d) ∧ M.own d = e).card = 2
+  noloop : ∀ d, M.tail d ≠ M.head d
+  /-- Owners are paths: a potential along each owner changes sign at every crossing. -/
+  mono : ∀ e, ∃ t : M.W → ℚ, ∀ d, ¬ M.real (M.tail d) → M.own d = e →
+    (t (M.head d) - t (M.tail d)) * (t (M.head (M.rot (M.rot d))) - t (M.tail d)) < 0
 
 section InsLocal
 
@@ -532,7 +536,7 @@ lemma ins_local {k : ℕ} (hL : M.Local k) : (M.ins hab).Local k := by
     fun z hz => by
       obtain ⟨d, rfl⟩ := ins_tail_real_new M ra rb z hz
       exact ⟨d, rfl, hz⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro z hz
     obtain ⟨d, rfl, hd⟩ := tailD z hz
     rw [← hL.deg4 d hd]
@@ -660,6 +664,25 @@ lemma ins_local {k : ℕ} (hL : M.Local k) : (M.ins hab).Local k := by
         rw [Finset.mem_filter, Finset.mem_image]
         rcases z with _ | _ | d <;> simp [insTail, insOwn]
     convert key using 3
+  · intro z
+    rcases z with _ | _ | d
+    · exact hu
+    · exact fun h => hu h.symm
+    · exact hL.noloop d
+  · intro e
+    rcases e with _ | e
+    · refine ⟨fun _ => 0, fun z hz ho => ?_⟩
+      obtain ⟨d, rfl, -⟩ := tailD z hz
+      exact absurd ho (by simp [insOwn])
+    · obtain ⟨t, ht⟩ := hL.mono e
+      refine ⟨t, fun z hz ho => ?_⟩
+      obtain ⟨d, rfl, hd⟩ := tailD z hz
+      have hd' : ¬ M.real (M.tail (M.rot d)) := by rw [M.tail_rot]; exact hd
+      have e2 : (M.ins hab).rot ((M.ins hab).rot (some (some d))) = some (some (M.rot (M.rot d))) := by
+        show insRotF M a b (insRotF M a b (some (some d))) = _
+        rw [ins_rot_dummy M ra rb d hd, ins_rot_dummy M ra rb _ hd']
+      rw [e2]
+      exact ht d hd (Option.some.inj ho)
 
 end InsLocal
 
@@ -671,8 +694,7 @@ end Insert
 uncrossed edge segment (a dart between them) on that face's boundary. -/
 def Filled : Prop :=
   ∀ a b, M.succ.SameCycle a b → M.real (M.tail a) → M.real (M.tail b) → M.tail a ≠ M.tail b →
-    ∃ d, M.succ.SameCycle a d ∧
-      ((M.tail d = M.tail a ∧ M.head d = M.tail b) ∨ (M.tail d = M.tail b ∧ M.head d = M.tail a))
+    M.succ a = b ∨ M.succ b = a
 
 lemma exists_filled_aux {k : ℕ} : ∀ (N : ℕ) (M : PMap.{u}),
     (6 * (Fintype.card M.W : ℤ) - Fintype.card M.D) ≤ N → M.Euler → M.Faces3 → M.Local k →
@@ -689,13 +711,9 @@ lemma exists_filled_aux {k : ℕ} : ∀ (N : ℕ) (M : PMap.{u}),
     intro M hN he h3 hl
     by_cases hF : M.Filled
     · exact ⟨M, he, h3, hl, hF, rfl, le_rfl⟩
-    simp only [Filled, not_forall, not_exists, not_or, not_and] at hF
-    obtain ⟨a, b, hsc, ra, rb, hu, hno⟩ := hF
+    simp only [Filled, not_forall, not_or] at hF
+    obtain ⟨a, b, hsc, ra, rb, hu, h1, h2⟩ := hF
     have hab : a ≠ b := fun h => hu (by rw [h])
-    have h1 : M.succ a ≠ b := fun h =>
-      (hno a (Perm.SameCycle.refl _ _)).1 rfl (by rw [← h, tail_succ])
-    have h2 : M.succ b ≠ a := fun h =>
-      (hno b hsc).2 rfl (by rw [← h, tail_succ])
     obtain ⟨M', he', h3', hl', hF', hr', hE'⟩ := ih (M.ins hab)
       (by
         have : Fintype.card (M.ins hab).D = Fintype.card M.D + 2 := by

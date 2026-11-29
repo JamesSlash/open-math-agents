@@ -269,6 +269,12 @@ structure PState {V : Type u} [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet
   conn : G.Connected → H.Connected
   dummy_pos : ∀ w, w ∉ Set.range ι → ∀ e : H.edgeFinset, w ∈ e.1 →
     DH.vertexPlacement w ∈ (D.edgeArc (own e)).relativeInterior
+  /-- A position along each edge of `G` (pieces of an edge form a path). -/
+  tpos : G.edgeFinset → W → ℚ
+  tsep : ∀ (e : H.edgeFinset) (p q : W), e.1 = s(p, q) → tpos (own e) p ≠ tpos (own e) q
+  tmono : ∀ (w p q : W) (e₁ e₂ : H.edgeFinset), w ∉ Set.range ι → e₁.1 = s(w, p) →
+    e₂.1 = s(w, q) → e₁ ≠ e₂ → own e₁ = own e₂ →
+    (tpos (own e₁) p - tpos (own e₁) w) * (tpos (own e₁) q - tpos (own e₁) w) < 0
 
 attribute [instance] PState.fW PState.fH
 
@@ -299,6 +305,21 @@ def PState.init (hG : Good D) : PState G D where
   img := rfl
   conn := id
   dummy_pos := fun w hw => (hw ⟨w, rfl⟩).elim
+  tpos g w := if w = g.1.out.1 then 0 else 1
+  tsep := by
+    intro e p q he
+    have hpq : p ≠ q := by
+      intro h; subst h
+      have := SimpleGraph.mem_edgeFinset.mp e.2
+      rw [he] at this; exact G.loopless.irrefl _ this
+    have hmem : (e.1.out.1 : V) ∈ e.1 := Sym2.out_fst_mem e.1
+    show (if p = e.1.out.1 then (0 : ℚ) else 1) ≠ (if q = e.1.out.1 then (0 : ℚ) else 1)
+    generalize e.1.out.1 = o at hmem ⊢
+    rw [he] at hmem
+    rcases Sym2.mem_iff.mp hmem with h | h
+    · rw [if_pos h.symm, if_neg (fun h' => hpq (h.symm.trans h'.symm))]; norm_num
+    · rw [if_pos h.symm, if_neg (fun h' => hpq (h'.trans h))]; norm_num
+  tmono := fun w _ _ _ _ hw => (hw ⟨w, rfl⟩).elim
 
 
 /-- One resolution step preserves the invariants. -/
@@ -337,6 +358,161 @@ theorem PState.step (hG : Good D) (S : PState G D) (hne : S.DH.crossingSet.Nonem
       simp only [mem_filter, mem_univ, true_and] at hf ⊢
       obtain ⟨e, he, ho⟩ := owner_surj_at h12 hdisj hf.1
       exact ⟨e, ⟨he, by simp only [own']; rw [ho]; exact hf.2⟩, ho⟩
+  -- positions along edges
+  let mid : G.edgeFinset → S.H.edgeFinset → ℚ := fun f g =>
+    Sym2.lift ⟨fun a b => (S.tpos f a + S.tpos f b) / 2, fun a b => by ring⟩ g.1
+  have hmid : ∀ f (g : S.H.edgeFinset) a b, g.1 = s(a, b) →
+      mid f g = (S.tpos f a + S.tpos f b) / 2 :=
+    fun f g a b h => by simp only [mid, h, Sym2.lift_mk]
+  let t' : G.edgeFinset → Option S.W → ℚ := fun f w =>
+    match w with
+    | some w => S.tpos f w
+    | none => if f = S.own g₁ then mid f g₁ else if f = S.own g₂ then mid f g₂ else 0
+  have tnone : ∀ (e : E' g₁ g₂), none ∈ e.1 →
+      t' (own' e) none = mid (own' e) (owner g₁ g₂ e) := by
+    intro e he
+    rcases none_owner he with h | h
+    · show (if own' e = S.own g₁ then _ else _) = _
+      simp only [own']; rw [h, if_pos rfl]
+    · show (if own' e = S.own g₁ then _ else _) = _
+      simp only [own']; rw [h, if_neg (Ne.symm hG12), if_pos rfl]
+  have newp : ∀ (e : E' g₁ g₂) (u : S.W), e.1 = s(none, some u) →
+      ∃ v, (owner g₁ g₂ e).1 = s(u, v) := by
+    intro e u he
+    have hu : u ∈ (owner g₁ g₂ e).1 := some_mem_owner (by rw [he]; exact Sym2.mem_mk_right _ _)
+    exact ⟨Sym2.Mem.other hu, (Sym2.other_spec hu).symm⟩
+  have oldp : ∀ (e : E' g₁ g₂), none ∉ e.1 → e.1 = (owner g₁ g₂ e).1.map some := by
+    intro e he
+    have hn : ¬ IsNew e.1 := fun h => he (isNew_iff_none.mp h)
+    rw [owner_old hn]; exact (oldE_spec hn).2.2
+  have tsep' : ∀ (e : E' g₁ g₂) (p q : Option S.W), e.1 = s(p, q) →
+      t' (own' e) p ≠ t' (own' e) q := by
+    intro e p q he
+    by_cases hn : none ∈ e.1
+    · have hn' := isNew_iff_none.mpr hn
+      have heu := nu_spec hn'
+      obtain ⟨v, hv⟩ := newp e _ heu
+      have key : t' (own' e) none ≠ t' (own' e) (some (nu hn')) := by
+        rw [tnone e hn, hmid _ _ _ _ hv]
+        show (S.tpos (own' e) (nu hn') + S.tpos (own' e) v) / 2 ≠ S.tpos (own' e) (nu hn')
+        have := S.tsep (owner g₁ g₂ e) _ _ hv
+        intro h; apply this; simp only [own'] at h ⊢; linarith
+      have heu' := he.symm.trans heu
+      rcases Sym2.eq_iff.mp heu' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact key
+      · exact Ne.symm key
+    · have ho := oldp e hn
+      rw [he] at ho
+      obtain ⟨p0, rfl⟩ : ∃ p0, p = some p0 := by
+        rcases p with _ | p0
+        · exact absurd (by rw [he]; exact Sym2.mem_mk_left _ _) hn
+        · exact ⟨p0, rfl⟩
+      obtain ⟨q0, rfl⟩ : ∃ q0, q = some q0 := by
+        rcases q with _ | q0
+        · exact absurd (by rw [he]; exact Sym2.mem_mk_right _ _) hn
+        · exact ⟨q0, rfl⟩
+      have : (owner g₁ g₂ e).1 = s(p0, q0) := by
+        apply map_some_inj; rw [← ho]; simp
+      exact S.tsep _ _ _ this
+  have tmono' : ∀ (w p q : Option S.W) (e₁ e₂ : E' g₁ g₂),
+      w ∉ Set.range (S.ι.trans Function.Embedding.some) → e₁.1 = s(w, p) → e₂.1 = s(w, q) →
+      e₁ ≠ e₂ → own' e₁ = own' e₂ →
+      (t' (own' e₁) p - t' (own' e₁) w) * (t' (own' e₁) q - t' (own' e₁) w) < 0 := by
+    intro w p q e₁ e₂ hw h1 h2 hne ho
+    rcases w with _ | w
+    · have n1 : none ∈ e₁.1 := by rw [h1]; exact Sym2.mem_mk_left _ _
+      have n2 : none ∈ e₂.1 := by rw [h2]; exact Sym2.mem_mk_left _ _
+      obtain ⟨u₁, rfl⟩ : ∃ u, p = some u := by
+        rcases p with _ | u
+        · exfalso; have := SimpleGraph.mem_edgeFinset.mp e₁.2; rw [h1] at this
+          exact (H' S.H g₁.1 g₂.1).loopless.irrefl none (by simpa using this)
+        · exact ⟨u, rfl⟩
+      obtain ⟨u₂, rfl⟩ : ∃ u, q = some u := by
+        rcases q with _ | u
+        · exfalso; have := SimpleGraph.mem_edgeFinset.mp e₂.2; rw [h2] at this
+          exact (H' S.H g₁.1 g₂.1).loopless.irrefl none (by simpa using this)
+        · exact ⟨u, rfl⟩
+      have hown : owner g₁ g₂ e₁ = owner g₁ g₂ e₂ := by
+        have ho' : S.own (owner g₁ g₂ e₁) = S.own (owner g₁ g₂ e₂) := ho
+        rcases none_owner n1 with a1 | a1 <;> rcases none_owner n2 with a2 | a2
+        · rw [a1, a2]
+        · exfalso; rw [a1, a2] at ho'; exact hG12 ho'
+        · exfalso; rw [a1, a2] at ho'; exact hG12 ho'.symm
+        · rw [a1, a2]
+      have hu12 : u₁ ≠ u₂ := by
+        intro h; subst h; exact hne (Subtype.ext (h1.trans h2.symm))
+      have m2 : u₂ ∈ (owner g₁ g₂ e₁).1 := by
+        rw [hown]; exact some_mem_owner (by rw [h2]; exact Sym2.mem_mk_right _ _)
+      have hg : (owner g₁ g₂ e₁).1 = s(u₁, u₂) := by
+        obtain ⟨v, hv⟩ := newp e₁ u₁ h1
+        rw [hv] at m2
+        rcases Sym2.mem_iff.mp m2 with h | h
+        · exact absurd h.symm hu12
+        · rw [hv, h]
+      have hsep : S.tpos (own' e₁) u₁ ≠ S.tpos (own' e₁) u₂ := S.tsep _ _ _ hg
+      rw [tnone e₁ n1, hmid _ _ _ _ hg]
+      show (S.tpos (own' e₁) u₁ - _) * (S.tpos (own' e₁) u₂ - _) < 0
+      have hsq : 0 < (S.tpos (own' e₁) u₁ - S.tpos (own' e₁) u₂) ^ 2 := by
+        have := sub_ne_zero.mpr hsep; positivity
+      nlinarith
+    · have hw0 : w ∉ Set.range S.ι := by
+        rintro ⟨v, rfl⟩; exact hw ⟨v, rfl⟩
+      have cls : ∀ (e : E' g₁ g₂) (p : Option S.W), e.1 = s(some w, p) →
+          (p = none ∧ ∃ v, (owner g₁ g₂ e).1 = s(w, v)) ∨
+          (∃ p0, p = some p0 ∧ none ∉ e.1 ∧ (owner g₁ g₂ e).1 = s(w, p0)) := by
+        intro e p he
+        by_cases hn : none ∈ e.1
+        · left
+          have hp : p = none := by
+            rw [he] at hn
+            rcases Sym2.mem_iff.mp hn with h | h
+            · exact absurd h (by simp)
+            · exact h.symm
+          subst hp
+          exact ⟨rfl, newp e w (by rw [he, Sym2.eq_swap])⟩
+        · right
+          rcases p with _ | p0
+          · exact absurd (by rw [he]; exact Sym2.mem_mk_right _ _) hn
+          · refine ⟨p0, rfl, hn, ?_⟩
+            apply map_some_inj; rw [← oldp e hn, he]; simp
+      have tw : t' (own' e₁) (some w) = S.tpos (own' e₁) w := rfl
+      rcases cls e₁ p h1 with ⟨rfl, v₁, hv₁⟩ | ⟨p0, rfl, hn1, hf1⟩ <;>
+        rcases cls e₂ q h2 with ⟨rfl, v₂, hv₂⟩ | ⟨q0, rfl, hn2, hf2⟩
+      · exact absurd (Subtype.ext (h1.trans h2.symm)) hne
+      · have n1 : none ∈ e₁.1 := by rw [h1]; exact Sym2.mem_mk_right _ _
+        have hne' : owner g₁ g₂ e₁ ≠ owner g₁ g₂ e₂ := by
+          intro h
+          rcases none_owner n1 with a | a <;> rw [a] at h
+          · exact (owner_old_ne (fun h' => hn2 (isNew_iff_none.mp h'))).1 h.symm
+          · exact (owner_old_ne (fun h' => hn2 (isNew_iff_none.mp h'))).2 h.symm
+        have hm := S.tmono w v₁ q0 _ _ hw0 hv₁ hf2 hne' ho
+        rw [tnone e₁ n1, hmid _ _ _ _ hv₁, tw]
+        show ((S.tpos (own' e₁) w + S.tpos (own' e₁) v₁) / 2 - S.tpos (own' e₁) w) *
+          (S.tpos (own' e₁) q0 - S.tpos (own' e₁) w) < 0
+        have : (S.tpos (own' e₁) v₁ - S.tpos (own' e₁) w) *
+          (S.tpos (own' e₁) q0 - S.tpos (own' e₁) w) < 0 := hm
+        nlinarith
+      · have n2 : none ∈ e₂.1 := by rw [h2]; exact Sym2.mem_mk_right _ _
+        have hne' : owner g₁ g₂ e₂ ≠ owner g₁ g₂ e₁ := by
+          intro h
+          rcases none_owner n2 with a | a <;> rw [a] at h
+          · exact (owner_old_ne (fun h' => hn1 (isNew_iff_none.mp h'))).1 h.symm
+          · exact (owner_old_ne (fun h' => hn1 (isNew_iff_none.mp h'))).2 h.symm
+        have hm := S.tmono w v₂ p0 _ _ hw0 hv₂ hf1 hne' ho.symm
+        have hoe : own' e₂ = own' e₁ := ho.symm
+        have tn : t' (own' e₁) none = (S.tpos (own' e₁) w + S.tpos (own' e₁) v₂) / 2 := by
+          rw [← hoe, tnone e₂ n2, hmid _ _ _ _ hv₂]
+        rw [tn, tw]
+        have : (S.tpos (own' e₂) v₂ - S.tpos (own' e₂) w) *
+          (S.tpos (own' e₂) p0 - S.tpos (own' e₂) w) < 0 := hm
+        rw [hoe] at this
+        show (S.tpos (own' e₁) p0 - S.tpos (own' e₁) w) *
+          ((S.tpos (own' e₁) w + S.tpos (own' e₁) v₂) / 2 - S.tpos (own' e₁) w) < 0
+        nlinarith
+      · have hne' : owner g₁ g₂ e₁ ≠ owner g₁ g₂ e₂ := by
+          intro h; apply hne; apply Subtype.ext
+          rw [oldp e₁ hn1, oldp e₂ hn2, h]
+        exact S.tmono w p0 q0 _ _ hw0 hf1 hf2 hne' ho
   refine ⟨{
     W := Option S.W
     H := H' S.H g₁.1 g₂.1
@@ -438,7 +614,10 @@ theorem PState.step (hG : Good D) (S : PState G D) (hne : S.DH.crossingSet.Nonem
         · simp only [own']; rw [h]; exact S.relint_sub g₂ hx₂
       · have hw' : w ∉ Set.range S.ι := by
           rintro ⟨v, rfl⟩; exact hw ⟨v, rfl⟩
-        exact S.dummy_pos w hw' _ (some_mem_owner he) }, ?_⟩
+        exact S.dummy_pos w hw' _ (some_mem_owner he)
+    tpos := t'
+    tsep := tsep'
+    tmono := tmono' }, ?_⟩
   show D1.crossingSet.card + 1 = _
   rw [hcs]; exact card_erase_add_one hx
 

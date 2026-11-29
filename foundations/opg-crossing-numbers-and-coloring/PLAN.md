@@ -225,3 +225,10 @@ from Euler; 3-planar discharging following Goetze et al./BK.
   and both new faces contain both chord ends, so no 1-triangle or 0-quad is created or destroyed.
 - Next: trails + lens invariant, then the 3-planar discharging (Goetze et al. LP, Fig. 12) as
   `MapBound 3 (11/2)`.
+
+## Owner-path potentials (~5:20 AM 2026-11-29, America/Bogota)
+- PState gains `tpos/tsep/tmono`: each G-edge carries a rational potential on W that is
+  strictly monotone across every dummy (midpoint inserted at each split). This yields the
+  PMap `Local.mono` field (owners are paths), plus `noloop`; `Filled` is now strong filling.
+- Next: trails/τ, face types and the Goetze et al. (arXiv 2503.08365, Fig. 12) LP for
+  MapBound 3 (11/2).
