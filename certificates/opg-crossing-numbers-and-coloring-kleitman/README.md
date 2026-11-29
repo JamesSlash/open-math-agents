@@ -37,3 +37,9 @@ development (vendored Tablet); polygonal Jordan/Schoenflies: Begué's schoenflie
 
 ## Build
 `./mk.sh KEven K33 Smooth Super PolyDraw` (LEAN_PATH in `.leanpath`).
+
+## Module 6 (closed)
+- `AlbertsonK.localSmoothing : LocalSmoothing G r`: Fox–Pach–Suk Lemma 8 surgery, proved (files Chain, Geo, Trunc, Local, Bypass, Route, AsmA–AsmE).
+- `AlbertsonK.smoothing`: Sadhu's Lemma 4.4 as `SmoothingHyp G r c b CrossingNumber (CrossingNumber K_r)` for r ≥ 3, no hypothesis.
+- `AlbertsonK.cr_superadd`: cr(G′) + cr(R) ≤ cr(G) for edge-disjoint subgraphs.
+- Bridge for final assembly: `AlbertsonK.crossingNumber_eq : crossingNumber G = CrossingNumber G` (general continuous vs Pegden polygonal).
