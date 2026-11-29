@@ -250,3 +250,12 @@ from Euler; 3-planar discharging following Goetze et al./BK.
 Goetze et al. 9.C as an injection of configuration claims into T2 darts with a dummy endpoint,
 classified by the face type across. Done: t2_of (real-crossing-real face is T2), t1_side (KD),
 kc (KC), rot4, ka (KA, claimA). Saturated P0: sat_local, dbl, good5 (decide), exists_good done. Next: final counting assembly (see notes).
+
+## 3-planar density: DONE (2026-11-29, ~6:09 AM Bogota)
+`Albertson/ConfigC.lean`: `PMap.configC` proves ConfigC for every map with Local 3, Filled, Faces3
+(claims of T2 darts with a crossing endpoint, split by the face across: T1 = KD, Q1 = KC,
+fr≥2 = KA; saturated P0 via a Fin 5 case check, `decide`). `Albertson/Density3.lean`:
+`mapBound3`, `density3 : KPlanarDensity V 3 (11/2)`, `chain_of4` (only the 4-planar density
+remains as hypothesis in the density chain). Axioms: [propext, choice, Quot.sound].
+Credit: Goetze, Hoffmann, Rutter, Ueckerdt, arXiv 2503.08365 (LP + configurations).
+Next: PRTT, Ackerman 4-planar density (KPlanarDensity V 4 6), BK 4(a).

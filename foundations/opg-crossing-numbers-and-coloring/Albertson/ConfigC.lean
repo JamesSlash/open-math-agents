@@ -508,3 +508,267 @@ lemma exists_good (hl : M.Local 3) {d : M.D} (hs : M.Sat d) :
   refine ⟨dd i, hmem i, of_decide_eq_false b0, of_decide_eq_false f0, ?_, ?_⟩
   · rw [hpred]; exact of_decide_eq_false fm
   · rw [hsucc]; exact of_decide_eq_false bp
+
+/-! ### Counting the claims -/
+
+/-- Claimable `T2` darts: those with a crossing endpoint (two per `T2`). -/
+def Cl (z : M.D) : Prop := M.Ty 3 2 z ∧ ¬ (M.real (M.tail z) ∧ M.real (M.head z))
+
+lemma succ_ne_self (h3 : M.Faces3) (x : M.D) : M.succ x ≠ x := by
+  intro h
+  have := card_orbitF_le M.succ x (p := 1) (by norm_num) (by simpa using h)
+  have := h3 x; omega
+
+lemma one_dummy_end (h3 : M.Faces3) {z : M.D} (h : M.fr (M.rev z) ≤ 1) :
+    ¬ (M.real (M.tail z) ∧ M.real (M.head z)) := by
+  rintro ⟨a, b⟩
+  have := fr_two M (self_mem_orbitF _ (M.rev z)) (mem_s M (M.rev z))
+    (succ_ne_self M h3 _).symm b (by rw [tail_succ, head_rev]; exact a)
+  omega
+
+lemma sum_ind_card (P : M.D → Prop) : ∑ d, ind (P d) = ((univ.filter P).card : ℚ) := by
+  rw [Finset.natCast_card_filter]; rfl
+
+lemma sum_ind_rev (P : M.D → Prop) : ∑ d, ind (P (M.rev d)) = ∑ d, ind (P d) :=
+  Equiv.sum_comp M.rev (fun d => ind (P d))
+
+lemma cl_face (d : M.D) :
+    ∑ y ∈ orbitF M.succ d, ind (M.Cl y) ≤ ∑ y ∈ orbitF M.succ d, 2 * ind (M.Ty 3 2 y) / (M.fs y : ℚ) := by
+  rw [sum_cnt_face M 2 d]
+  by_cases h : M.Ty 3 2 d
+  · rw [ind_true h, sum_orbit3 M d h.1]
+    have hfr := h.2
+    unfold fr at hfr
+    rw [card_filter, sum_orbit3 M d h.1] at hfr
+    have e2 : M.head (M.succ (M.succ d)) = M.tail d := by
+      rw [← tail_succ, (orbit3 M.succ d h.1).1]
+    unfold Cl
+    simp only [tail_succ] at hfr ⊢
+    rw [e2]
+    by_cases a : M.real (M.tail d) <;> by_cases b : M.real (M.head d) <;>
+      by_cases c : M.real (M.head (M.succ d)) <;> simp_all [ind] <;> (try split_ifs) <;> norm_num
+  · rw [ind_false h]
+    have : ∀ y ∈ orbitF M.succ d, ind (M.Cl y) = 0 := fun y hy =>
+      ind_false (fun hc => h ((ty_of_mem M hy).mp hc.1))
+    rw [sum_congr rfl this]; simp
+
+lemma cl_total : ∑ z, ind (M.Cl z) ≤ 2 * M.cnt (M.Ty 3 2) := by
+  rw [cnt_eq_sum]; exact sum_le_of_faces M _ _ (cl_face M)
+
+lemma cl_split :
+    ∑ z, ind (M.Cl z ∧ M.Ty 3 1 (M.rev z)) + ∑ z, ind (M.Cl z ∧ M.Ty 4 1 (M.rev z)) +
+      ∑ z, ind (M.Cl z ∧ 2 ≤ M.fr (M.rev z)) ≤ ∑ z, ind (M.Cl z) := by
+  rw [← sum_add_distrib, ← sum_add_distrib]
+  refine sum_le_sum fun z _ => ind3_le _ _ _ _ ?_ ?_ ?_
+  · rintro ⟨a, b⟩; have := a.1; rw [b.1] at this; norm_num at this
+  · rintro ⟨a, b⟩; rw [a.2] at b; omega
+  · rintro ⟨a, b⟩; rw [a.2] at b; omega
+
+lemma strt_inj {x y : M.D} (h : M.strt x = M.strt y) : x = y := by
+  unfold strt at h; exact M.rev.injective (M.rot.injective (M.rot.injective h))
+
+lemma kc_count (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) :
+    M.NT (M.Ty 4 1) (M.Ty 3 0) ≤ ∑ z, ind (M.Cl z ∧ M.Ty 4 1 (M.rev z)) := by
+  unfold NT; rw [sum_ind_card, sum_ind_card]
+  exact_mod_cast card_le_card_of_injOn (fun d => M.rev (M.succ (M.succ d)))
+    (by
+      intro d hd
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hd ⊢
+      obtain ⟨hte, h41, h30⟩ := hd
+      have hT : M.Ty 4 1 (M.succ (M.succ d)) := (ty_of_mem M (mem_s2 M d)).mpr h41
+      refine ⟨⟨kc M hl hf h3 hte.1 h41 h30, one_dummy_end M h3 ?_⟩, ?_⟩
+      · rw [M.rev_rev, hT.2]
+      · rw [M.rev_rev]; exact hT)
+    (by
+      intro a _ b _ hab
+      exact M.succ.injective (M.succ.injective (M.rev.injective hab)))
+
+lemma claimA_tail (hl : M.Local 3) {d : M.D} (hd : M.Inner d) (h : M.Ty 3 0 d)
+    (h' : M.Ty 5 0 (M.tau d)) :
+    (M.real (M.head (M.strt d)) → ¬ M.real (M.tail (M.claimA d))) ∧
+      (¬ M.real (M.head (M.strt d)) → M.real (M.tail (M.claimA d))) := by
+  have hq : ¬ M.Q0 d := fun h0 => by rw [Q0, h.1] at h0; exact absurd h0.1 (by norm_num)
+  constructor
+  · intro hw
+    unfold claimA; rw [if_pos hw, tail_rot_symm, tail_rot_symm]
+    exact t0_tail M h (mem_pred M d)
+  · intro hw
+    unfold claimA; rw [if_neg hw]
+    show M.real (M.head _)
+    refine far_real M hl hd hq ((M.fr_eq_zero.mp h'.2) _ (mem_pred M _)) ?_
+    rw [← tail_succ]; exact t0_tail M h (mem_s2 M d)
+
+lemma ka_count (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) :
+    M.NT (M.Ty 3 0) (M.Ty 5 0) ≤ ∑ z, ind (M.Cl z ∧ 2 ≤ M.fr (M.rev z)) := by
+  unfold NT; rw [sum_ind_card, sum_ind_card]
+  exact_mod_cast card_le_card_of_injOn (fun d => M.claimA d)
+    (by
+      intro d hd
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hd ⊢
+      obtain ⟨hte, h30, h50⟩ := hd
+      obtain ⟨a, b, c⟩ := ka M hl hf h3 hte.1 h30 h50
+      exact ⟨⟨a, b⟩, c⟩)
+    (by
+      intro a ha b hb hab
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at ha hb
+      have ta := claimA_tail M hl ha.1.1 ha.2.1 ha.2.2
+      have tb := claimA_tail M hl hb.1.1 hb.2.1 hb.2.2
+      have hab' : M.claimA a = M.claimA b := hab
+      by_cases wa : M.real (M.head (M.strt a)) <;> by_cases wb : M.real (M.head (M.strt b))
+      · unfold claimA at hab'; rw [if_pos wa, if_pos wb] at hab'
+        exact M.succ.symm.injective (M.rot.symm.injective (M.rot.symm.injective hab'))
+      · exact absurd (hab' ▸ tb.2 wb) (ta.1 wa)
+      · exact absurd (hab' ▸ ta.2 wa) (tb.1 wb)
+      · unfold claimA at hab'; rw [if_neg wa, if_neg wb] at hab'
+        exact M.succ.injective (strt_inj M (M.rev.injective hab')))
+
+/-- An inner `T1` dart whose two outer sides both face `T2` cells. -/
+def D2 (e : M.D) : Prop :=
+  M.Inner e ∧ M.Ty 3 1 e ∧ M.Ty 3 2 (M.rev (M.succ e)) ∧ M.Ty 3 2 (M.rev (M.succ.symm e))
+
+lemma kd_face (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) (d : M.D) :
+    ∑ y ∈ orbitF M.succ d, (1 * ind (M.Ty 3 1 y) / (M.fs y : ℚ) + ind (M.D2 y)) ≤
+      ∑ y ∈ orbitF M.succ d, ind (M.Cl (M.rev y) ∧ M.Ty 3 1 y) := by
+  rw [sum_add_distrib, sum_cnt_face M 1 d]
+  by_cases h : M.Ty 3 1 d
+  · have hn : 0 < M.nI d := by
+      have := nI_fr1 M (d := d) h.2 (by rw [h.1]; norm_num); rw [h.1] at this; omega
+    obtain ⟨e, he⟩ := card_pos.mp hn
+    rw [mem_filter] at he
+    obtain ⟨heo, hei⟩ := he
+    have hoe := orbitF_eq M.succ heo
+    have hte : M.Ty 3 1 e := (ty_of_mem M heo).mpr h
+    rw [← hoe, sum_orbit3 M e hte.1, sum_orbit3 M e hte.1, ind_true h]
+    have hv := tri_corner_real M hte hei
+    have hp := pred_of_fs3 M hte.1
+    have n2 : ¬ M.D2 (M.succ e) := fun hD => hD.1.2 (by rw [← tail_succ, ← hp]; exact hv)
+    have n3 : ¬ M.D2 (M.succ (M.succ e)) := fun hD => hD.1.1 (by rw [← hp]; exact hv)
+    rw [ind_false n2, ind_false n3]
+    have hT2 : M.Ty 3 1 (M.succ e) := (ty_of_mem M (mem_s M e)).mpr hte
+    have hT3 : M.Ty 3 1 (M.succ (M.succ e)) := (ty_of_mem M (mem_s2 M e)).mpr hte
+    have c2 : M.Ty 3 2 (M.rev (M.succ e)) → M.Cl (M.rev (M.succ e)) ∧ M.Ty 3 1 (M.succ e) :=
+      fun t => ⟨⟨t, one_dummy_end M h3 (by rw [M.rev_rev, hT2.2])⟩, hT2⟩
+    have c3 : M.Ty 3 2 (M.rev (M.succ (M.succ e))) →
+        M.Cl (M.rev (M.succ (M.succ e))) ∧ M.Ty 3 1 (M.succ (M.succ e)) :=
+      fun t => ⟨⟨t, one_dummy_end M h3 (by rw [M.rev_rev, hT3.2])⟩, hT3⟩
+    have hs := t1_side M hl hf h3 hte hei
+    rw [hp] at hs
+    have g1 := ind_nonneg (M.Cl (M.rev e) ∧ M.Ty 3 1 e)
+    by_cases hD : M.D2 e
+    · rw [ind_true hD, ind_true (c2 hD.2.2.1), ind_true (c3 (by rw [← hp]; exact hD.2.2.2))]
+      linarith
+    · rw [ind_false hD]
+      rcases hs with t | t
+      · rw [ind_true (c2 t)]
+        linarith [ind_nonneg (M.Cl (M.rev (M.succ (M.succ e))) ∧ M.Ty 3 1 (M.succ (M.succ e)))]
+      · rw [ind_true (c3 t)]
+        linarith [ind_nonneg (M.Cl (M.rev (M.succ e)) ∧ M.Ty 3 1 (M.succ e))]
+  · rw [ind_false h]
+    have : ∀ y ∈ orbitF M.succ d, ind (M.D2 y) = 0 := fun y hy =>
+      ind_false (fun hD => h ((ty_of_mem M hy).mp hD.2.1))
+    rw [sum_congr rfl this]
+    simp only [sum_const_zero, mul_zero, zero_add]
+    exact sum_nonneg fun y _ => ind_nonneg _
+
+lemma kd_count (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) :
+    M.cnt (M.Ty 3 1) + ∑ e, ind (M.D2 e) ≤ ∑ z, ind (M.Cl z ∧ M.Ty 3 1 (M.rev z)) := by
+  have e1 : M.cnt (M.Ty 3 1) + ∑ e, ind (M.D2 e) =
+      ∑ y, (1 * ind (M.Ty 3 1 y) / (M.fs y : ℚ) + ind (M.D2 y)) := by
+    rw [sum_add_distrib, ← cnt_eq_sum, one_mul]
+  have e2 : ∑ z, ind (M.Cl z ∧ M.Ty 3 1 (M.rev z)) = ∑ y, ind (M.Cl (M.rev y) ∧ M.Ty 3 1 y) := by
+    rw [← sum_ind_rev M (fun z => M.Cl z ∧ M.Ty 3 1 (M.rev z))]
+    exact sum_congr rfl fun y _ => by simp only [M.rev_rev]
+  rw [e1, e2]; exact sum_le_of_faces M _ _ (kd_face M hl hf h3)
+
+lemma sat_of_mem {d y : M.D} (hy : y ∈ orbitF M.succ d) : M.Sat y ↔ M.Sat d := by
+  unfold Sat; rw [ty_of_mem M hy, orbitF_eq M.succ hy]
+
+lemma sum_face_P (P : M.D → Prop) (hP : ∀ d y, y ∈ orbitF M.succ d → (P y ↔ P d)) (d : M.D) :
+    ∑ y ∈ orbitF M.succ d, ind (P y) / (M.fs y : ℚ) = ind (P d) :=
+  sum_orbit_const M (fun y => ind (P y)) d (fun y hy => ind_congr (hP d y hy))
+
+/-- Good corner of a saturated `P0`. -/
+def G0 (x : M.D) : Prop :=
+  M.Sat x ∧ ¬ M.XB x ∧ ¬ M.XF x ∧ ¬ M.XF (M.succ.symm x) ∧ ¬ M.XB (M.succ x)
+
+lemma sat_count (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) :
+    M.cnt M.Sat ≤ ∑ e, ind (M.D2 e) := by
+  have s1 : M.cnt M.Sat ≤ ∑ x, ind (M.G0 x) := by
+    unfold cnt
+    refine sum_le_of_faces M _ _ fun d => ?_
+    rw [sum_face_P M M.Sat (fun d y hy => sat_of_mem M hy) d]
+    by_cases hs : M.Sat d
+    · rw [ind_true hs]
+      obtain ⟨x, hx, g⟩ := exists_good M hl hs
+      have : ind (M.G0 x) = 1 := ind_true ⟨(sat_of_mem M hx).mpr hs, g⟩
+      rw [← this]
+      exact single_le_sum (f := fun y => ind (M.G0 y)) (fun y _ => ind_nonneg _) hx
+    · rw [ind_false hs]; exact sum_nonneg fun y _ => ind_nonneg _
+  have s2 : ∑ x, ind (M.G0 x) ≤ ∑ x, ind (M.D2 (M.rev x)) := by
+    refine sum_le_sum fun x _ => ind_mono ?_
+    rintro ⟨hs, b0, f0, fm, bp⟩
+    have h := hs.1
+    have hin : M.Inner x := ⟨p0_tail M h (self_mem_orbitF _ _), p0_head M h⟩
+    have ⟨t1, t2⟩ := dbl M hl hf h3 h b0 f0 fm bp
+    exact ⟨inner_rev M hin, (sat_local M hl h (hs.2 x (self_mem_orbitF _ _))).2 fm bp, t1, t2⟩
+  rw [sum_ind_rev M M.D2] at s2
+  linarith
+
+lemma ind3_or (a b1 b2 b3 : Prop) (h12 : ¬ (b1 ∧ b2)) (h13 : ¬ (b1 ∧ b3)) (h23 : ¬ (b2 ∧ b3)) :
+    ind (a ∧ b1) + ind (a ∧ b2) + ind (a ∧ b3) ≤ ind (a ∧ (b1 ∨ b2 ∨ b3)) := by
+  unfold ind; split_ifs <;> norm_num <;> tauto
+
+lemma kpart (hl : M.Local 3) :
+    M.NT (M.Ty 3 0) (M.Ty 5 0) + M.NT (M.Ty 5 0) (M.Ty 5 0) + M.NT (M.Ty 3 1) (M.Ty 5 0) -
+      4 * M.cnt (M.Ty 5 0) ≤ M.cnt M.Sat := by
+  rw [NT_symm M hl (M.Ty 3 0), NT_symm M hl (M.Ty 3 1), NT_assoc, NT_assoc, NT_assoc]
+  have p1 : ∑ d, ind ((M.TE d ∧ M.Ty 5 0 d) ∧ M.Ty 3 0 (M.tau d)) +
+      ∑ d, ind ((M.TE d ∧ M.Ty 5 0 d) ∧ M.Ty 5 0 (M.tau d)) +
+      ∑ d, ind ((M.TE d ∧ M.Ty 5 0 d) ∧ M.Ty 3 1 (M.tau d)) ≤
+      ∑ d, ind ((M.TE d ∧ M.Ty 5 0 d) ∧ M.SE (M.tau d)) := by
+    rw [← sum_add_distrib, ← sum_add_distrib]
+    exact sum_le_sum fun d _ => ind3_or _ _ _ _ (ex_ty M (by norm_num) _) (ex_ty M (by norm_num) _)
+      (ex_ty M (by norm_num) _)
+  have p2 : ∑ d, ind ((M.TE d ∧ M.Ty 5 0 d) ∧ M.SE (M.tau d)) ≤
+      ∑ d, (4 * ind (M.Ty 5 0 d) / (M.fs d : ℚ) + ind (M.Sat d) / (M.fs d : ℚ)) := by
+    refine sum_le_of_faces M _ _ fun d => ?_
+    rw [sum_add_distrib, sum_cnt_face M 4 d, sum_face_P M M.Sat (fun d y hy => sat_of_mem M hy) d]
+    by_cases h : M.Ty 5 0 d
+    · rw [ind_true h]
+      have hc : (orbitF M.succ d).card = 5 := h.1
+      by_cases hs : M.Sat d
+      · rw [ind_true hs]
+        calc ∑ y ∈ orbitF M.succ d, ind ((M.TE y ∧ M.Ty 5 0 y) ∧ M.SE (M.tau y))
+            ≤ ∑ y ∈ orbitF M.succ d, (1 : ℚ) := sum_le_sum fun y _ => ind_le_one _
+          _ = 4 * 1 + 1 := by rw [sum_const, hc]; norm_num
+      · rw [ind_false hs]
+        have : ∃ y ∈ orbitF M.succ d, ¬ M.SE (M.tau y) := by
+          by_contra hn; push Not at hn; exact hs ⟨h, hn⟩
+        obtain ⟨y0, hy0, hn⟩ := this
+        rw [← add_sum_erase _ _ hy0, ind_false (fun hh => hn hh.2)]
+        calc 0 + ∑ y ∈ (orbitF M.succ d).erase y0, ind ((M.TE y ∧ M.Ty 5 0 y) ∧ M.SE (M.tau y))
+            ≤ 0 + ∑ y ∈ (orbitF M.succ d).erase y0, (1 : ℚ) := by
+              gcongr with y; exact ind_le_one _
+          _ = 4 * 1 + 0 := by rw [sum_const, card_erase_of_mem hy0, hc]; norm_num
+    · rw [ind_false h]
+      have hs : ¬ M.Sat d := fun hs => h hs.1
+      rw [ind_false hs]
+      have : ∀ y ∈ orbitF M.succ d, ind ((M.TE y ∧ M.Ty 5 0 y) ∧ M.SE (M.tau y)) = 0 :=
+        fun y hy => ind_false (fun hh => h ((ty_of_mem M hy).mp hh.1.2))
+      rw [sum_congr rfl this]; simp
+  have e : ∑ d, (4 * ind (M.Ty 5 0 d) / (M.fs d : ℚ) + ind (M.Sat d) / (M.fs d : ℚ)) =
+      4 * M.cnt (M.Ty 5 0) + M.cnt M.Sat := by
+    rw [sum_add_distrib, cnt_eq_sum]; rfl
+  linarith
+
+/-- **The configuration inequality (Goetze et al., 9.C).** -/
+theorem configC (hl : M.Local 3) (hf : M.Filled) (h3 : M.Faces3) : M.ConfigC := by
+  unfold ConfigC
+  have := cl_split M
+  have := cl_total M
+  have := kc_count M hl hf h3
+  have := ka_count M hl hf h3
+  have := kd_count M hl hf h3
+  have := sat_count M hl hf h3
+  have := kpart M hl
+  linarith
