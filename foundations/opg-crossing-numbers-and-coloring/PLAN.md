@@ -361,3 +361,7 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
 - DONE `Albertson/AckFlow.lean`: flow framework. A step is `fl r g` (face of `g` sends to face of
   `r`); `dens6_of_flow`: if every face's final scaled charge `fch fl d ≥ 0` then `|E| ≤ 6(n−2)`.
   So AckCore reduces to exhibiting Ackerman's Steps 1,3–6 as one flow and checking faces.
+- DONE (7:08 AM) `Albertson/AckSteps.lean`: Steps 1 & 3 as flow `fl13` (Step 2 is inside `chg4`);
+  **Obs. 2.4** `out13_le` (≤ 1/3 per dart, only through crossing–crossing edges; via `wend_inj`);
+  **Obs. 2.8** `obs28` (all eleven cases, scaled ×3; 5-pentagons covered by the `≥6`-style
+  general bound `fch13_ge`). Next: Prop 2.6/2.7/2.9, Steps 4–5, Props 2.10–2.13.
