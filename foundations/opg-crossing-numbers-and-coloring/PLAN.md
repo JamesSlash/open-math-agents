@@ -322,3 +322,14 @@ plus local discharging on 2-connected M(G) with δ ≥ 7. It uses the same charg
 edges). Plan: Core = map discharging under [Euler, Faces3, Local 4, NoPar, SimpleFaces, δ ≥ 7];
 Wrapper = drawing-level induction using induced subdrawings.
 Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
+### Ack4 route = Ackerman original (decided 6:29 AM; credit Ackerman, Comput. Geom. 85 (2019), arXiv 1509.01932)
+- DONE (6:37 AM) `Albertson/Ack4Wrap.lean`: `density4_of_core (hcore : AckCore) : KPlanarDensity V 4 6`,
+  axioms clean. It covers Ackerman's whole induction: n ≤ 10; deleting a vertex of degree ≤ 6;
+  cut vertex (Prop 2.1) via induced subdrawings; cut crossing in the form "deleting two crossing
+  edges disconnects ⇒ m ≤ 6n−22".
+- `AckCore` (the remaining hypothesis): clean good 4-plane connected drawing with n ≥ 11, δ ≥ 7,
+  no cut vertex, and no crossing pair whose deletion disconnects ⇒ m ≤ 6(n−2).
+  This is exactly Ackerman's discharging setting: these imply M(G) is 2-connected.
+- Next: Core via toPMap. (1) Map facts: face boundaries are simple cycles (from the two
+  connectivity conditions), wedge = trail through 0-quadrilaterals for Local 4 (generalise
+  `tau`), Obs 2.3. (2) Steps 1–6 discharging and Props 2.6–2.23, then `dens6_of_chg4`.
