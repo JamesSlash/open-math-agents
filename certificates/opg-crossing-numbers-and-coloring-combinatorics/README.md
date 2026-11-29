@@ -24,11 +24,16 @@ so everything here is built from scratch on `SimpleGraph`. Not an upstream submi
   ω(H) ≤ c, ℓ = #components of Hᶜ ⇒ ℓ ≤ c, n = 2k−ℓ, m ≥ C(2k−ℓ,2) − (k−ℓ)(c−ℓ+1) − ⌊(c−ℓ+1)/2⌋.
   Ingredients: factors on components of Hᶜ are k_C-critical (`part_critical`), |C| = 2k_C−1
   (`card_part`, from `gallai`), Σ k_C = k (`sum_kf`), ψ-superadditivity (`terminal_arith`).
+* `Dirac1–3.lean`: **Dirac's theorem (1957)** `dirac`: k ≥ 4, G k-critical, n > k ⇒
+  2m ≥ (k−1)n + k − 3 (the full theorem, all n). Proof of Deuber–Kostochka–Sachs as in
+  A. Kostochka, *Sparse color-critical graphs* (lecture notes, 2016), Thm 3: minimal counterexample,
+  identification graph H(G;y,z) and its critical subgraph G* (`glue_package`), Dirac's
+  (k−1)-edge-connectivity (`IsCritical.cut_ge`, via a cyclic colour shift), Cases 1–2.
 
 ## Remaining
-* Gallai edge bound E6: needs Dirac's excess theorem (2m − (k−1)n ≥ k−3, Dirac 1957) for indecomposable
-  critical graphs with n = 2k−1, even for the range n ≤ 2k−2 (see PROGRESS.md "E6 obstruction").
+* Gallai edge bound E6 (k+2 ≤ n ≤ 2k−1), now unblocked: induction over the Gallai join, with `dirac`
+  for indecomposable factors of order 2k_i − 1.
 * L3.1, C3.2, T3.4 (module 4).
 
 ## Build
-`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.
+`./mk.sh Critical Join Decomp Gallai1 Gallai2 Gallai3 Gallai4 Gallai5 Terminal1 Terminal2 Dirac1 Dirac2 Dirac3` (LEAN_PATH from `.leanpath`, Mathlib cache of /workspace/albertson/fc), ~15 s total.

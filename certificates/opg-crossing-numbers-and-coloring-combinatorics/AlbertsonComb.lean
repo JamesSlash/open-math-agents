@@ -8,3 +8,6 @@ import AlbertsonComb.Gallai4
 import AlbertsonComb.Gallai5
 import AlbertsonComb.Terminal1
 import AlbertsonComb.Terminal2
+import AlbertsonComb.Dirac1
+import AlbertsonComb.Dirac2
+import AlbertsonComb.Dirac3
