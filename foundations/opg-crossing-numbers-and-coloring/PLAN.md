@@ -365,3 +365,7 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   **Obs. 2.4** `out13_le` (≤ 1/3 per dart, only through crossing–crossing edges; via `wend_inj`);
   **Obs. 2.8** `obs28` (all eleven cases, scaled ×3; 5-pentagons covered by the `≥6`-style
   general bound `fch13_ge`). Next: Prop 2.6/2.7/2.9, Steps 4–5, Props 2.10–2.13.
+- DONE (7:13 AM) `Albertson/Count.lean`: crossing-count toolkit. `OChain c n` (straight through
+  crossings); `OChain.own`, `OChain.up` (potential strictly monotone), `chainX` (its crossings),
+  `OChain.count_le : n + [tail c₀ crossing] ≤ k`. Corollary `wj_le`: wedge length
+  `wj + 1 + [apex is a crossing] ≤ k` (Ackerman's `j ≤ 4`).
