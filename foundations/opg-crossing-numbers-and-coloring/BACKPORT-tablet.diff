@@ -1,110 +1,5 @@
---- Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-28 22:43:44.759993052 -0500
-+++ ../../found/Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-28 23:04:01.794739427 -0500
-@@ -94,7 +94,7 @@
-       (∀ i : Option Incident, u i ≠ 0) ∧
-         (∀ {i j : Option Incident},
-           (∃ t : ℝ, 0 < t ∧ u j = t • u i) → i = j) := by
--    simpa [Incident, u] using
-+    exact
-       OneEdgeEndpointGermPositiveRayDistinct A V E p q hA
-         hEdgeNondegenerate hEdgeOpenInteriorsDisjoint hpq hNewInteriorDisjoint
-   have hnew_segment_ray :
---- Tablet/JordanGenericRayReachesLocalSide.lean	2026-11-28 22:43:44.755993108 -0500
-+++ ../../found/Tablet/JordanGenericRayReachesLocalSide.lean	2026-11-28 23:04:01.794739427 -0500
-@@ -86,7 +86,7 @@
-         refine ⟨?_, hvp⟩
-         apply Finset.mem_union_left
-         exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
--      · simpa only [Submodule.mem_toAffineSubspace] using huv
-+      · exact huv
-   have huE : ∀ e ∈ E, u ∉ ℝ ∙ (e.2 - e.1) := by
-     intro e he hue
-     by_cases he12 : e.2 - e.1 = 0
-@@ -99,7 +99,7 @@
-         refine ⟨?_, he12⟩
-         apply Finset.mem_union_right
-         exact Finset.mem_image.mpr ⟨e, he, rfl⟩
--      · simpa only [Submodule.mem_toAffineSubspace] using hue
-+      · exact hue
-   let ρ : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => p + t • u
-   have hρcontinuous : Continuous ρ :=
-     continuous_const.add (continuous_id.smul continuous_const)
---- Tablet/PolygonalArcCollarLocalTopologyDataWithEndpointCaps.lean	2026-11-28 22:43:44.775992825 -0500
-+++ ../../found/Tablet/PolygonalArcCollarLocalTopologyDataWithEndpointCaps.lean	2026-11-28 23:04:08.170649037 -0500
-@@ -30,7 +30,7 @@
-             let hsource : 0 < γ.vertices.length := by
-               exact Nat.lt_trans Nat.zero_lt_one γ.length_ge_two
-             let hfirst : 0 + 1 < γ.vertices.length := by
--              simpa using γ.length_ge_two
-+              have := γ.length_ge_two; omega
-             let itarget : ℕ := γ.vertices.length - 1
-             let htarget : itarget < γ.vertices.length := by
-               have hlen := γ.length_ge_two
-@@ -238,7 +238,7 @@
-     have hp : Continuous fun _ : E => p := continuous_const
-     have hd : Continuous fun _ : E => d := continuous_const
-     have hrot : Continuous fun _ : E => PlanarRot90 d := continuous_const
--    simpa [add_assoc] using hp.add ((h0.smul hd).add (h1.smul hrot))
-+    exact (hp.add (h0.smul hd)).add (h1.smul hrot)
-   have chart_mem_closure_image (p d : E) {S : Set E} {z : E}
-       (hz : z ∈ closure S) :
-       p + z 0 • d + z 1 • PlanarRot90 d ∈
---- Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-28 22:43:44.743993279 -0500
-+++ ../../found/Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-28 23:04:01.786739540 -0500
-@@ -25,6 +25,6 @@
-   have hreach : (G.deleteEdges {s(v, u)}).Reachable v u := by
-     by_contra hnotReach
-     exact hnotBridge ((SimpleGraph.isBridge_iff (G := G) (u := v) (v := u)).mpr
--      ⟨huv.symm, hnotReach⟩)
-+      hnotReach)
-   rcases hreach.exists_isPath with ⟨p, hp⟩
-   exact ⟨p, hp⟩
---- Tablet/FiniteConnectedIntersectionGrouping.lean	2026-11-28 22:43:44.747993222 -0500
-+++ ../../found/Tablet/FiniteConnectedIntersectionGrouping.lean	2026-11-28 23:04:01.786739540 -0500
-@@ -77,7 +77,7 @@
-               p ∈ reachableFrom i) j k := by
-       intro j hj k hk
-       have hji_base : Relation.ReflTransGen adj j i :=
--        (Relation.ReflTransGen.symmetric hadj_symm) hj.2
-+        (@Relation.ReflTransGen.stdSymm _ adj ⟨fun a b h => hadj_symm h⟩).symm _ _ hj.2
-       have hji :=
-         hrestrict_path (u := j) (v := i) hj hji_base
-       have hi_reachable : i ∈ reachableFrom i :=
---- Tablet/FinitePolygonalSetCyclicNormalizedSourceSuccessorOrder.lean	2026-11-28 22:43:44.751993165 -0500
-+++ ../../found/Tablet/FinitePolygonalSetCyclicNormalizedSourceSuccessorOrder.lean	2026-11-28 23:04:01.790739483 -0500
-@@ -63,7 +63,7 @@
-     have hsame : sourceOccurrenceList.formPerm.SameCycle p q :=
-       hcycle.sameCycle hp_move hq_move
-     rcases hsame.exists_nat_pow_eq with ⟨n, hn⟩
--    exact ⟨n, by simpa using hn⟩
-+    exact ⟨n, by rw [← Equiv.Perm.coe_pow]; exact hn⟩
-   · intro p
-     have hp_mem : p ∈ sourceOccurrenceList := hsource_covers p
-     have hp_move : sourceOccurrenceList.formPerm p ≠ p :=
---- Tablet/PolygonalArcVertexMemCarrier.lean	2026-11-28 22:43:44.783992712 -0500
-+++ ../../found/Tablet/PolygonalArcVertexMemCarrier.lean	2026-11-28 23:04:01.810739200 -0500
-@@ -18,7 +18,7 @@
-       by_contra hnot
-       have hkzero : k.1 = 0 := Nat.eq_zero_of_not_pos hnot
-       have : k.1 + 1 < Γ.vertices.length := by
--        simpa [hkzero] using Γ.length_ge_two
-+        rw [hkzero]; exact Γ.length_ge_two
-       exact hnext this
-     let m := k.1 - 1
-     have hm : m + 1 < Γ.vertices.length := by
---- Tablet/PolygonalArcFinitePolygonalSet.lean	2026-11-28 22:43:44.779992768 -0500
-+++ ../../found/Tablet/PolygonalArcFinitePolygonalSet.lean	2026-11-28 23:04:01.806739256 -0500
-@@ -27,7 +27,7 @@
-         by_contra hnot
-         have hkzero : k.1 = 0 := Nat.eq_zero_of_not_pos hnot
-         have : k.1 + 1 < Γ.vertices.length := by
--          simpa [hkzero] using Γ.length_ge_two
-+          rw [hkzero]; exact Γ.length_ge_two
-         exact hnext this
-       let m := k.1 - 1
-       have hm : m + 1 < Γ.vertices.length := by
---- Tablet/ArcCrossingSegmentOccurrenceParameters.lean	2026-11-28 22:43:44.735993392 -0500
-+++ ../../found/Tablet/ArcCrossingSegmentOccurrenceParameters.lean	2026-11-28 23:04:01.782739597 -0500
+--- ../ext/crossing-consequences/Tablet/ArcCrossingSegmentOccurrenceParameters.lean	2026-11-29 00:11:50.296678690 -0500
++++ Tablet/ArcCrossingSegmentOccurrenceParameters.lean	2026-11-29 00:11:59.512667349 -0500
 @@ -103,7 +103,7 @@
        rcases List.mem_iff_get.mp ht with ⟨k, hk⟩
        subst t
@@ -123,8 +18,381 @@
        exact hmono (by simp [Fin.lt_def])
      · intro n hn t ht0 ht1 htγ hbetween
        have htOpen : AffineMap.lineMap A B t ∈ openSegment ℝ A B :=
---- Tablet/FaceDegreeLowerBound.lean	2026-11-28 22:43:44.747993222 -0500
-+++ ../../found/Tablet/FaceDegreeLowerBound.lean	2026-11-28 23:04:01.786739540 -0500
+--- ../ext/crossing-consequences/Tablet/BigonRerouteBetaSpliceAssembly.lean	2026-11-29 00:11:38.552766727 -0500
++++ Tablet/BigonRerouteBetaSpliceAssembly.lean	2026-11-29 00:12:02.060669455 -0500
+@@ -257,8 +257,8 @@
+       exact ⟨a, b, hab, heq, by simpa [hotherEdges e he] using hends⟩
+   refine ⟨betaArcNew, edgeArcNew, hbetaSource, hbetaTarget, ?_, ?_, ?_, ?_,
+     ?_, ?_, hbetaEdge, hotherEdges, hEndpoints, ?_, ?_, ?_⟩
+-  · simpa [pieces] using hbetaCarrier
+-  · simpa [pieces] using hbetaInterior
++  · simpa [pieces, Set.union_def] using hbetaCarrier
++  · simpa [pieces, Set.union_def] using hbetaInterior
+   · exact hpieceInterior Bprefix (by simp [pieces])
+   · exact hpieceInterior Tail.tailArc (by simp [pieces])
+   · intro z hz
+--- ../ext/crossing-consequences/Tablet/CrossingLemma.lean	2026-11-29 00:11:31.540890440 -0500
++++ Tablet/CrossingLemma.lean	2026-11-29 01:09:21.684452834 -0500
+@@ -145,7 +145,7 @@
+         apply Finset.mem_filter.mpr
+         constructor
+         · apply SimpleGraph.mem_edgeFinset.mpr
+-          simpa using
++          exact
+             (SimpleGraph.Embedding.induce (G := G) (X : Set V)).toHom.map_mem_edgeSet
+               (SimpleGraph.mem_edgeFinset.mp hed)
+         · intro v hv
+@@ -166,8 +166,9 @@
+         · apply SimpleGraph.mem_edgeFinset.mpr
+           apply (SimpleGraph.Embedding.induce
+             (G := G) (X : Set V)).map_mem_edgeSet_iff.mp
+-          simpa [ed, Sym2.attachWith_map_subtypeVal] using
+-            (SimpleGraph.mem_edgeFinset.mp heG)
++          show Sym2.map Subtype.val (eOld.attachWith hends) ∈ G.edgeSet
++          rw [Sym2.attachWith_map_subtypeVal]
++          exact SimpleGraph.mem_edgeFinset.mp heG
+         · simpa [ed, Sym2.attachWith_map_subtypeVal]
+ 
+     let oldPoint : DX.crossingSet → CrossingPoint := fun z =>
+--- ../ext/crossing-consequences/Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-29 00:11:34.892822185 -0500
++++ Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-29 00:11:51.328675562 -0500
+@@ -25,6 +25,6 @@
+   have hreach : (G.deleteEdges {s(v, u)}).Reachable v u := by
+     by_contra hnotReach
+     exact hnotBridge ((SimpleGraph.isBridge_iff (G := G) (u := v) (v := u)).mpr
+-      ⟨huv.symm, hnotReach⟩)
++      hnotReach)
+   rcases hreach.exists_isPath with ⟨p, hp⟩
+   exact ⟨p, hp⟩
+--- ../ext/crossing-consequences/Tablet/EndpointRectangularWireReplacement.lean	2026-11-29 00:11:35.432812960 -0500
++++ Tablet/EndpointRectangularWireReplacement.lean	2026-11-29 00:12:01.984669361 -0500
+@@ -247,8 +247,9 @@
+         ((convex_Icc (𝕜 := ℝ) (-H) H).linear_preimage
+           (EuclideanSpace.projₗ (𝕜 := ℝ) (ι := Fin 2) 1))
+       using 1
+-    ext p
+-    simp [Set.preimage, Set.Icc, and_assoc]
++    all_goals first
++      | rfl
++      | (refine Set.ext fun p => ?_; simp [and_assoc])
+   have hΓ_basic :
+       ∀ i,
+         (Γ i).vertices = [L i, M i, R i] ∧
+--- ../ext/crossing-consequences/Tablet/EndpointSidePrefixConstruction.lean	2026-11-29 00:11:50.956676581 -0500
++++ Tablet/EndpointSidePrefixConstruction.lean	2026-11-29 01:07:30.492968011 -0500
+@@ -537,7 +537,7 @@
+     · rcases hIncomingSegment hz with hzVin | hzGate
+       · exact Or.inr (subset_closure hzVin)
+       · have hzEq : z = terminalGate := by simpa using hzGate
+-        simpa [hzEq] using (Or.inr hGateClVin : terminalGate ∈ EndpointControl)
++        rw [hzEq]; exact Or.inr hGateClVin
+   have hEventControlSeparation :
+       ∀ p : EuclideanSpace ℝ (Fin 2),
+         p ∈ XA →
+--- ../ext/crossing-consequences/Tablet/EndpointSidePrefixCoreSimplePath.lean	2026-11-29 00:11:59.636667408 -0500
++++ Tablet/EndpointSidePrefixCoreSimplePath.lean	2026-11-29 00:12:01.972669348 -0500
+@@ -471,7 +471,7 @@
+               List.getElem_append_right (as := [Aarc.source])
+                 (bs := middle.vertices)
+                 (i := middle.vertices.length)
+-                (by simpa using hmiddleLength)
++                (by first | omega | exact hmiddleLength | simpa [Nat.one_le_iff_ne_zero, Nat.pos_iff_ne_zero] using hmiddleLength)
+             _ = b0 := hmiddleLast
+         have hright :
+             whole.vertices[middle.vertices.length + 1] =
+@@ -597,7 +597,7 @@
+             List.getElem_append_right (as := [Aarc.source])
+               (bs := middle.vertices)
+               (i := middle.vertices.length)
+-              (by simpa using hmiddleLength)
++              (by first | omega | exact hmiddleLength | simpa [Nat.one_le_iff_ne_zero, Nat.pos_iff_ne_zero] using hmiddleLength)
+           _ = b0 := hmiddleLast
+       have hright :
+           whole.vertices[middle.vertices.length + 1] =
+--- ../ext/crossing-consequences/Tablet/EndpointSidePrefixEventBridge.lean	2026-11-29 00:11:53.144671326 -0500
++++ Tablet/EndpointSidePrefixEventBridge.lean	2026-11-29 00:12:02.148669569 -0500
+@@ -56,9 +56,9 @@
+   let E := EuclideanSpace ℝ (Fin 2)
+   have hradius : 0 < radius := by
+     have hminus : dist D.qminus p = radius := by
+-      simpa [Metric.mem_sphere] using D.qminus_mem_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using D.qminus_mem_sphere
+     have hplus : dist D.qplus p = radius := by
+-      simpa [Metric.mem_sphere] using D.qplus_mem_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using D.qplus_mem_sphere
+     have hr_nonneg : 0 ≤ radius := by
+       rw [← hminus]
+       exact dist_nonneg
+--- ../ext/crossing-consequences/Tablet/EndpointSidePrefixTerminalAssembly.lean	2026-11-29 00:11:34.332832406 -0500
++++ Tablet/EndpointSidePrefixTerminalAssembly.lean	2026-11-29 00:51:33.500451899 -0500
+@@ -938,6 +938,7 @@
+                 simpa [prefixPiece] using hzPiece)
+             · exfalso
+               have hzVin : z ∈ Vin := (hCprevSide (by
++                rw [show prefixPiece 2 = Cprev' from rfl] at hzPiece
+                 rw [Cprev'.relativeInterior_eq] at hzPiece
+                 simpa [prefixPiece] using hzPiece.1)).2
+               exact hpointAvoidOfVin hzVin (by
+@@ -945,6 +946,7 @@
+                 exact Or.inl (Or.inr hzH))
+             · exfalso
+               have hzVin : z ∈ Vin := (happroach'Side (by
++                rw [show prefixPiece 3 = approach' from rfl] at hzPiece
+                 rw [approach'.relativeInterior_eq] at hzPiece
+                 simpa [prefixPiece] using hzPiece.1)).2
+               exact hpointAvoidOfVin hzVin (by
+@@ -1019,6 +1021,7 @@
+               rcases hparallel with ⟨d, hd⟩
+               apply hsSpec.2.2
+               refine ⟨d * c, ?_⟩
++              change s.2 - s.1 = d • (firstPiece.vertices[j' + 1] - firstPiece.vertices[j']) at hd
+               rw [hdir] at hd
+               simpa [mul_smul] using hd
+             · intro t ht
+@@ -1028,6 +1031,7 @@
+               rcases hparallel with ⟨d, hd⟩
+               apply ht.2.2
+               refine ⟨d * c⁻¹, ?_⟩
++              change t.2 - t.1 = (d * c⁻¹) • (firstPiece.vertices[j' + 1] - firstPiece.vertices[j'])
+               rw [hdir]
+               calc
+                 t.2 - t.1 = d • (P.vertices[j + 1] - P.vertices[j]) := hd
+@@ -1047,6 +1051,7 @@
+               rcases hparallel with ⟨d, hd⟩
+               apply hsSpec.2.2
+               refine ⟨d * c, ?_⟩
++              change s.2 - s.1 = d • (remainder.vertices[j' + 1] - remainder.vertices[j']) at hd
+               rw [hdir] at hd
+               simpa [mul_smul] using hd
+             · intro t ht
+@@ -1056,6 +1061,7 @@
+               rcases hparallel with ⟨d, hd⟩
+               apply ht.2.2
+               refine ⟨d * c⁻¹, ?_⟩
++              change t.2 - t.1 = (d * c⁻¹) • (remainder.vertices[j' + 1] - remainder.vertices[j'])
+               rw [hdir]
+               calc
+                 t.2 - t.1 = d • (P.vertices[j + 1] - P.vertices[j]) := hd
+--- ../ext/crossing-consequences/Tablet/EndpointSidePrefixTerminalChain.lean	2026-11-29 00:12:00.188667723 -0500
++++ Tablet/EndpointSidePrefixTerminalChain.lean	2026-11-29 00:12:02.164669589 -0500
+@@ -299,8 +299,8 @@
+     hpredecessor_terminal, ?_, hchain_source, hchain_target, ?_, ?_,
+     ?_, ?_, ?_, ?_⟩
+   · simpa [pieces] using hvertices
+-  · simpa [pieces, Set.union_assoc] using hchain_carrier
+-  · simpa [pieces, Set.union_assoc] using hchain_interior
++  · simpa [pieces, Set.union_assoc, Set.union_def, or_assoc] using hchain_carrier
++  · simpa [pieces, Set.union_assoc, Set.union_def, or_assoc] using hchain_interior
+   · exact hpiece_interior predecessor (by simp [pieces])
+   · exact hpiece_interior approach (by simp [pieces])
+   · exact hpiece_interior terminalSegment (by simp [pieces])
+--- ../ext/crossing-consequences/Tablet/EndpointUnitDiskAssemblyFromLocalReplacements.lean	2026-11-29 00:11:38.932761812 -0500
++++ Tablet/EndpointUnitDiskAssemblyFromLocalReplacements.lean	2026-11-29 00:12:02.080669481 -0500
+@@ -3808,7 +3808,7 @@
+     have hp_closed_i :
+         p ∈ Metric.closedBall (centerOfParam i t) (r (centerOfParam i t)) := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [Metric.mem_sphere] using hp_sphere_i)
++      exact le_of_eq (by simpa [Metric.mem_sphere, dist_eq_norm] using hp_sphere_i)
+     have hpseg_i : p ∈ segment ℝ (a i) (b i) :=
+       openSegment_subset_segment ℝ (a i) (b i) hp_open_i
+     rcases hfinalPointRoles j hpj with houtside_j | hlocal_or_splice_j
+@@ -3824,7 +3824,7 @@
+           simpa [Metric.mem_ball] using hp_ball_same
+         have hdist_eq :
+             dist p (centerOfParam i t) = r (centerOfParam i t) := by
+-          simpa [Metric.mem_sphere] using hp_sphere_i
++          simpa [Metric.mem_sphere, dist_eq_norm] using hp_sphere_i
+         linarith
+       · have hp_closed_j :
+             p ∈ Metric.closedBall (centerOfParam j tj) (r (centerOfParam j tj)) :=
+@@ -3852,7 +3852,7 @@
+           rw [hp_center, dist_self]
+         have hdist_eq :
+             dist p (centerOfParam i t) = r (centerOfParam i t) := by
+-          simpa [Metric.mem_sphere] using hp_sphere_i
++          simpa [Metric.mem_sphere, dist_eq_norm] using hp_sphere_i
+         linarith [hrpos (centerOfParam i t) (hcenterOfParam_T i t)]
+       · have hdis :
+             Disjoint
+--- ../ext/crossing-consequences/Tablet/EndpointUnitDiskLocalReplacement.lean	2026-11-29 00:11:59.628667404 -0500
++++ Tablet/EndpointUnitDiskLocalReplacement.lean	2026-11-29 00:12:01.976669353 -0500
+@@ -344,10 +344,10 @@
+       ring
+     have hball_u : u ∈ Metric.closedBall (AffineMap.lineMap A B t) ρ := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [Metric.mem_sphere] using hu_sphere)
++      exact le_of_eq (by simpa [Metric.mem_sphere, dist_eq_norm] using hu_sphere)
+     have hball_v : v ∈ Metric.closedBall (AffineMap.lineMap A B t) ρ := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [Metric.mem_sphere] using hv_sphere)
++      exact le_of_eq (by simpa [Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+     have hu_seg : u ∈ segment ℝ A B := by
+       rw [segment_eq_image_lineMap]
+       refine ⟨t - ε, ?_, rfl⟩
+@@ -465,11 +465,11 @@
+   have hu_closed : ∀ i : κ, u i ∈ Metric.closedBall z r := by
+     intro i
+     rw [Metric.mem_closedBall]
+-    exact le_of_eq (by simpa [Metric.mem_sphere] using huv_u_sphere i)
++    exact le_of_eq (by simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i)
+   have hv_closed : ∀ i : κ, v i ∈ Metric.closedBall z r := by
+     intro i
+     rw [Metric.mem_closedBall]
+-    exact le_of_eq (by simpa [Metric.mem_sphere] using huv_v_sphere i)
++    exact le_of_eq (by simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i)
+   have huv_ne : ∀ i : κ, u i ≠ v i := by
+     intro i hsame
+     have hz_inter : z ∈ Metric.closedBall z r ∩ segment ℝ (a i.1) (b i.1) := by
+@@ -481,7 +481,7 @@
+     have hzu : z = u i := by
+       simpa [hsame] using hz_uv
+     have hdist : dist (u i) z = r := by
+-      simpa [Metric.mem_sphere] using huv_u_sphere i
++      simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+     have hdist0 : dist (u i) z = 0 := by
+       simp [← hzu]
+     linarith
+@@ -1259,7 +1259,7 @@
+             have huL : u i ≠ toWorld (L i) := by
+               intro h
+               have hu_dist : dist (u i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_u_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+               have hL_dist : dist (toWorld (L i)) z < r := by
+                 simpa [Metric.mem_ball] using hL_world_ball i
+               rw [h] at hu_dist
+@@ -1267,7 +1267,7 @@
+             have huM : u i ≠ toWorld (M i) := by
+               intro h
+               have hu_dist : dist (u i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_u_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+               have hM_dist : dist (toWorld (M i)) z < r := by
+                 simpa [Metric.mem_ball] using hM_world_ball i
+               rw [h] at hu_dist
+@@ -1275,7 +1275,7 @@
+             have huR : u i ≠ toWorld (R i) := by
+               intro h
+               have hu_dist : dist (u i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_u_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+               have hR_dist : dist (toWorld (R i)) z < r := by
+                 simpa [Metric.mem_ball] using hR_world_ball i
+               rw [h] at hu_dist
+@@ -1296,7 +1296,7 @@
+               have hL_dist : dist (toWorld (L i)) z < r := by
+                 simpa [Metric.mem_ball] using hL_world_ball i
+               have hv_dist : dist (v i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_v_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i
+               rw [h] at hL_dist
+               linarith
+             have hMR : toWorld (M i) ≠ toWorld (R i) := by
+@@ -1309,7 +1309,7 @@
+               have hM_dist : dist (toWorld (M i)) z < r := by
+                 simpa [Metric.mem_ball] using hM_world_ball i
+               have hv_dist : dist (v i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_v_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i
+               rw [h] at hM_dist
+               linarith
+             have hRv : toWorld (R i) ≠ v i := by
+@@ -1317,7 +1317,7 @@
+               have hR_dist : dist (toWorld (R i)) z < r := by
+                 simpa [Metric.mem_ball] using hR_world_ball i
+               have hv_dist : dist (v i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_v_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i
+               rw [h] at hR_dist
+               linarith
+             simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
+@@ -1459,7 +1459,7 @@
+             have huR : u i ≠ toWorld (R i) := by
+               intro h
+               have hu_dist : dist (u i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_u_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+               have hR_dist : dist (toWorld (R i)) z < r := by
+                 simpa [Metric.mem_ball] using hR_world_ball i
+               rw [h] at hu_dist
+@@ -1467,7 +1467,7 @@
+             have huM : u i ≠ toWorld (M i) := by
+               intro h
+               have hu_dist : dist (u i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_u_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+               have hM_dist : dist (toWorld (M i)) z < r := by
+                 simpa [Metric.mem_ball] using hM_world_ball i
+               rw [h] at hu_dist
+@@ -1475,7 +1475,7 @@
+             have huL : u i ≠ toWorld (L i) := by
+               intro h
+               have hu_dist : dist (u i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_u_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere i
+               have hL_dist : dist (toWorld (L i)) z < r := by
+                 simpa [Metric.mem_ball] using hL_world_ball i
+               rw [h] at hu_dist
+@@ -1496,7 +1496,7 @@
+               have hR_dist : dist (toWorld (R i)) z < r := by
+                 simpa [Metric.mem_ball] using hR_world_ball i
+               have hv_dist : dist (v i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_v_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i
+               rw [h] at hR_dist
+               linarith
+             have hML : toWorld (M i) ≠ toWorld (L i) := by
+@@ -1509,7 +1509,7 @@
+               have hM_dist : dist (toWorld (M i)) z < r := by
+                 simpa [Metric.mem_ball] using hM_world_ball i
+               have hv_dist : dist (v i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_v_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i
+               rw [h] at hM_dist
+               linarith
+             have hLv : toWorld (L i) ≠ v i := by
+@@ -1517,7 +1517,7 @@
+               have hL_dist : dist (toWorld (L i)) z < r := by
+                 simpa [Metric.mem_ball] using hL_world_ball i
+               have hv_dist : dist (v i) z = r := by
+-                simpa [Metric.mem_sphere] using huv_v_sphere i
++                simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere i
+               rw [h] at hL_dist
+               linarith
+             simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil,
+@@ -1925,12 +1925,12 @@
+         · intro hpsource
+           have hdist : dist p z = r := by
+             rw [hpsource, (hΞbasic k).1]
+-            simpa [Metric.mem_sphere] using huv_u_sphere k
++            simpa [Metric.mem_sphere, dist_eq_norm] using huv_u_sphere k
+           linarith
+         · intro hptarget
+           have hdist : dist p z = r := by
+             rw [hptarget, (hΞbasic k).2.1]
+-            simpa [Metric.mem_sphere] using huv_v_sphere k
++            simpa [Metric.mem_sphere, dist_eq_norm] using huv_v_sphere k
+           linarith
+       obtain ⟨C, _hfirst, _hsecond⟩ :=
+         OrdinaryCleanLocalCrossingOfOpenSegments Ξ i j p hij hpi hpj
+--- ../ext/crossing-consequences/Tablet/EndpointUnitMultiplePointDisks.lean	2026-11-29 00:11:55.660667948 -0500
++++ Tablet/EndpointUnitMultiplePointDisks.lean	2026-11-29 00:12:02.136669553 -0500
+@@ -461,10 +461,10 @@
+         ring
+       have hball_u : u ∈ Metric.closedBall (AffineMap.lineMap A B t) ρ := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [Metric.mem_sphere] using hu_sphere)
++        exact le_of_eq (Metric.mem_sphere.mp hu_sphere)
+       have hball_v : v ∈ Metric.closedBall (AffineMap.lineMap A B t) ρ := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [Metric.mem_sphere] using hv_sphere)
++        exact le_of_eq (Metric.mem_sphere.mp hv_sphere)
+       have hsub_uv_ball :
+           segment ℝ u v ⊆ Metric.closedBall (AffineMap.lineMap A B t) ρ :=
+         (convex_closedBall (AffineMap.lineMap A B t) ρ).segment_subset hball_u hball_v
+--- ../ext/crossing-consequences/Tablet/FaceDegreeLowerBound.lean	2026-11-29 00:11:46.812693769 -0500
++++ Tablet/FaceDegreeLowerBound.lean	2026-11-29 00:11:47.784688806 -0500
 @@ -55,7 +55,7 @@
              ⟨d.symm.symm, by simp [SimpleGraph.Dart.symm]⟩).1 = d :=
          h.symm.trans hsucc_symm'
@@ -134,8 +402,89 @@
      have hunique_tail :
          ∀ e : {e : G.Dart // e.toProd.1 = d.toProd.1}, e = incomingAtTail :=
        (A.clockwiseNext_eq_self_iff_isolated d.toProd.1 incomingAtTail).mp hcw_tail
---- Tablet/JordanCurveSimultaneousCollarDataExists.lean	2026-11-28 22:43:44.755993108 -0500
-+++ ../../found/Tablet/JordanCurveSimultaneousCollarDataExists.lean	2026-11-28 23:10:42.753055132 -0500
+--- ../ext/crossing-consequences/Tablet/FiniteAnchorListPolygonalScreening.lean	2026-11-29 00:12:01.152668499 -0500
++++ Tablet/FiniteAnchorListPolygonalScreening.lean	2026-11-29 00:12:00.116667668 -0500
+@@ -75,7 +75,7 @@
+                   · intro i hxi _hai
+                     have hi3 : i < 3 := by simpa using hxi
+                     interval_cases i
+-                    · simpa using hclose0 (by simp)
++                    · exact hclose0 (by simp)
+                     · simpa [Metric.mem_ball] using hxball
+                     · change dist target target < ρ
+                       rw [dist_self]
+@@ -151,7 +151,7 @@
+                   · intro i hxi hai
+                     cases i with
+                     | zero =>
+-                        simpa using hclose0 (by simp)
++                        exact hclose0 (by simp)
+                     | succ j =>
+                         have hxi' : j < ys.length := by
+                           simp at hxi
+--- ../ext/crossing-consequences/Tablet/FiniteConnectedIntersectionGrouping.lean	2026-11-29 00:12:00.000667579 -0500
++++ Tablet/FiniteConnectedIntersectionGrouping.lean	2026-11-29 00:11:52.720672187 -0500
+@@ -77,7 +77,7 @@
+               p ∈ reachableFrom i) j k := by
+       intro j hj k hk
+       have hji_base : Relation.ReflTransGen adj j i :=
+-        (Relation.ReflTransGen.symmetric hadj_symm) hj.2
++        (@Relation.ReflTransGen.stdSymm _ adj ⟨fun a b h => hadj_symm h⟩).symm _ _ hj.2
+       have hji :=
+         hrestrict_path (u := j) (v := i) hj hji_base
+       have hi_reachable : i ∈ reachableFrom i :=
+--- ../ext/crossing-consequences/Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-29 00:11:37.148785910 -0500
++++ Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-29 00:11:39.896750356 -0500
+@@ -80,13 +80,13 @@
+   let pieceNumber : PieceIndex → ℕ := fun i => i.1
+   have pieceNumber_lt : ∀ i : PieceIndex, pieceNumber i + 1 < L.length := by
+     intro i
+-    dsimp [pieceNumber, PieceIndex]
++    have := i.2
++    simp only [pieceNumber]
+     omega
+   have pieceNumber_surjective :
+       ∀ k (hk : k + 1 < L.length), ∃ i : PieceIndex, pieceNumber i = k := by
+     intro k hk
+     refine ⟨⟨k, ?_⟩, rfl⟩
+-    dsimp [PieceIndex]
+     omega
+   have pieceNumber_injective :
+       ∀ i j : PieceIndex, pieceNumber i = pieceNumber j → i = j := by
+@@ -112,8 +112,7 @@
+     pieceTargetParam, pieceSource, pieceTarget, pieceCarrier, ?_, ?_, ?_, ?_,
+     ?_, ?_, ?_⟩
+   · intro i
+-    simpa [pieceSourceParam, pieceTargetParam] using
+-      hlt (pieceNumber i) (pieceNumber_lt i)
++    exact Subtype.mk_lt_mk.mpr (hlt (pieceNumber i) (pieceNumber_lt i))
+   · intro i
+     rfl
+   · intro i
+--- ../ext/crossing-consequences/Tablet/FinitePolygonalSetCyclicNormalizedSourceSuccessorOrder.lean	2026-11-29 00:11:33.068856927 -0500
++++ Tablet/FinitePolygonalSetCyclicNormalizedSourceSuccessorOrder.lean	2026-11-29 00:11:56.116667581 -0500
+@@ -63,7 +63,7 @@
+     have hsame : sourceOccurrenceList.formPerm.SameCycle p q :=
+       hcycle.sameCycle hp_move hq_move
+     rcases hsame.exists_nat_pow_eq with ⟨n, hn⟩
+-    exact ⟨n, by simpa using hn⟩
++    exact ⟨n, by rw [← Equiv.Perm.coe_pow]; exact hn⟩
+   · intro p
+     have hp_mem : p ∈ sourceOccurrenceList := hsource_covers p
+     have hp_move : sourceOccurrenceList.formPerm p ≠ p :=
+--- ../ext/crossing-consequences/Tablet/InducedSubdrawingBridge.lean	2026-11-29 00:11:56.716667267 -0500
++++ Tablet/InducedSubdrawingBridge.lean	2026-11-29 00:12:02.116669527 -0500
+@@ -36,7 +36,7 @@
+   let oldEdge : (G.induce S).edgeFinset → G.edgeFinset := fun ed =>
+     ⟨Sym2.map (Subtype.val : S → V) ed.1, by
+       exact SimpleGraph.mem_edgeFinset.mpr (by
+-        simpa using
++        exact
+           (SimpleGraph.Embedding.induce (G := G) S).toHom.map_mem_edgeSet
+             (SimpleGraph.mem_edgeFinset.mp ed.2))⟩
+   have oldEdge_val :
+--- ../ext/crossing-consequences/Tablet/JordanCurveSimultaneousCollarDataExists.lean	2026-11-29 00:11:46.744694153 -0500
++++ Tablet/JordanCurveSimultaneousCollarDataExists.lean	2026-11-29 00:11:44.148710800 -0500
 @@ -930,7 +930,7 @@
              (J.successor gamma).1.source = v := by rfl
          have hdir' : (J.successor gamma).1.vertices[1] - p = v := by
@@ -145,8 +494,524 @@
          rw [hsource]
          have hdist : dist (J.successor gamma).1.source
              (J.successor gamma).1.vertices[1] = ‖v‖ := by
---- Tablet/PolygonalArcEndpointDiskCappedTaperModel.lean	2026-11-28 22:43:44.775992825 -0500
-+++ ../../found/Tablet/PolygonalArcEndpointDiskCappedTaperModel.lean	2026-11-28 23:04:01.806739256 -0500
+--- ../ext/crossing-consequences/Tablet/JordanGenericRayReachesLocalSide.lean	2026-11-29 00:12:00.860668235 -0500
++++ Tablet/JordanGenericRayReachesLocalSide.lean	2026-11-29 00:11:56.200667537 -0500
+@@ -86,7 +86,7 @@
+         refine ⟨?_, hvp⟩
+         apply Finset.mem_union_left
+         exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
+-      · simpa only [Submodule.mem_toAffineSubspace] using huv
++      · exact huv
+   have huE : ∀ e ∈ E, u ∉ ℝ ∙ (e.2 - e.1) := by
+     intro e he hue
+     by_cases he12 : e.2 - e.1 = 0
+@@ -99,7 +99,7 @@
+         refine ⟨?_, he12⟩
+         apply Finset.mem_union_right
+         exact Finset.mem_image.mpr ⟨e, he, rfl⟩
+-      · simpa only [Submodule.mem_toAffineSubspace] using hue
++      · exact hue
+   let ρ : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => p + t • u
+   have hρcontinuous : Continuous ρ :=
+     continuous_const.add (continuous_id.smul continuous_const)
+--- ../ext/crossing-consequences/Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-29 00:11:48.508685525 -0500
++++ Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-29 00:11:46.328696503 -0500
+@@ -94,7 +94,7 @@
+       (∀ i : Option Incident, u i ≠ 0) ∧
+         (∀ {i j : Option Incident},
+           (∃ t : ℝ, 0 < t ∧ u j = t • u i) → i = j) := by
+-    simpa [Incident, u] using
++    exact
+       OneEdgeEndpointGermPositiveRayDistinct A V E p q hA
+         hEdgeNondegenerate hEdgeOpenInteriorsDisjoint hpq hNewInteriorDisjoint
+   have hnew_segment_ray :
+--- ../ext/crossing-consequences/Tablet/OrdinaryAdjacentEdgesFavorableTailFreeTerminalRefinement.lean	2026-11-29 00:11:47.732689065 -0500
++++ Tablet/OrdinaryAdjacentEdgesFavorableTailFreeTerminalRefinement.lean	2026-11-29 00:12:03.968672151 -0500
+@@ -2136,7 +2136,7 @@
+       hPieceInterior, _hPieceSegment, _hSegmentPiece⟩
+   have hTailCarrier :
+       TailArc.carrier = segment ℝ y' y ∪ TailOld.tailArc.carrier := by
+-    simpa [pieces, hResidualCarrier] using hTailCarrierPieces
++    simpa [pieces, hResidualCarrier, Set.union_def] using hTailCarrierPieces
+   let Bplus : Set (EuclideanSpace ℝ (Fin 2)) := segment ℝ x y'
+   let Rbeta : Set (EuclideanSpace ℝ (Fin 2)) :=
+     segment ℝ y' y ∪ RbetaOld
+--- ../ext/crossing-consequences/Tablet/OrdinaryAdjacentEdgesSimultaneousBigonGeometryExists.lean	2026-11-29 00:12:00.972668321 -0500
++++ Tablet/OrdinaryAdjacentEdgesSimultaneousBigonGeometryExists.lean	2026-11-29 00:47:31.129828691 -0500
+@@ -2069,7 +2069,7 @@
+       rw [dist_eq_norm]
+       simpa [norm_sub_rev] using rfl
+     have hsphere : dist (AffineMap.lineMap a x t) x = Disk.radius := by
+-      simpa [Metric.mem_sphere] using hgSphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hgSphere
+     rw [hlineDist] at hsphere
+     have htDistPos : 0 < t * dist x a := mul_pos ht.1 hdistApos
+     have himpossible : Disk.radius < Disk.radius := calc
+--- ../ext/crossing-consequences/Tablet/OrdinaryAdjacentEdgesTerminalCollarCompatibility.lean	2026-11-29 00:11:47.764688906 -0500
++++ Tablet/OrdinaryAdjacentEdgesTerminalCollarCompatibility.lean	2026-11-29 00:12:04.272672678 -0500
+@@ -961,7 +961,7 @@
+         have hkb := mul_le_mul_of_nonneg_left hkab hnuDiff.le
+         calc
+           kappa * lambda * a < (nu - kappa * mu) * (k * a) := by
+-            convert hscaled using 1 <;> ring
++            nlinarith [hscaled]
+           _ ≤ (nu - kappa * mu) * b := hkb
+       have hexpr : kappa * (a * lambda + b * mu) - b * nu < 0 := by
+         rw [show kappa * (a * lambda + b * mu) - b * nu =
+--- ../ext/crossing-consequences/Tablet/OrdinaryCrossingLocalBranchDataPrefixTruncation.lean	2026-11-29 00:12:00.384667873 -0500
++++ Tablet/OrdinaryCrossingLocalBranchDataPrefixTruncation.lean	2026-11-29 00:12:01.556668917 -0500
+@@ -40,7 +40,7 @@
+       simp [List.length_take]
+       omega
+     have hopt := congrArg (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[n]?) hvertices
+-    dsimp only at hopt
++    try dsimp only at hopt
+     rw [List.getElem?_eq_getElem hnP, List.getElem?_eq_getElem hnR] at hopt
+     have hval := Option.some.inj hopt
+     calc
+@@ -56,7 +56,7 @@
+         (Q.vertices.take (cutIndex + 1) ++ [c]).length := by simp [htakeLen]
+     have hopt := congrArg
+       (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[cutIndex + 1]?) hvertices
+-    dsimp only at hopt
++    try dsimp only at hopt
+     rw [List.getElem?_eq_getElem hnP, List.getElem?_eq_getElem hnR] at hopt
+     have hval := Option.some.inj hopt
+     calc
+@@ -77,7 +77,7 @@
+     refine ⟨1 - (1 - s) * (1 - t), ⟨?_, ?_⟩, ?_⟩
+     · have hpos : 0 < t + s * (1 - t) :=
+         add_pos ht.1 (mul_pos hs.1 (sub_pos.mpr ht.2))
+-      convert hpos using 1 ; ring
++      linarith [show 1 - (1 - s) * (1 - t) = t + s * (1 - t) by ring]
+     · nlinarith [mul_pos (sub_pos.mpr hs.2) (sub_pos.mpr ht.2)]
+     · rw [← hxs, ← hbt]
+       exact (AffineMap.lineMap_lineMap_left a d t s).symm
+@@ -148,7 +148,7 @@
+         simpa using hboth
+       have hleft : Q.vertices.get ⟨branch.afterIndex, hafter0⟩ =
+           Q.vertices.get ⟨branch.afterIndex + 1, branch.afterIndex_valid⟩ :=
+-        left_mem_openSegment_iff.mp (by simpa only [heq] using after_open_full)
++        (left_mem_openSegment_iff (𝕜 := ℝ)).mp (by have h := after_open_full; rw [heq] at h; exact h)
+       have hidx := (Q.simple_vertices.getElem_inj_iff
+         (i := branch.afterIndex) (j := branch.afterIndex + 1)
+         (hi := hafter0) (hj := branch.afterIndex_valid)).1 hleft
+@@ -222,7 +222,7 @@
+     have hafterLast : branch.afterGate ∈
+         segment ℝ Q.vertices[cutIndex] c :=
+       last_segment_of_open branch.afterGate hafterMemP
+-        (by simpa only [hafterEq'] using after_open_full)
++        (by have h := after_open_full; simp only [List.get_eq_getElem, hafterEq'] at h; exact h)
+     have hcNeAfter : c ≠ branch.afterGate := by
+       intro h
+       apply hcOutside
+--- ../ext/crossing-consequences/Tablet/OrdinaryCrossingLocalBranchDataSuffixTruncation.lean	2026-11-29 00:12:00.480667945 -0500
++++ Tablet/OrdinaryCrossingLocalBranchDataSuffixTruncation.lean	2026-11-29 00:12:01.976669353 -0500
+@@ -33,7 +33,7 @@
+   have hSzero : S.vertices[0] = c := by
+     have hopt := congrArg
+       (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[0]?) hvertices
+-    dsimp only at hopt
++    try dsimp only at hopt
+     rw [List.getElem?_eq_getElem (by rw [hSlen]; omega),
+       List.getElem?_eq_getElem (by simp)] at hopt
+     exact Option.some.inj hopt
+@@ -48,7 +48,7 @@
+       omega
+     have hopt := congrArg
+       (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[n + 1]?) hvertices
+-    dsimp only at hopt
++    try dsimp only at hopt
+     rw [List.getElem?_eq_getElem hn,
+       List.getElem?_eq_getElem (by simpa using hdrop)] at hopt
+     simpa using Option.some.inj hopt
+@@ -140,7 +140,7 @@
+         simpa only [hmEq] using heq
+       have hright : Q.vertices[branch.beforeIndex] =
+           Q.vertices[branch.beforeIndex + 1] :=
+-        right_mem_openSegment_iff.mp (by simpa only [heq'] using before_open_full)
++        (right_mem_openSegment_iff (𝕜 := ℝ)).mp (by have h := before_open_full; simp only [List.get_eq_getElem] at h; rw [heq'] at h; exact h)
+       have hidx := (Q.simple_vertices.getElem_inj_iff
+         (i := branch.beforeIndex) (j := branch.beforeIndex + 1)
+         (hi := hbefore0) (hj := branch.beforeIndex_valid)).1 hright
+@@ -247,7 +247,7 @@
+     have hbeforeFirst : branch.beforeGate ∈
+         segment ℝ c Q.vertices[cutIndex + 1] :=
+       first_segment_of_open branch.beforeGate hbeforeMemS
+-        (by simpa only [hbeforeEq'] using before_open_full)
++        (by have h := before_open_full; simp only [List.get_eq_getElem, hbeforeEq'] at h; exact h)
+     have hcNeBefore : c ≠ branch.beforeGate := by
+       intro h
+       apply hcOutside
+--- ../ext/crossing-consequences/Tablet/OrdinaryCrossingLocalBranchDataThreePiecePrefixLift.lean	2026-11-29 00:11:46.804693814 -0500
++++ Tablet/OrdinaryCrossingLocalBranchDataThreePiecePrefixLift.lean	2026-11-29 00:12:02.168669595 -0500
+@@ -29,7 +29,7 @@
+     have hnR : n < R.vertices.length := hn.trans_le hlen
+     have hopt := congrArg
+       (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[n]?) hvertices
+-    dsimp only at hopt
++    try dsimp only at hopt
+     rw [List.getElem?_eq_getElem hnR] at hopt
+     have hnG : n <
+         (PolygonalArcEndpointGluedVertices [P, bridge, S]).length := by
+--- ../ext/crossing-consequences/Tablet/OrdinaryCrossingLocalBranchDataThreePieceSuffixLift.lean	2026-11-29 00:11:55.764667853 -0500
++++ Tablet/OrdinaryCrossingLocalBranchDataThreePieceSuffixLift.lean	2026-11-29 00:12:02.080669481 -0500
+@@ -52,7 +52,7 @@
+     · have hidxR : offset + m < R.vertices.length := by omega
+       have hopt := congrArg
+         (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[offset + m]?) hvertices
+-      dsimp only at hopt
++      try dsimp only at hopt
+       rw [List.getElem?_eq_getElem hidxR] at hopt
+       simp only [PolygonalArcEndpointGluedVertices, List.getElem?_append] at hopt
+       rw [if_neg (by dsimp [offset]; omega)] at hopt
+@@ -92,7 +92,7 @@
+     · have hidxR : offset + m + 1 < R.vertices.length := hvalid
+       have hopt := congrArg
+         (fun xs : List (EuclideanSpace ℝ (Fin 2)) => xs[offset + m + 1]?) hvertices
+-      dsimp only at hopt
++      try dsimp only at hopt
+       rw [List.getElem?_eq_getElem hidxR] at hopt
+       simp only [PolygonalArcEndpointGluedVertices, List.getElem?_append] at hopt
+       rw [if_neg (by dsimp [offset]; omega)] at hopt
+--- ../ext/crossing-consequences/Tablet/OrdinaryCrossingLocalBranchSubstitution.lean	2026-11-29 00:11:34.060837368 -0500
++++ Tablet/OrdinaryCrossingLocalBranchSubstitution.lean	2026-11-29 00:12:03.904672052 -0500
+@@ -95,7 +95,7 @@
+     refine ⟨1 - (1 - s) * (1 - t), ⟨?_, ?_⟩, ?_⟩
+     · have hpos : 0 < t + s * (1 - t) :=
+         add_pos ht.1 (mul_pos hs.1 (sub_pos.mpr ht.2))
+-      convert hpos using 1 <;> ring
++      nlinarith [hpos]
+     · nlinarith [mul_pos (sub_pos.mpr hs.2) (sub_pos.mpr ht.2)]
+     · rw [← hxs, ← hbt]
+       exact (AffineMap.lineMap_lineMap_left a c t s).symm
+@@ -112,7 +112,7 @@
+       dsimp [u]
+       have hpos : 0 < t + s * (1 - t) :=
+         add_pos ht.1 (mul_pos hs.1 (sub_pos.mpr ht.2))
+-      convert hpos using 1 <;> ring
++      nlinarith [hpos]
+     have htu : t < u := by
+       dsimp [u]
+       nlinarith [mul_pos hs.1 (sub_pos.mpr ht.2)]
+--- ../ext/crossing-consequences/Tablet/OrdinaryCrossingLocalBranchSubstitutionDisjointDiskStability.lean	2026-11-29 00:11:50.504678026 -0500
++++ Tablet/OrdinaryCrossingLocalBranchSubstitutionDisjointDiskStability.lean	2026-11-29 00:47:31.133828659 -0500
+@@ -122,7 +122,7 @@
+     refine ⟨1 - (1 - s) * (1 - t), ⟨?_, ?_⟩, ?_⟩
+     · have hpos : 0 < t + s * (1 - t) :=
+         add_pos ht.1 (mul_pos hs.1 (sub_pos.mpr ht.2))
+-      convert hpos using 1 <;> ring
++      nlinarith [hpos]
+     · nlinarith [mul_pos (sub_pos.mpr hs.2) (sub_pos.mpr ht.2)]
+     · rw [← hxs, ← hbt]
+       exact (AffineMap.lineMap_lineMap_left a c t s).symm
+--- ../ext/crossing-consequences/Tablet/OrdinaryLabeledCrossingDiskFamilyExists.lean	2026-11-29 00:11:51.512675070 -0500
++++ Tablet/OrdinaryLabeledCrossingDiskFamilyExists.lean	2026-11-29 00:12:02.032669419 -0500
+@@ -61,11 +61,10 @@
+           (fun y : Index =>
+             if x = y then (1 : ℝ) else dist x.1 y.1 / 3) ≤
+           dist x.1 y.1 / 3 := by
+-      simpa [hxy] using
+-        (Finset.inf'_le
++      exact le_trans (Finset.inf'_le
+           (fun y : Index =>
+             if x = y then (1 : ℝ) else dist x.1 y.1 / 3)
+-          (Finset.mem_univ y))
++          (Finset.mem_univ y)) (le_of_eq (if_neg hxy))
+     exact hhalf.trans_le hle
+   choose disk hdisk using fun x : Index =>
+     OrdinaryLabeledCrossingDiskDataExistsBelow G D x (upper x) (upper_pos x)
+--- ../ext/crossing-consequences/Tablet/OrdinaryLabeledCrossingDiskFillingFamilyExists.lean	2026-11-29 00:11:51.808674278 -0500
++++ Tablet/OrdinaryLabeledCrossingDiskFillingFamilyExists.lean	2026-11-29 00:12:03.900672047 -0500
+@@ -65,17 +65,17 @@
+       ∀ x i, dist (before x i) x.1 = (F.disk x).radius := by
+     intro x i
+     fin_cases i
+-    · simpa [before, Metric.mem_sphere] using
++    · simpa [before, Metric.mem_sphere, dist_eq_norm] using
+         (F.disk x).firstBranch.beforeGate_on_sphere
+-    · simpa [before, Metric.mem_sphere] using
++    · exact
+         (F.disk x).secondBranch.beforeGate_on_sphere
+   have hafter :
+       ∀ x i, dist (after x i) x.1 = (F.disk x).radius := by
+     intro x i
+     fin_cases i
+-    · simpa [after, Metric.mem_sphere] using
++    · simpa [after, Metric.mem_sphere, dist_eq_norm] using
+         (F.disk x).firstBranch.afterGate_on_sphere
+-    · simpa [after, Metric.mem_sphere] using
++    · exact
+         (F.disk x).secondBranch.afterGate_on_sphere
+   choose filling hbasic hnoShared hnoTriple htransverse hunique hclean using
+     fun x : {p // p ∈ D.crossingSet} =>
+@@ -107,9 +107,9 @@
+   · intro x
+     simpa [after] using (hbasic x 0).2.1
+   · intro x
+-    simpa [before] using (hbasic x 1).1
++    exact (hbasic x 1).1
+   · intro x
+-    simpa [after] using (hbasic x 1).2.1
++    exact (hbasic x 1).2.1
+   · intro x i
+     exact (hbasic x i).2.2.1
+   · intro x i
+--- ../ext/crossing-consequences/Tablet/OrdinaryLabeledCrossingDiskWholeEdgeAssignmentLocalization.lean	2026-11-29 00:12:00.780668174 -0500
++++ Tablet/OrdinaryLabeledCrossingDiskWholeEdgeAssignmentLocalization.lean	2026-11-29 01:07:25.784991228 -0500
+@@ -177,14 +177,14 @@
+       have hm' : m + 1 <
+           (L.fillingArc x
+             (if (F.disk x).firstEdge = (F.disk x).firstEdge then 0 else 1)).vertices.length := by
+-        simpa only [if_pos rfl] using hm
++        simpa only [if_pos rfl, ↓reduceIte, if_true] using hm
+       have hz' : z ∈ openSegment ℝ
+           (L.fillingArc x
+             (if (F.disk x).firstEdge = (F.disk x).firstEdge then 0 else 1)).vertices[m]
+           (L.fillingArc x
+             (if (F.disk x).firstEdge = (F.disk x).firstEdge then 0 else 1)).vertices[m + 1] := by
+-        simpa only [if_pos rfl] using hz
+-      simpa only [howner, if_pos rfl] using
++        simpa only [if_pos rfl, ↓reduceIte, if_true] using hz
++      simpa only [howner, if_pos rfl, ↓reduceIte, if_true] using
+         (edgeArcSpec (F.disk x).firstEdge).2.2.2.2.2.2
+         x hxmem z m hm' hz'
+     · change m + 1 < (L.fillingArc x 1).vertices.length at hm
+--- ../ext/crossing-consequences/Tablet/PlanarNonparallelHalfOpenTerminalTriangle.lean	2026-11-29 00:12:00.848668227 -0500
++++ Tablet/PlanarNonparallelHalfOpenTerminalTriangle.lean	2026-11-29 00:12:01.960669336 -0500
+@@ -274,6 +274,7 @@
+     · have hzy : z = y0 := by simpa using hz
+       have hzeroT : (0 : ℝ) = t := by
+         have hfun := congrFun (hzZero.symm.trans hzy) 1
++        change (0 : ℝ) = y0 1 at hfun
+         simpa [y0] using hfun
+       linarith
+   have hboundary : ∃ q ∈ Q, q ≠ x + t • dB ∧
+--- ../ext/crossing-consequences/Tablet/PlanarNonparallelTerminalCellChain.lean	2026-11-29 00:11:41.424734248 -0500
++++ Tablet/PlanarNonparallelTerminalCellChain.lean	2026-11-29 00:12:01.864669236 -0500
+@@ -265,7 +265,7 @@
+   have coord_bounds (c z : C) (hz : z ∈ Metric.closedBall c delta)
+       (i : Fin 2) : c i - delta ≤ z i ∧ z i ≤ c i + delta := by
+     have hnorm : ‖z - c‖ ≤ delta := by
+-      simpa [Metric.mem_closedBall, dist_eq_norm] using hz
++      rw [← dist_eq_norm]; exact Metric.mem_closedBall.mp hz
+     have hcomp : ‖(z - c) i‖ ≤ delta :=
+       (norm_le_pi_norm (z - c) i).trans hnorm
+     rw [Real.norm_eq_abs] at hcomp
+--- ../ext/crossing-consequences/Tablet/PlanarRot90ClockwiseWedgeRayPartition.lean	2026-11-29 00:11:47.008692665 -0500
++++ Tablet/PlanarRot90ClockwiseWedgeRayPartition.lean	2026-11-29 00:11:59.792667481 -0500
+@@ -424,7 +424,7 @@
+         have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
+           have htmp := congrArg (fun x => x - p) hqray
+           rw [← hqeq] at htmp
+-          dsimp at htmp
++          try dsimp at htmp
+           have hleft :
+               p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
+                 z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
+@@ -438,7 +438,7 @@
+           have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
+             have htmp := congrArg (fun x => x - p) hqray
+             rw [← hqeq] at htmp
+-            dsimp at htmp
++            try dsimp at htmp
+             have hleft :
+                 p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
+                   z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
+@@ -451,7 +451,7 @@
+           have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
+             have htmp := congrArg (fun x => x - p) hqray
+             rw [← hqeq] at htmp
+-            dsimp at htmp
++            try dsimp at htmp
+             have hleft :
+                 p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
+                   z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
+--- ../ext/crossing-consequences/Tablet/PlanarRot90Decomposition.lean	2026-11-29 00:11:47.004692684 -0500
++++ Tablet/PlanarRot90Decomposition.lean	2026-11-29 00:11:55.872667756 -0500
+@@ -17,10 +17,6 @@
+   intro k
+   fin_cases k
+   · simp [PlanarRot90, PiLp.inner_apply, hnormsq]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 0) = d.ofLp 0 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 1) = d.ofLp 1 * v.ofLp 1 by rfl]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 1) = d.ofLp 1 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 0) = d.ofLp 0 * v.ofLp 1 by rfl]
+     have hden : d.ofLp 0 ^ 2 + d.ofLp 1 ^ 2 ≠ 0 := by
+       have hnormne : ‖d‖ ^ 2 ≠ 0 := by
+         exact pow_ne_zero 2 (by simpa [norm_eq_zero] using hd)
+@@ -32,10 +28,6 @@
+     field_simp [hden]
+     ring
+   · simp [PlanarRot90, PiLp.inner_apply, hnormsq]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 0) = d.ofLp 0 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 1) = d.ofLp 1 * v.ofLp 1 by rfl]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 1) = d.ofLp 1 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 0) = d.ofLp 0 * v.ofLp 1 by rfl]
+     have hdenprod : d.ofLp 0 * d.ofLp 0 + d.ofLp 1 * d.ofLp 1 ≠ 0 := by
+       have hnormne : ‖d‖ ^ 2 ≠ 0 := by
+         exact pow_ne_zero 2 (by simpa [norm_eq_zero] using hd)
+--- ../ext/crossing-consequences/Tablet/PlanarRot90Orthogonal.lean	2026-11-29 00:11:32.808862401 -0500
++++ Tablet/PlanarRot90Orthogonal.lean	2026-11-29 00:11:41.520733312 -0500
+@@ -10,5 +10,4 @@
+   dsimp [PlanarRot90]
+   rw [PiLp.inner_apply]
+   simp
+-  rw [real_inner_comm (d.ofLp 0) (d.ofLp 1)]
+   ring
+--- ../ext/crossing-consequences/Tablet/PlanarSphereGateInwardPointAvoidance.lean	2026-11-29 00:12:01.256668607 -0500
++++ Tablet/PlanarSphereGateInwardPointAvoidance.lean	2026-11-29 00:12:01.960669336 -0500
+@@ -53,7 +53,7 @@
+   have hq_ne_x0 : q ≠ x0 := by
+     intro hqx
+     have hqdist : dist q p = radius := by
+-      simpa [Metric.mem_sphere] using hqSphere
++      exact Metric.mem_sphere.mp hqSphere
+     rw [hqx, hx0_dist] at hqdist
+     linarith
+   obtain ⟨eps, heps, hepsU⟩ := (Metric.isOpen_iff.mp hUopen) q hqU
+--- ../ext/crossing-consequences/Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-29 00:11:46.360696321 -0500
++++ Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-29 00:11:59.548667367 -0500
+@@ -1149,8 +1149,8 @@
+       cases hdart_tail
+       refine ⟨dart.symm, by simp [SimpleGraph.Dart.symm], ?_⟩
+       dsimp [successorSector]
+-      rw [sector_eq_of_nonempty dart.toProd.1 hv]
+-      simpa [SimpleGraph.Dart.symm_symm] using hysector }
++      erw [sector_eq_of_nonempty dart.toProd.1 hv]
++      exact hysector }
+   refine ⟨C, ?_⟩
+   intro d
+   let rev : {e : G.Dart // e.toProd.1 = d.toProd.2} :=
+--- ../ext/crossing-consequences/Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-29 00:11:51.644674717 -0500
++++ Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-29 00:11:51.168675991 -0500
+@@ -40,7 +40,7 @@
+   let oldEdge : (G.induce S).edgeFinset → G.edgeFinset := fun ed =>
+     ⟨Sym2.map (Subtype.val : S → V) ed.1, by
+       exact SimpleGraph.mem_edgeFinset.mpr (by
+-        simpa using
++        exact
+           (SimpleGraph.Embedding.induce (G := G) S).toHom.map_mem_edgeSet
+             (SimpleGraph.mem_edgeFinset.mp ed.2))⟩
+   have oldEdge_val :
+@@ -156,7 +156,8 @@
+         rw [Sym2.pmap_subtype_map_subtypeVal]
+       have hedSym_mem : edSym ∈ (G.induce S).edgeSet := by
+         exact ((SimpleGraph.Embedding.induce (G := G) S).map_mem_edgeSet_iff).mp (by
+-          simpa [hedSym_map] using (SimpleGraph.mem_edgeFinset.mp f.2))
++          show Sym2.map (Subtype.val : S → V) edSym ∈ G.edgeSet
++          rw [hedSym_map]; exact (SimpleGraph.mem_edgeFinset.mp f.2))
+       let ed : (G.induce S).edgeFinset :=
+         ⟨edSym, SimpleGraph.mem_edgeFinset.mpr hedSym_mem⟩
+       refine ⟨ed, ?_⟩
+--- ../ext/crossing-consequences/Tablet/PolygonalArcCollarLocalTopologyDataExists.lean	2026-11-29 00:11:46.640694740 -0500
++++ Tablet/PolygonalArcCollarLocalTopologyDataExists.lean	2026-11-29 00:12:00.808668197 -0500
+@@ -137,7 +137,7 @@
+     have hp : Continuous fun _ : E => p := continuous_const
+     have hd : Continuous fun _ : E => d := continuous_const
+     have hrot : Continuous fun _ : E => PlanarRot90 d := continuous_const
+-    simpa [add_assoc] using hp.add ((h0.smul hd).add (h1.smul hrot))
++    exact (hp.add (h0.smul hd)).add (h1.smul hrot)
+   have chart_mem_closure_image (p d : E) {S : Set E} {z : E}
+       (hz : z ∈ closure S) :
+       p + z 0 • d + z 1 • PlanarRot90 d ∈
+--- ../ext/crossing-consequences/Tablet/PolygonalArcCollarLocalTopologyDataWithEndpointCaps.lean	2026-11-29 00:11:57.348667058 -0500
++++ Tablet/PolygonalArcCollarLocalTopologyDataWithEndpointCaps.lean	2026-11-29 00:11:59.636667408 -0500
+@@ -30,7 +30,7 @@
+             let hsource : 0 < γ.vertices.length := by
+               exact Nat.lt_trans Nat.zero_lt_one γ.length_ge_two
+             let hfirst : 0 + 1 < γ.vertices.length := by
+-              simpa using γ.length_ge_two
++              have := γ.length_ge_two; omega
+             let itarget : ℕ := γ.vertices.length - 1
+             let htarget : itarget < γ.vertices.length := by
+               have hlen := γ.length_ge_two
+@@ -238,7 +238,7 @@
+     have hp : Continuous fun _ : E => p := continuous_const
+     have hd : Continuous fun _ : E => d := continuous_const
+     have hrot : Continuous fun _ : E => PlanarRot90 d := continuous_const
+-    simpa [add_assoc] using hp.add ((h0.smul hd).add (h1.smul hrot))
++    exact (hp.add (h0.smul hd)).add (h1.smul hrot)
+   have chart_mem_closure_image (p d : E) {S : Set E} {z : E}
+       (hz : z ∈ closure S) :
+       p + z 0 • d + z 1 • PlanarRot90 d ∈
+--- ../ext/crossing-consequences/Tablet/PolygonalArcCollarMiddleTubeDataExists.lean	2026-11-29 00:11:47.344690996 -0500
++++ Tablet/PolygonalArcCollarMiddleTubeDataExists.lean	2026-11-29 00:12:00.584668025 -0500
+@@ -102,15 +102,7 @@
+     dsimp [normal]
+     rw [PiLp.inner_apply]
+     simp
+-    rw [real_inner_comm
+-      (γ.vertices[j + 1].ofLp 0 - γ.vertices[j].ofLp 0)
+-      (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1)]
+-    rw [← inner_add_right]
+-    have hcancel :
+-        γ.vertices[j].ofLp 1 - γ.vertices[j + 1].ofLp 1 +
+-            (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1) = 0 := by
+-      ring
+-    rw [hcancel, inner_zero_right]
++    ring
+   have normal_norm_eq_tangent_norm :
+       ∀ (j : ℕ) (hj : j + 1 < γ.vertices.length),
+         ‖normal j hj‖ = ‖γ.vertices[j + 1] - γ.vertices[j]‖ := by
+--- ../ext/crossing-consequences/Tablet/PolygonalArcCollarSeparatedTubeDataExists.lean	2026-11-29 00:11:48.260686602 -0500
++++ Tablet/PolygonalArcCollarSeparatedTubeDataExists.lean	2026-11-29 00:11:59.248667226 -0500
+@@ -211,15 +211,7 @@
+     dsimp [normal]
+     rw [PiLp.inner_apply]
+     simp
+-    rw [real_inner_comm
+-      (γ.vertices[j + 1].ofLp 0 - γ.vertices[j].ofLp 0)
+-      (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1)]
+-    rw [← inner_add_right]
+-    have hcancel :
+-        γ.vertices[j].ofLp 1 - γ.vertices[j + 1].ofLp 1 +
+-            (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1) = 0 := by
+-      ring
+-    rw [hcancel, inner_zero_right]
++    ring
+   have normal_norm_eq_tangent_norm :
+       ∀ (j : ℕ) (hj : j + 1 < γ.vertices.length),
+         ‖normal j hj‖ = ‖γ.vertices[j + 1] - γ.vertices[j]‖ := by
+--- ../ext/crossing-consequences/Tablet/PolygonalArcContiguousVertexSubarc.lean	2026-11-29 00:11:53.292671070 -0500
++++ Tablet/PolygonalArcContiguousVertexSubarc.lean	2026-11-29 00:12:02.192669626 -0500
+@@ -84,7 +84,7 @@
+       (i := a + i) (k := a + k) (by omega) (by omega)
+       (by omega) (by omega)
+     simpa [hVget k hk, hVget i (by omega),
+-      hVget (i + 1) (by omega)] using h
++      hVget (i + 1) (by omega), Nat.add_assoc] using h
+   let R : PolygonalArc :=
+     { vertices := V
+       length_ge_two := hVtwo
+@@ -108,14 +108,14 @@
+     · intro hz
+       rcases hz with ⟨i, hi, hzi⟩
+       refine ⟨a + i, by omega, by omega, by omega, ?_⟩
+-      simpa [hVget i (by omega), hVget (i + 1) (by omega)] using hzi
++      simpa [hVget i (by omega), hVget (i + 1) (by omega), Nat.add_assoc] using hzi
+     · rintro ⟨i, hiQ, hai, hib, hzi⟩
+       let j := i - a
+       have hij : i = a + j := by dsimp [j]; omega
+       have hj : j + 1 < V.length := by dsimp [j]; omega
+       refine ⟨j, hj, ?_⟩
+       simpa [R, C, hij, hVget j (by omega),
+-        hVget (j + 1) (by omega)] using hzi
++        hVget (j + 1) (by omega), Nat.add_assoc] using hzi
+   refine ⟨R, rfl, rfl, rfl, hRcarrier, ?_⟩
+   intro z i hi hzopen hzR
+   rw [hRcarrier] at hzR
+@@ -166,7 +166,7 @@
+     dsimp [j]
+     omega
+   refine ⟨j, hj, ?_, ?_⟩
+-  · simpa [R, hij, hVget j (by omega), hVget (j + 1) (by omega)] using hzopen
++  · simpa [R, hij, hVget j (by omega), hVget (j + 1) (by omega), Nat.add_assoc] using hzopen
+   · change V[j + 1] - V[j] = Q.vertices[i + 1] - Q.vertices[i]
+     rw [hVget j (by omega), hVget (j + 1) (by omega)]
+     have h0 : a + j = i := hij.symm
+--- ../ext/crossing-consequences/Tablet/PolygonalArcEndpointDiskCappedTaperModel.lean	2026-11-29 00:11:39.160759042 -0500
++++ Tablet/PolygonalArcEndpointDiskCappedTaperModel.lean	2026-11-29 00:11:38.324769676 -0500
 @@ -35,29 +35,21 @@
      repeat' apply IsOpen.inter
      · exact isOpen_lt continuous_const hcoord0
@@ -181,200 +1046,8 @@
      · exact isOpen_lt hcoord1 continuous_const
    let X : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
      PiLp.projₗ (𝕜 := ℝ) (p := (2 : ENNReal)) (β := fun _ : Fin 2 => ℝ) 0
---- Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-28 22:43:44.767992939 -0500
-+++ ../../found/Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-28 23:04:08.170649037 -0500
-@@ -1149,8 +1149,8 @@
-       cases hdart_tail
-       refine ⟨dart.symm, by simp [SimpleGraph.Dart.symm], ?_⟩
-       dsimp [successorSector]
--      rw [sector_eq_of_nonempty dart.toProd.1 hv]
--      simpa [SimpleGraph.Dart.symm_symm] using hysector }
-+      erw [sector_eq_of_nonempty dart.toProd.1 hv]
-+      exact hysector }
-   refine ⟨C, ?_⟩
-   intro d
-   let rev : {e : G.Dart // e.toProd.1 = d.toProd.2} :=
---- Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-28 22:43:44.771992882 -0500
-+++ ../../found/Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-28 23:04:01.802739313 -0500
-@@ -40,7 +40,7 @@
-   let oldEdge : (G.induce S).edgeFinset → G.edgeFinset := fun ed =>
-     ⟨Sym2.map (Subtype.val : S → V) ed.1, by
-       exact SimpleGraph.mem_edgeFinset.mpr (by
--        simpa using
-+        exact
-           (SimpleGraph.Embedding.induce (G := G) S).toHom.map_mem_edgeSet
-             (SimpleGraph.mem_edgeFinset.mp ed.2))⟩
-   have oldEdge_val :
-@@ -156,7 +156,8 @@
-         rw [Sym2.pmap_subtype_map_subtypeVal]
-       have hedSym_mem : edSym ∈ (G.induce S).edgeSet := by
-         exact ((SimpleGraph.Embedding.induce (G := G) S).map_mem_edgeSet_iff).mp (by
--          simpa [hedSym_map] using (SimpleGraph.mem_edgeFinset.mp f.2))
-+          show Sym2.map (Subtype.val : S → V) edSym ∈ G.edgeSet
-+          rw [hedSym_map]; exact (SimpleGraph.mem_edgeFinset.mp f.2))
-       let ed : (G.induce S).edgeFinset :=
-         ⟨edSym, SimpleGraph.mem_edgeFinset.mpr hedSym_mem⟩
-       refine ⟨ed, ?_⟩
---- Tablet/PlanarRot90Orthogonal.lean	2026-11-28 22:43:44.767992939 -0500
-+++ ../../found/Tablet/PlanarRot90Orthogonal.lean	2026-11-28 23:04:01.798739370 -0500
-@@ -10,5 +10,4 @@
-   dsimp [PlanarRot90]
-   rw [PiLp.inner_apply]
-   simp
--  rw [real_inner_comm (d.ofLp 0) (d.ofLp 1)]
-   ring
---- Tablet/PolygonalArcCollarLocalTopologyDataExists.lean	2026-11-28 22:43:44.775992825 -0500
-+++ ../../found/Tablet/PolygonalArcCollarLocalTopologyDataExists.lean	2026-11-28 23:04:01.802739313 -0500
-@@ -137,7 +137,7 @@
-     have hp : Continuous fun _ : E => p := continuous_const
-     have hd : Continuous fun _ : E => d := continuous_const
-     have hrot : Continuous fun _ : E => PlanarRot90 d := continuous_const
--    simpa [add_assoc] using hp.add ((h0.smul hd).add (h1.smul hrot))
-+    exact (hp.add (h0.smul hd)).add (h1.smul hrot)
-   have chart_mem_closure_image (p d : E) {S : Set E} {z : E}
-       (hz : z ∈ closure S) :
-       p + z 0 • d + z 1 • PlanarRot90 d ∈
---- Tablet/PolygonalArcCollarMiddleTubeDataExists.lean	2026-11-28 22:43:44.775992825 -0500
-+++ ../../found/Tablet/PolygonalArcCollarMiddleTubeDataExists.lean	2026-11-28 23:04:01.806739256 -0500
-@@ -102,15 +102,7 @@
-     dsimp [normal]
-     rw [PiLp.inner_apply]
-     simp
--    rw [real_inner_comm
--      (γ.vertices[j + 1].ofLp 0 - γ.vertices[j].ofLp 0)
--      (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1)]
--    rw [← inner_add_right]
--    have hcancel :
--        γ.vertices[j].ofLp 1 - γ.vertices[j + 1].ofLp 1 +
--            (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1) = 0 := by
--      ring
--    rw [hcancel, inner_zero_right]
-+    ring
-   have normal_norm_eq_tangent_norm :
-       ∀ (j : ℕ) (hj : j + 1 < γ.vertices.length),
-         ‖normal j hj‖ = ‖γ.vertices[j + 1] - γ.vertices[j]‖ := by
---- Tablet/PolygonalArcCollarSeparatedTubeDataExists.lean	2026-11-28 22:43:44.775992825 -0500
-+++ ../../found/Tablet/PolygonalArcCollarSeparatedTubeDataExists.lean	2026-11-28 23:04:01.806739256 -0500
-@@ -211,15 +211,7 @@
-     dsimp [normal]
-     rw [PiLp.inner_apply]
-     simp
--    rw [real_inner_comm
--      (γ.vertices[j + 1].ofLp 0 - γ.vertices[j].ofLp 0)
--      (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1)]
--    rw [← inner_add_right]
--    have hcancel :
--        γ.vertices[j].ofLp 1 - γ.vertices[j + 1].ofLp 1 +
--            (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1) = 0 := by
--      ring
--    rw [hcancel, inner_zero_right]
-+    ring
-   have normal_norm_eq_tangent_norm :
-       ∀ (j : ℕ) (hj : j + 1 < γ.vertices.length),
-         ‖normal j hj‖ = ‖γ.vertices[j + 1] - γ.vertices[j]‖ := by
---- Tablet/PlanarRot90Decomposition.lean	2026-11-28 22:43:44.767992939 -0500
-+++ ../../found/Tablet/PlanarRot90Decomposition.lean	2026-11-28 23:04:01.798739370 -0500
-@@ -17,10 +17,6 @@
-   intro k
-   fin_cases k
-   · simp [PlanarRot90, PiLp.inner_apply, hnormsq]
--    rw [show inner ℝ (v.ofLp 0) (d.ofLp 0) = d.ofLp 0 * v.ofLp 0 by rfl]
--    rw [show inner ℝ (v.ofLp 1) (d.ofLp 1) = d.ofLp 1 * v.ofLp 1 by rfl]
--    rw [show inner ℝ (v.ofLp 0) (d.ofLp 1) = d.ofLp 1 * v.ofLp 0 by rfl]
--    rw [show inner ℝ (v.ofLp 1) (d.ofLp 0) = d.ofLp 0 * v.ofLp 1 by rfl]
-     have hden : d.ofLp 0 ^ 2 + d.ofLp 1 ^ 2 ≠ 0 := by
-       have hnormne : ‖d‖ ^ 2 ≠ 0 := by
-         exact pow_ne_zero 2 (by simpa [norm_eq_zero] using hd)
-@@ -32,10 +28,6 @@
-     field_simp [hden]
-     ring
-   · simp [PlanarRot90, PiLp.inner_apply, hnormsq]
--    rw [show inner ℝ (v.ofLp 0) (d.ofLp 0) = d.ofLp 0 * v.ofLp 0 by rfl]
--    rw [show inner ℝ (v.ofLp 1) (d.ofLp 1) = d.ofLp 1 * v.ofLp 1 by rfl]
--    rw [show inner ℝ (v.ofLp 0) (d.ofLp 1) = d.ofLp 1 * v.ofLp 0 by rfl]
--    rw [show inner ℝ (v.ofLp 1) (d.ofLp 0) = d.ofLp 0 * v.ofLp 1 by rfl]
-     have hdenprod : d.ofLp 0 * d.ofLp 0 + d.ofLp 1 * d.ofLp 1 ≠ 0 := by
-       have hnormne : ‖d‖ ^ 2 ≠ 0 := by
-         exact pow_ne_zero 2 (by simpa [norm_eq_zero] using hd)
---- Tablet/PlanarRot90ClockwiseWedgeRayPartition.lean	2026-11-28 22:43:44.767992939 -0500
-+++ ../../found/Tablet/PlanarRot90ClockwiseWedgeRayPartition.lean	2026-11-28 23:04:01.798739370 -0500
-@@ -424,7 +424,7 @@
-         have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
-           have htmp := congrArg (fun x => x - p) hqray
-           rw [← hqeq] at htmp
--          dsimp at htmp
-+          try dsimp at htmp
-           have hleft :
-               p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
-                 z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
-@@ -438,7 +438,7 @@
-           have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
-             have htmp := congrArg (fun x => x - p) hqray
-             rw [← hqeq] at htmp
--            dsimp at htmp
-+            try dsimp at htmp
-             have hleft :
-                 p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
-                   z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
-@@ -451,7 +451,7 @@
-           have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
-             have htmp := congrArg (fun x => x - p) hqray
-             rw [← hqeq] at htmp
--            dsimp at htmp
-+            try dsimp at htmp
-             have hleft :
-                 p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
-                   z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
---- Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-28 22:43:44.751993165 -0500
-+++ ../../found/Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-28 23:04:01.790739483 -0500
-@@ -80,13 +80,13 @@
-   let pieceNumber : PieceIndex → ℕ := fun i => i.1
-   have pieceNumber_lt : ∀ i : PieceIndex, pieceNumber i + 1 < L.length := by
-     intro i
--    dsimp [pieceNumber, PieceIndex]
-+    have := i.2
-+    simp only [pieceNumber]
-     omega
-   have pieceNumber_surjective :
-       ∀ k (hk : k + 1 < L.length), ∃ i : PieceIndex, pieceNumber i = k := by
-     intro k hk
-     refine ⟨⟨k, ?_⟩, rfl⟩
--    dsimp [PieceIndex]
-     omega
-   have pieceNumber_injective :
-       ∀ i j : PieceIndex, pieceNumber i = pieceNumber j → i = j := by
-@@ -112,8 +112,7 @@
-     pieceTargetParam, pieceSource, pieceTarget, pieceCarrier, ?_, ?_, ?_, ?_,
-     ?_, ?_, ?_⟩
-   · intro i
--    simpa [pieceSourceParam, pieceTargetParam] using
--      hlt (pieceNumber i) (pieceNumber_lt i)
-+    exact Subtype.mk_lt_mk.mpr (hlt (pieceNumber i) (pieceNumber_lt i))
-   · intro i
-     rfl
-   · intro i
---- Tablet/FiniteAnchorListPolygonalScreening.lean	2026-11-28 22:43:44.747993222 -0500
-+++ ../../found/Tablet/FiniteAnchorListPolygonalScreening.lean	2026-11-28 23:04:01.786739540 -0500
-@@ -75,7 +75,7 @@
-                   · intro i hxi _hai
-                     have hi3 : i < 3 := by simpa using hxi
-                     interval_cases i
--                    · simpa using hclose0 (by simp)
-+                    · exact hclose0 (by simp)
-                     · simpa [Metric.mem_ball] using hxball
-                     · change dist target target < ρ
-                       rw [dist_self]
-@@ -151,7 +151,7 @@
-                   · intro i hxi hai
-                     cases i with
-                     | zero =>
--                        simpa using hclose0 (by simp)
-+                        exact hclose0 (by simp)
-                     | succ j =>
-                         have hxi' : j < ys.length := by
-                           simp at hxi
---- Tablet/PolygonalArcEndpointTaperedWedgeModel.lean	2026-11-28 22:43:44.779992768 -0500
-+++ ../../found/Tablet/PolygonalArcEndpointTaperedWedgeModel.lean	2026-11-28 23:04:01.806739256 -0500
+--- ../ext/crossing-consequences/Tablet/PolygonalArcEndpointTaperedWedgeModel.lean	2026-11-29 00:11:54.620669037 -0500
++++ Tablet/PolygonalArcEndpointTaperedWedgeModel.lean	2026-11-29 00:11:53.292671070 -0500
 @@ -32,27 +32,21 @@
      repeat' apply IsOpen.inter
      · exact isOpen_lt continuous_const hcoord0
@@ -407,8 +1080,167 @@
      · exact isOpen_lt hcoord1 continuous_const
    let X : (Fin 2 → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj 0
    let Y : (Fin 2 → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj 1
---- Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-28 22:43:44.795992541 -0500
-+++ ../../found/Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-28 23:04:01.810739200 -0500
+--- ../ext/crossing-consequences/Tablet/PolygonalArcFinitePolygonalSet.lean	2026-11-29 00:11:38.700764812 -0500
++++ Tablet/PolygonalArcFinitePolygonalSet.lean	2026-11-29 00:11:35.032819676 -0500
+@@ -27,7 +27,7 @@
+         by_contra hnot
+         have hkzero : k.1 = 0 := Nat.eq_zero_of_not_pos hnot
+         have : k.1 + 1 < Γ.vertices.length := by
+-          simpa [hkzero] using Γ.length_ge_two
++          rw [hkzero]; exact Γ.length_ge_two
+         exact hnext this
+       let m := k.1 - 1
+       have hm : m + 1 < Γ.vertices.length := by
+--- ../ext/crossing-consequences/Tablet/PolygonalArcInteriorPointCutDataExists.lean	2026-11-29 00:11:43.108718949 -0500
++++ Tablet/PolygonalArcInteriorPointCutDataExists.lean	2026-11-29 00:12:01.992669369 -0500
+@@ -81,23 +81,17 @@
+     simp only [List.length_reverse]
+     omega
+   have hQRleft : QR.vertices[ri] = Q.vertices[i + 1] := by
+-    dsimp [QR, ri]
+-    have hidx : Q.vertices.length - 1 - (Q.vertices.length - 2 - i) = i + 1 := by
+-      omega
+-    simpa [hidx] using
+-      (List.getElem_reverse (l := Q.vertices)
+-        (i := Q.vertices.length - 2 - i) (h := by
+-          simp
+-          omega))
++    have h1 : QR.vertices[ri] = Q.vertices.reverse[Q.vertices.length - 2 - i]'(by
++        simp only [List.length_reverse]; omega) := rfl
++    rw [h1, List.getElem_reverse]
++    congr 1
++    omega
+   have hQRright : QR.vertices[ri + 1] = Q.vertices[i] := by
+-    dsimp [QR, ri]
+-    have hidx : Q.vertices.length - 1 - (Q.vertices.length - 2 - i + 1) = i := by
+-      omega
+-    simpa [hidx] using
+-      (List.getElem_reverse (l := Q.vertices)
+-        (i := Q.vertices.length - 2 - i + 1) (h := by
+-          simp
+-          omega))
++    have h1 : QR.vertices[ri + 1] = Q.vertices.reverse[Q.vertices.length - 2 - i + 1]'(by
++        simp only [List.length_reverse]; omega) := rfl
++    rw [h1, List.getElem_reverse]
++    congr 1
++    omega
+   have hcRev : c ∈ openSegment ℝ QR.vertices[ri] QR.vertices[ri + 1] := by
+     simpa [hQRleft, hQRright, openSegment_symm ℝ] using hc
+   have hDummyDisjointRev : Disjoint dummy.carrier QR.carrier := by
+--- ../ext/crossing-consequences/Tablet/PolygonalArcOrderedBallCutDataExists.lean	2026-11-29 00:11:39.288757531 -0500
++++ Tablet/PolygonalArcOrderedBallCutDataExists.lean	2026-11-29 00:12:04.008672213 -0500
+@@ -277,23 +277,17 @@
+     have hrjLeft :
+         (PolygonalArcReverse A.cut.suffixArc).vertices[rj] =
+           A.cut.suffixArc.vertices[j + 1] := by
+-      dsimp [PolygonalArcReverse, rj]
+-      have hidx : A.cut.suffixArc.vertices.length - 1 -
+-          (A.cut.suffixArc.vertices.length - 2 - j) = j + 1 := by
+-        omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := A.cut.suffixArc.vertices)
+-          (i := A.cut.suffixArc.vertices.length - 2 - j))
++      simp only [rj, show (PolygonalArcReverse A.cut.suffixArc).vertices = A.cut.suffixArc.vertices.reverse from rfl,
++        List.getElem_reverse]
++      congr 1
++      omega
+     have hrjRight :
+         (PolygonalArcReverse A.cut.suffixArc).vertices[rj + 1] =
+           A.cut.suffixArc.vertices[j] := by
+-      dsimp [PolygonalArcReverse, rj]
+-      have hidx : A.cut.suffixArc.vertices.length - 1 -
+-          (A.cut.suffixArc.vertices.length - 2 - j + 1) = j := by
+-        omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := A.cut.suffixArc.vertices)
+-          (i := A.cut.suffixArc.vertices.length - 2 - j + 1))
++      simp only [rj, show (PolygonalArcReverse A.cut.suffixArc).vertices = A.cut.suffixArc.vertices.reverse from rfl,
++        List.getElem_reverse]
++      congr 1
++      omega
+     have hzROpen : z ∈ openSegment ℝ
+         (PolygonalArcReverse A.cut.suffixArc).vertices[rj]
+         (PolygonalArcReverse A.cut.suffixArc).vertices[rj + 1] := by
+@@ -327,23 +321,17 @@
+     have hrkLeft :
+         (PolygonalArcReverse B.cut.prefixArc).vertices[rk] =
+           B.cut.prefixArc.vertices[k + 1] := by
+-      dsimp [PolygonalArcReverse, rk]
+-      have hidx : B.cut.prefixArc.vertices.length - 1 -
+-          (B.cut.prefixArc.vertices.length - 2 - k) = k + 1 := by
+-        omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := B.cut.prefixArc.vertices)
+-          (i := B.cut.prefixArc.vertices.length - 2 - k))
++      simp only [rk, show (PolygonalArcReverse B.cut.prefixArc).vertices = B.cut.prefixArc.vertices.reverse from rfl,
++        List.getElem_reverse]
++      congr 1
++      omega
+     have hrkRight :
+         (PolygonalArcReverse B.cut.prefixArc).vertices[rk + 1] =
+           B.cut.prefixArc.vertices[k] := by
+-      dsimp [PolygonalArcReverse, rk]
+-      have hidx : B.cut.prefixArc.vertices.length - 1 -
+-          (B.cut.prefixArc.vertices.length - 2 - k + 1) = k := by
+-        omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := B.cut.prefixArc.vertices)
+-          (i := B.cut.prefixArc.vertices.length - 2 - k + 1))
++      simp only [rk, show (PolygonalArcReverse B.cut.prefixArc).vertices = B.cut.prefixArc.vertices.reverse from rfl,
++        List.getElem_reverse]
++      congr 1
++      omega
+     have hzFinalOpen : z ∈ openSegment ℝ
+         (PolygonalArcReverse B.cut.prefixArc).vertices[rk]
+         (PolygonalArcReverse B.cut.prefixArc).vertices[rk + 1] := by
+--- ../ext/crossing-consequences/Tablet/PolygonalArcOrderedThreePieceSplice.lean	2026-11-29 00:12:00.528667983 -0500
++++ Tablet/PolygonalArcOrderedThreePieceSplice.lean	2026-11-29 00:12:01.924669299 -0500
+@@ -217,8 +217,8 @@
+       hpiece_interior, hpiece_segment, _hsegment_piece⟩
+   refine ⟨Q', ?_, hsource, htarget, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+   · simpa [pieces] using hvertices
+-  · simpa [pieces, Set.union_assoc] using hcarrier
+-  · simpa [pieces, Set.union_assoc] using hinterior
++  · simpa [pieces, Set.union_assoc, Set.union_def, or_assoc] using hcarrier
++  · simpa [pieces, Set.union_assoc, Set.union_def, or_assoc] using hinterior
+   · exact hpiece_interior D.prefixArc (by simp [pieces])
+   · exact hpiece_interior bridge (by simp [pieces])
+   · exact hpiece_interior D.suffixArc (by simp [pieces])
+--- ../ext/crossing-consequences/Tablet/PolygonalArcVertexMemCarrier.lean	2026-11-29 00:11:54.984668563 -0500
++++ Tablet/PolygonalArcVertexMemCarrier.lean	2026-11-29 00:11:35.092818669 -0500
+@@ -18,7 +18,7 @@
+       by_contra hnot
+       have hkzero : k.1 = 0 := Nat.eq_zero_of_not_pos hnot
+       have : k.1 + 1 < Γ.vertices.length := by
+-        simpa [hkzero] using Γ.length_ge_two
++        rw [hkzero]; exact Γ.length_ge_two
+       exact hnext this
+     let m := k.1 - 1
+     have hm : m + 1 < Γ.vertices.length := by
+--- ../ext/crossing-consequences/Tablet/PolygonalPathRetainedElementaryRawWalkExists.lean	2026-11-29 00:11:47.796688747 -0500
++++ Tablet/PolygonalPathRetainedElementaryRawWalkExists.lean	2026-11-29 00:12:01.540668901 -0500
+@@ -33,7 +33,7 @@
+         a ≠ b ∧ ((a, b) ∈ retainedEdgesData.retainedEdges ∨
+           (b, a) ∈ retainedEdgesData.retainedEdges)
+       symm := by
+-        intro a b h
++        refine ⟨fun a b h => ?_⟩
+         constructor
+         · exact h.1.symm
+         · rcases h.2 with hab | hba
+--- ../ext/crossing-consequences/Tablet/PolygonalPathStraightLineComplexOfRaw.lean	2026-11-29 00:11:51.880674085 -0500
++++ Tablet/PolygonalPathStraightLineComplexOfRaw.lean	2026-11-29 00:12:01.960669336 -0500
+@@ -16,7 +16,7 @@
+   let G : SimpleGraph P :=
+     { Adj := fun a b => a ≠ b ∧ ((a, b) ∈ R.edges ∨ (b, a) ∈ R.edges)
+       symm := by
+-        intro a b h
++        refine ⟨fun a b h => ?_⟩
+         constructor
+         · exact h.1.symm
+         · rcases h.2 with hab | hba
+--- ../ext/crossing-consequences/Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-29 00:11:52.648672346 -0500
++++ Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-29 00:11:59.612667397 -0500
 @@ -67,7 +67,7 @@
          have hsame_sub : σ.SameCycle γ δ := by
            exact (Equiv.Perm.sameCycle_subtypePerm).2 hsame

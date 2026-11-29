@@ -25,10 +25,18 @@ multi-module development will be inlined into the final proof file once complete
 | `edge_card_le_crossingCount_add` | every drawing: `|E| ≤ crossingCount D + (3n − 6)` |
 | `crossingNumber_ge_euler` | `|E| − (3n − 6) ≤ cr(G)` for `n ≥ 3` |
 
+`Tablet/CrossingLemma.lean` (Pegden's theorem, backported), same axioms:
+
+| Theorem | Statement |
+|---|---|
+| `CrossingLemma` | `e ≥ 4n`, `n ≥ 1` ⇒ `e³/(100 n²) ≤ CrossingNumber G`, where `CrossingNumber` is Pegden's minimum over *ordinary polygonal* drawings (adjacent-edge crossings removed inside Pegden's development) |
+
+Not yet done: the bridge from Pegden's `CrossingNumber` to our `crossingNumber` (polygonal approximation of an arbitrary `Drawing` without increasing the crossing count).
+
 `Albertson/Statement.lean` is the corrected statement (without `main`); `Albertson/Regression.lean`
 is the Phase 1 regression file (cr(K₄) = 0, cr(K₅) ≤ 1, finiteness, attainment, monotonicity).
 
-No file in the import closure (388 modules, ~85.7k lines) contains `sorry`, `admit`,
+No file in the package (Schoenflies 44 + Tablet 495 + Albertson modules, ~133k lines) contains `sorry`, `admit`,
 `native_decide`, `implemented_by`, `extern`, `unsafe` or an `axiom` declaration.
 
 ## Third-party code (Apache-2.0, attribution preserved)
@@ -40,10 +48,10 @@ No file in the import closure (388 modules, ~85.7k lines) contains `sorry`, `adm
   see `BACKPORT-schoenflies.diff`. License: `Schoenflies/LICENSE`.
 * `Tablet/` — Wesley Pegden / Trellis, *crossing-consequences*,
   https://github.com/wpegden/crossing-consequences @ `8769d142033fce042f502bf2857afb6b1375b5c3`
-  (Lean v4.30.0-rc2). The import closure of `Tablet.ConnectedPlanarEdgeBound` (341 modules,
-  Euler's formula and `m ≤ 3n − 6` for polygonal drawings). Backport to v4.33.1: ~30 local proof
-  repairs for Mathlib renames (`isBridge_iff`, `ReflTransGen.symmetric`, `SortedLT`, `Set`-as-predicate
-  `dsimp` behaviour, `PiLp.inner_apply` normal form), no statement changes; see
+  (Lean v4.30.0-rc2). The import closure of `Tablet.CrossingLemma` (495 modules: Euler's formula,
+  `m ≤ 3n − 6`, adjacent-crossing removal, crossing lemma). Backport to v4.33.1: ~90 local proof
+  repairs in 57 files for Mathlib renames (`isBridge_iff`, `ReflTransGen.symmetric`, `SortedLT`, `Set`-as-predicate
+  `dsimp` behaviour, `PiLp.inner_apply` normal form, `Metric.mem_sphere` simp normal form, `List.getElem_reverse` index casts), no statement changes; see
   `BACKPORT-tablet.diff`. License: `Tablet/LICENSE`.
 
 ## Build
