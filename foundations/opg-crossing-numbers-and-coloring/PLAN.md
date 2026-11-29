@@ -242,3 +242,6 @@ from Euler; 3-planar discharging following Goetze et al./BK.
   arXiv 2503.08365, Fig. 12), given the single configuration inequality `ConfigC`
   (= 3.A + 3.C + 3.D + 4.A + 4.B + 9.C), still an explicit hypothesis. Axioms clean.
 - Remaining for the 3-planar density: prove `ConfigC`; `NoParX` for `toPMap` and under `ins`.
+- (~6:55 AM) `MapNoPar.lean`: `NoParX` for `toPMap` (simple graph), preserved by `ins`;
+  `exists_filled'`. `MapBound` now assumes `NoParX`. `kdensity3_of_config`:
+  `KPlanarDensity V 3 (11/2)` from the single hypothesis `ConfigC` on filled maps. Axioms clean.

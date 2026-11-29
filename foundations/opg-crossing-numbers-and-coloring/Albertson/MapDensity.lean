@@ -1,4 +1,5 @@
 import Albertson.PMapOf
+import Albertson.MapNoPar
 import Albertson.Density2
 
 /-!
@@ -20,7 +21,7 @@ open PieceTrack KPlanar Discharge2 PlanarizeGood
 
 /-- The density bound for filled plane maps. -/
 def MapBound (k : ℕ) (c : ℝ) : Prop :=
-  ∀ M : PMap.{u}, M.Euler → M.Faces3 → M.Local k → M.Filled →
+  ∀ M : PMap.{u}, M.Euler → M.Faces3 → M.Local k → M.NoParX → M.Filled →
     3 ≤ (univ.filter M.real).card →
     (Fintype.card M.E : ℝ) ≤ c * ((univ.filter M.real).card - 2)
 
@@ -43,9 +44,9 @@ theorem conn_of_mapBound {k : ℕ} {c : ℝ} (hmb : MapBound.{u} k c) {V : Type 
     cases p with
     | nil => exact absurd rfl hab
     | cons h _ => exact card_pos.mpr ⟨s(a, _), by simpa using h⟩
-  obtain ⟨M', he', h3', hl', hF', hr', hE'⟩ := PMap.exists_filled (toPMap S P)
+  obtain ⟨M', he', h3', hl', hp', hF', hr', hE'⟩ := PMap.exists_filled' (toPMap S P)
     (toPMap_euler S P hD0 hconn hW3 hm) (toPMap_faces3 S P hconn hW3)
-    (toPMap_local S P hcl hg hk)
+    (toPMap_local S P hcl hg hk) (toPMap_noParX S P)
   have hR : (univ.filter (toPMap S P).real).card = Fintype.card V := by
     have hmap : (univ.filter fun w : S.W => w ∈ Set.range S.ι) = univ.map S.ι := by
       ext w; simp
@@ -56,7 +57,7 @@ theorem conn_of_mapBound {k : ℕ} {c : ℝ} (hmb : MapBound.{u} k c) {V : Type 
   have hEc : Fintype.card (toPMap S P).E = G.edgeFinset.card := by
     show Fintype.card G.edgeFinset = _
     convert Fintype.card_coe G.edgeFinset
-  have := hmb M' he' h3' hl' hF' (by rw [hr2]; exact hn)
+  have := hmb M' he' h3' hl' hp' hF' (by rw [hr2]; exact hn)
   rw [hr2] at this
   have h2 : (G.edgeFinset.card : ℝ) ≤ Fintype.card M'.E := by
     rw [← hEc]; exact_mod_cast hE'
@@ -167,5 +168,26 @@ theorem kdensity_of_conn {k : ℕ} {c : ℝ} (hc : 3 / 2 ≤ c) (V : Type u) [Fi
 theorem kdensity_of_mapBound {k : ℕ} {c : ℝ} (hc : 3 / 2 ≤ c) (hmb : MapBound.{u} k c)
     (V : Type u) [Fintype V] : KPlanarDensity V k c :=
   kdensity_of_conn hc V fun D hcl hg hk hconn hn => conn_of_mapBound hmb D hcl hg hk hconn hn
+
+/-- **3-planar maps** via the Goetze et al. linear program, modulo the configuration
+inequality `ConfigC`. -/
+theorem mapBound3_of_config
+    (hC : ∀ M : PMap.{u}, M.Euler → M.Faces3 → M.Local 3 → M.NoParX → M.Filled → M.ConfigC) :
+    MapBound.{u} 3 (11 / 2) := by
+  intro M he h3 hl hp hf _
+  have := PMap.density3_of_config M he h3 hl hf hp (hC M he h3 hl hp hf)
+  unfold PMap.nE PMap.nR at this
+  have h' : ((Fintype.card M.E : ℚ) : ℝ) ≤ ((11 / 2 * (((univ.filter M.real).card : ℚ) - 2) : ℚ) : ℝ) := by
+    exact_mod_cast this
+  push_cast at h'
+  linarith
+
+/-- The 3-planar density `11/2 (n − 2)`, modulo `ConfigC`. -/
+theorem kdensity3_of_config
+    (hC : ∀ M : PMap.{u}, M.Euler → M.Faces3 → M.Local 3 → M.NoParX → M.Filled → M.ConfigC)
+    (V : Type u) [Fintype V] : KPlanarDensity V 3 (11 / 2) :=
+  kdensity_of_mapBound (by norm_num) (mapBound3_of_config hC) V
+
+#print axioms kdensity3_of_config
 
 end OMA.AlbertsonFoundations.Maps
