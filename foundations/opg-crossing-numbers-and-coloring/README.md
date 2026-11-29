@@ -178,3 +178,15 @@ Sanity checks (`Albertson/Sanity2.lean`):
 - `cr_ge_three_m`: `cr(G) ≥ 3m − 12(n−2)` for every simple graph with `n ≥ 3`, with no hypotheses (`density2` used through `peel`, whose crossing-minimal drawings supply the good-drawing hypotheses). `chain_of'''` passes `density2` to `peel` with the constant 5 unchanged.
 
 Scope: `KPlanarDensity` quantifies over *good* drawings (adjacent edges do not cross, two edges cross at most once). That is all the peel needs, since it only ever applies the density to crossing-minimal drawings. The statement "every graph with *some* 2-planar drawing has `m ≤ 5(n−2)`" would also need a redrawing that removes bad crossings without breaking 2-planarity. That is not formalized and not needed for the chain.
+
+## Saturated drawings (`Albertson/Saturate.lean`), proved
+A simple-graph saturation layer for the 3-planar density, the 4-planar density and BK 4(a). `Saturated D` means: any two distinct vertices accessible from a common face are joined by an *uncrossed* edge. This is the simple-graph form of the "maximally dense, crossing-minimal" drawings of Ackerman and Büngener–Kaufmann, and of the "filled" drawings of Goetze–Hoffmann–Rutter–Ueckerdt without parallel edges.
+
+The layer has five parts:
+- `delD`: delete edges from a drawing.
+- `exists_reroute`: redraw a crossed edge whose ends see a common face as an uncrossed chord, so the drawing has fewer crossings.
+- `exists_saturated`: by lexicographic induction (non-edges, then crossings), every good k-planar drawing extends to a saturated good k-planar drawing of a supergraph.
+- `kdensity_of_saturated`: the density reduction.
+- `face_real_sat`: the planarization-face form of saturation.
+
+It builds on `Albertson/Chord.lean`. #print axioms: propext, Classical.choice, Quot.sound.
