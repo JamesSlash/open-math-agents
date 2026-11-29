@@ -163,3 +163,14 @@ A local discharging argument proves `m ≤ 5(n−2)` for clean 2-planar good dra
   - `chain_of'''` is the 203/9 chain input with the 0-, 1- and 2-planar densities discharged. Only the 3- and 4-planar densities remain as hypotheses there.
   - Proof outline: cleanify (Pegden), planarize with piece tracking, take Pegden's face data, then apply rules R1–R3 to each orbit (scaled by 15). The structural lemmas are `opp_corner`, `p2` (T0), `p3` (T1, using goodness), `p4` (0-real quad) and `orbit_ge3`. Then `orbit_main` (every orbit ends with ≥ 60), `sum_orbits`, and `orbit_charge` (Euler). Components are handled with a 5k−10 budget.
   - Next: 3-planar density (11/2), then PRTT.
+
+## 3-planar density (11/2): status after the 2-planar proof (Nov 29, 2026, ~5 AM UTC-5)
+
+Sanity check of `KPlanarDensity V 2 5` done (`Albertson/Sanity2.lean`). `K3_instance` shows a real drawing meets every hypothesis. `cr_ge_three_m` is `density2` used through `peel` with no hypotheses. `chain_of'''` passes `density2` to `peel` with `c = 5` unchanged. Scope: the statement covers good drawings, which is all the peel uses.
+
+The cheap route does not carry over to the 3-planar density.
+- The uniform 2-planar-style rule (each 0-triangle takes 1/3 through every side, scaled 11/3 at scale 11) fails by 1/3 on a realizable configuration: two 0-triangles meet at opposite sectors of one crossing, and both border the same D-D-D-R quadrilateral (surplus 7, demand 22/3). 0-pentagons and 0-hexagons whose sides all border 0-triangles also need a structural argument.
+- Every published proof assumes a *saturated/filled* drawing: Pach–Radoičić–Tardos–Tóth 2006 (edge-maximal plus crossing-minimal), and Goetze–Hoffmann–Rutter–Ueckerdt 2025 (arXiv 2503.08365, "3-saturated": non-homotopic multigraph drawings where boundary vertices of a cell are joined along it). Ackerman's 4-planar density and BK 4(a) also use maximal drawings.
+- Pegden's tablet has rerouting machinery (bigon/adjacent-edge reroutes) but no lemma that inserts an uncrossed edge inside a face.
+
+So the remaining densities share one missing layer: **edge insertion into a face** (a polygonal arc between two boundary vertices inside a cell that meets the `OrdinaryPolygonalDrawing` conditions), plus either multigraph encoding or a simple-graph saturation variant. The alternative is a new saturation-free discharging, which is research risk.
