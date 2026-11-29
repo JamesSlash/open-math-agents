@@ -1,0 +1,21 @@
+name = "albertson_foundations"
+defaultTargets = ["Albertson"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Schoenflies"
+
+[[lean_lib]]
+name = "Tablet"
+
+[[lean_lib]]
+name = "Albertson"

@@ -1,0 +1,46 @@
+# Albertson's conjecture: crossing-number foundations (work in progress)
+
+Foundations for a full Lean proof of Albertson's conjecture against the corrected statement
+of PR lefttosolve2/open-math-agents#58236 (Lean / Mathlib `v4.33.1`, the repository pin).
+Not a submission: the upstream repository only accepts single Mathlib-only proof files, so this
+multi-module development will be inlined into the final proof file once complete.
+
+## What is kernel-checked here
+
+`Albertson/PlanarBridge.lean`, with `#print axioms` = `[propext, Classical.choice, Quot.sound]`:
+
+| Theorem | Statement |
+|---|---|
+| `isDrawing_of_crossings_eq_empty` | a crossing-free `Drawing` (continuous injective arcs) is a plane graph in the sense of `schoenflies-lean` |
+| `exists_ordinary_of_crossings_eq_empty` | a crossing-free `Drawing` yields a crossing-free polygonal `OrdinaryPolygonalDrawing` (via Begué's polygonal redrawing lemma) |
+| `edge_bound_of_crossingCount_eq_zero` | connected, `n ≥ 3`, crossing-free drawing ⇒ `|E| ≤ 3n − 6` |
+| `K5_crossingCount_ne_zero` | `K₅` has no crossing-free drawing |
+| `crossingNumber_K5` | `crossingNumber (⊤ : SimpleGraph (Fin 5)) = 1` |
+
+`Albertson/Statement.lean` is the corrected statement (without `main`); `Albertson/Regression.lean`
+is the Phase 1 regression file (cr(K₄) = 0, cr(K₅) ≤ 1, finiteness, attainment, monotonicity).
+
+No file in the import closure (388 modules, ~85.7k lines) contains `sorry`, `admit`,
+`native_decide`, `implemented_by`, `extern`, `unsafe` or an `axiom` declaration.
+
+## Third-party code (Apache-2.0, attribution preserved)
+
+* `Schoenflies/` — Álvaro Begué, *schoenflies-lean*,
+  https://github.com/alonamaloh/schoenflies-lean @ `05a43d29cde026618777db3d4e4316204ccca237`
+  (Lean v4.32.2). The import closure of `Schoenflies.Graph.Redrawing` and
+  `Schoenflies.PolyArcRealize` (44 modules). Backport to v4.33.1: one proof line,
+  see `BACKPORT-schoenflies.diff`. License: `Schoenflies/LICENSE`.
+* `Tablet/` — Wesley Pegden / Trellis, *crossing-consequences*,
+  https://github.com/wpegden/crossing-consequences @ `8769d142033fce042f502bf2857afb6b1375b5c3`
+  (Lean v4.30.0-rc2). The import closure of `Tablet.ConnectedPlanarEdgeBound` (341 modules,
+  Euler's formula and `m ≤ 3n − 6` for polygonal drawings). Backport to v4.33.1: ~30 local proof
+  repairs for Mathlib renames (`isBridge_iff`, `ReflTransGen.symmetric`, `SortedLT`, `Set`-as-predicate
+  `dsimp` behaviour, `PiLp.inner_apply` normal form), no statement changes; see
+  `BACKPORT-tablet.diff`. License: `Tablet/LICENSE`.
+
+## Build
+
+```sh
+lake exe cache get
+lake build Albertson.PlanarBridge
+```

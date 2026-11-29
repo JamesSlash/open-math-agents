@@ -1,0 +1,420 @@
+--- Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-28 22:43:44.759993052 -0500
++++ ../../found/Tablet/OneEdgeEndpointSectorComplementPackage.lean	2026-11-28 23:04:01.794739427 -0500
+@@ -94,7 +94,7 @@
+       (∀ i : Option Incident, u i ≠ 0) ∧
+         (∀ {i j : Option Incident},
+           (∃ t : ℝ, 0 < t ∧ u j = t • u i) → i = j) := by
+-    simpa [Incident, u] using
++    exact
+       OneEdgeEndpointGermPositiveRayDistinct A V E p q hA
+         hEdgeNondegenerate hEdgeOpenInteriorsDisjoint hpq hNewInteriorDisjoint
+   have hnew_segment_ray :
+--- Tablet/JordanGenericRayReachesLocalSide.lean	2026-11-28 22:43:44.755993108 -0500
++++ ../../found/Tablet/JordanGenericRayReachesLocalSide.lean	2026-11-28 23:04:01.794739427 -0500
+@@ -86,7 +86,7 @@
+         refine ⟨?_, hvp⟩
+         apply Finset.mem_union_left
+         exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
+-      · simpa only [Submodule.mem_toAffineSubspace] using huv
++      · exact huv
+   have huE : ∀ e ∈ E, u ∉ ℝ ∙ (e.2 - e.1) := by
+     intro e he hue
+     by_cases he12 : e.2 - e.1 = 0
+@@ -99,7 +99,7 @@
+         refine ⟨?_, he12⟩
+         apply Finset.mem_union_right
+         exact Finset.mem_image.mpr ⟨e, he, rfl⟩
+-      · simpa only [Submodule.mem_toAffineSubspace] using hue
++      · exact hue
+   let ρ : ℝ → EuclideanSpace ℝ (Fin 2) := fun t => p + t • u
+   have hρcontinuous : Continuous ρ :=
+     continuous_const.add (continuous_id.smul continuous_const)
+--- Tablet/PolygonalArcCollarLocalTopologyDataWithEndpointCaps.lean	2026-11-28 22:43:44.775992825 -0500
++++ ../../found/Tablet/PolygonalArcCollarLocalTopologyDataWithEndpointCaps.lean	2026-11-28 23:04:08.170649037 -0500
+@@ -30,7 +30,7 @@
+             let hsource : 0 < γ.vertices.length := by
+               exact Nat.lt_trans Nat.zero_lt_one γ.length_ge_two
+             let hfirst : 0 + 1 < γ.vertices.length := by
+-              simpa using γ.length_ge_two
++              have := γ.length_ge_two; omega
+             let itarget : ℕ := γ.vertices.length - 1
+             let htarget : itarget < γ.vertices.length := by
+               have hlen := γ.length_ge_two
+@@ -238,7 +238,7 @@
+     have hp : Continuous fun _ : E => p := continuous_const
+     have hd : Continuous fun _ : E => d := continuous_const
+     have hrot : Continuous fun _ : E => PlanarRot90 d := continuous_const
+-    simpa [add_assoc] using hp.add ((h0.smul hd).add (h1.smul hrot))
++    exact (hp.add (h0.smul hd)).add (h1.smul hrot)
+   have chart_mem_closure_image (p d : E) {S : Set E} {z : E}
+       (hz : z ∈ closure S) :
+       p + z 0 • d + z 1 • PlanarRot90 d ∈
+--- Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-28 22:43:44.743993279 -0500
++++ ../../found/Tablet/DeleteNonbridgeReturnPathWitness.lean	2026-11-28 23:04:01.786739540 -0500
+@@ -25,6 +25,6 @@
+   have hreach : (G.deleteEdges {s(v, u)}).Reachable v u := by
+     by_contra hnotReach
+     exact hnotBridge ((SimpleGraph.isBridge_iff (G := G) (u := v) (v := u)).mpr
+-      ⟨huv.symm, hnotReach⟩)
++      hnotReach)
+   rcases hreach.exists_isPath with ⟨p, hp⟩
+   exact ⟨p, hp⟩
+--- Tablet/FiniteConnectedIntersectionGrouping.lean	2026-11-28 22:43:44.747993222 -0500
++++ ../../found/Tablet/FiniteConnectedIntersectionGrouping.lean	2026-11-28 23:04:01.786739540 -0500
+@@ -77,7 +77,7 @@
+               p ∈ reachableFrom i) j k := by
+       intro j hj k hk
+       have hji_base : Relation.ReflTransGen adj j i :=
+-        (Relation.ReflTransGen.symmetric hadj_symm) hj.2
++        (@Relation.ReflTransGen.stdSymm _ adj ⟨fun a b h => hadj_symm h⟩).symm _ _ hj.2
+       have hji :=
+         hrestrict_path (u := j) (v := i) hj hji_base
+       have hi_reachable : i ∈ reachableFrom i :=
+--- Tablet/FinitePolygonalSetCyclicNormalizedSourceSuccessorOrder.lean	2026-11-28 22:43:44.751993165 -0500
++++ ../../found/Tablet/FinitePolygonalSetCyclicNormalizedSourceSuccessorOrder.lean	2026-11-28 23:04:01.790739483 -0500
+@@ -63,7 +63,7 @@
+     have hsame : sourceOccurrenceList.formPerm.SameCycle p q :=
+       hcycle.sameCycle hp_move hq_move
+     rcases hsame.exists_nat_pow_eq with ⟨n, hn⟩
+-    exact ⟨n, by simpa using hn⟩
++    exact ⟨n, by rw [← Equiv.Perm.coe_pow]; exact hn⟩
+   · intro p
+     have hp_mem : p ∈ sourceOccurrenceList := hsource_covers p
+     have hp_move : sourceOccurrenceList.formPerm p ≠ p :=
+--- Tablet/PolygonalArcVertexMemCarrier.lean	2026-11-28 22:43:44.783992712 -0500
++++ ../../found/Tablet/PolygonalArcVertexMemCarrier.lean	2026-11-28 23:04:01.810739200 -0500
+@@ -18,7 +18,7 @@
+       by_contra hnot
+       have hkzero : k.1 = 0 := Nat.eq_zero_of_not_pos hnot
+       have : k.1 + 1 < Γ.vertices.length := by
+-        simpa [hkzero] using Γ.length_ge_two
++        rw [hkzero]; exact Γ.length_ge_two
+       exact hnext this
+     let m := k.1 - 1
+     have hm : m + 1 < Γ.vertices.length := by
+--- Tablet/PolygonalArcFinitePolygonalSet.lean	2026-11-28 22:43:44.779992768 -0500
++++ ../../found/Tablet/PolygonalArcFinitePolygonalSet.lean	2026-11-28 23:04:01.806739256 -0500
+@@ -27,7 +27,7 @@
+         by_contra hnot
+         have hkzero : k.1 = 0 := Nat.eq_zero_of_not_pos hnot
+         have : k.1 + 1 < Γ.vertices.length := by
+-          simpa [hkzero] using Γ.length_ge_two
++          rw [hkzero]; exact Γ.length_ge_two
+         exact hnext this
+       let m := k.1 - 1
+       have hm : m + 1 < Γ.vertices.length := by
+--- Tablet/ArcCrossingSegmentOccurrenceParameters.lean	2026-11-28 22:43:44.735993392 -0500
++++ ../../found/Tablet/ArcCrossingSegmentOccurrenceParameters.lean	2026-11-28 23:04:01.782739597 -0500
+@@ -103,7 +103,7 @@
+       rcases List.mem_iff_get.mp ht with ⟨k, hk⟩
+       subst t
+       have hmono : StrictMono params.get := by
+-        simpa [params] using Finset.sortedLT_sort pulled
++        simpa [params] using (Finset.sortedLT_sort pulled).strictMono_get
+       by_cases hkn : k ≤ n
+       · have hle : params.get k ≤ params.get ⟨n, Nat.lt_of_succ_lt hn⟩ := by
+           by_cases heq : k = ⟨n, Nat.lt_of_succ_lt hn⟩
+@@ -132,7 +132,7 @@
+       exact ⟨t, ht_mem, htIoo.1, htIoo.2, by simpa [A, B, f] using htx⟩
+     · intro n hn
+       have hmono : StrictMono params.get := by
+-        simpa [params] using Finset.sortedLT_sort pulled
++        simpa [params] using (Finset.sortedLT_sort pulled).strictMono_get
+       exact hmono (by simp [Fin.lt_def])
+     · intro n hn t ht0 ht1 htγ hbetween
+       have htOpen : AffineMap.lineMap A B t ∈ openSegment ℝ A B :=
+--- Tablet/FaceDegreeLowerBound.lean	2026-11-28 22:43:44.747993222 -0500
++++ ../../found/Tablet/FaceDegreeLowerBound.lean	2026-11-28 23:04:01.786739540 -0500
+@@ -55,7 +55,7 @@
+             ⟨d.symm.symm, by simp [SimpleGraph.Dart.symm]⟩).1 = d :=
+         h.symm.trans hsucc_symm'
+       change (A.clockwiseNext d.toProd.1 incomingAtTail).1 = d
+-      simpa [incomingAtTail, SimpleGraph.Dart.symm] using hval
++      exact hval
+     have hunique_tail :
+         ∀ e : {e : G.Dart // e.toProd.1 = d.toProd.1}, e = incomingAtTail :=
+       (A.clockwiseNext_eq_self_iff_isolated d.toProd.1 incomingAtTail).mp hcw_tail
+--- Tablet/JordanCurveSimultaneousCollarDataExists.lean	2026-11-28 22:43:44.755993108 -0500
++++ ../../found/Tablet/JordanCurveSimultaneousCollarDataExists.lean	2026-11-28 23:10:42.753055132 -0500
+@@ -930,7 +930,7 @@
+             (J.successor gamma).1.source = v := by rfl
+         have hdir' : (J.successor gamma).1.vertices[1] - p = v := by
+           rw [← hsource]
+-          exact hdir
++          try exact hdir
+         rw [hsource]
+         have hdist : dist (J.successor gamma).1.source
+             (J.successor gamma).1.vertices[1] = ‖v‖ := by
+--- Tablet/PolygonalArcEndpointDiskCappedTaperModel.lean	2026-11-28 22:43:44.775992825 -0500
++++ ../../found/Tablet/PolygonalArcEndpointDiskCappedTaperModel.lean	2026-11-28 23:04:01.806739256 -0500
+@@ -35,29 +35,21 @@
+     repeat' apply IsOpen.inter
+     · exact isOpen_lt continuous_const hcoord0
+     · exact isOpen_lt hsumsq_cont continuous_const
+-    · simpa [sub_eq_add_neg] using
+-        (isOpen_lt hlinLower continuous_const :
+-          IsOpen {z : EuclideanSpace ℝ (Fin 2) | -K * z 0 - z 1 < 0})
+-    · simpa [sub_eq_add_neg] using
+-        (isOpen_lt hlinUpper continuous_const :
+-          IsOpen {z : EuclideanSpace ℝ (Fin 2) | z 1 - K * z 0 < 0})
++    · exact isOpen_lt (continuous_const.mul hcoord0) hcoord1
++    · exact isOpen_lt hcoord1 (continuous_const.mul hcoord0)
+   have hL_open : IsOpen L := by
+     dsimp [L]
+     repeat' apply IsOpen.inter
+     · exact isOpen_lt continuous_const hcoord0
+     · exact isOpen_lt hsumsq_cont continuous_const
+     · exact isOpen_lt continuous_const hcoord1
+-    · simpa [sub_eq_add_neg] using
+-        (isOpen_lt hlinUpper continuous_const :
+-          IsOpen {z : EuclideanSpace ℝ (Fin 2) | z 1 - K * z 0 < 0})
++    · exact isOpen_lt hcoord1 (continuous_const.mul hcoord0)
+   have hR_open : IsOpen R := by
+     dsimp [R]
+     repeat' apply IsOpen.inter
+     · exact isOpen_lt continuous_const hcoord0
+     · exact isOpen_lt hsumsq_cont continuous_const
+-    · simpa [sub_eq_add_neg] using
+-        (isOpen_lt hlinLower continuous_const :
+-          IsOpen {z : EuclideanSpace ℝ (Fin 2) | -K * z 0 - z 1 < 0})
++    · exact isOpen_lt (continuous_const.mul hcoord0) hcoord1
+     · exact isOpen_lt hcoord1 continuous_const
+   let X : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
+     PiLp.projₗ (𝕜 := ℝ) (p := (2 : ENNReal)) (β := fun _ : Fin 2 => ℝ) 0
+--- Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-28 22:43:44.767992939 -0500
++++ ../../found/Tablet/PlaneDrawingDartGeometricClockwiseSectors.lean	2026-11-28 23:04:08.170649037 -0500
+@@ -1149,8 +1149,8 @@
+       cases hdart_tail
+       refine ⟨dart.symm, by simp [SimpleGraph.Dart.symm], ?_⟩
+       dsimp [successorSector]
+-      rw [sector_eq_of_nonempty dart.toProd.1 hv]
+-      simpa [SimpleGraph.Dart.symm_symm] using hysector }
++      erw [sector_eq_of_nonempty dart.toProd.1 hv]
++      exact hysector }
+   refine ⟨C, ?_⟩
+   intro d
+   let rev : {e : G.Dart // e.toProd.1 = d.toProd.2} :=
+--- Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-28 22:43:44.771992882 -0500
++++ ../../found/Tablet/PlaneTreeLeafDeletionDrawingData.lean	2026-11-28 23:04:01.802739313 -0500
+@@ -40,7 +40,7 @@
+   let oldEdge : (G.induce S).edgeFinset → G.edgeFinset := fun ed =>
+     ⟨Sym2.map (Subtype.val : S → V) ed.1, by
+       exact SimpleGraph.mem_edgeFinset.mpr (by
+-        simpa using
++        exact
+           (SimpleGraph.Embedding.induce (G := G) S).toHom.map_mem_edgeSet
+             (SimpleGraph.mem_edgeFinset.mp ed.2))⟩
+   have oldEdge_val :
+@@ -156,7 +156,8 @@
+         rw [Sym2.pmap_subtype_map_subtypeVal]
+       have hedSym_mem : edSym ∈ (G.induce S).edgeSet := by
+         exact ((SimpleGraph.Embedding.induce (G := G) S).map_mem_edgeSet_iff).mp (by
+-          simpa [hedSym_map] using (SimpleGraph.mem_edgeFinset.mp f.2))
++          show Sym2.map (Subtype.val : S → V) edSym ∈ G.edgeSet
++          rw [hedSym_map]; exact (SimpleGraph.mem_edgeFinset.mp f.2))
+       let ed : (G.induce S).edgeFinset :=
+         ⟨edSym, SimpleGraph.mem_edgeFinset.mpr hedSym_mem⟩
+       refine ⟨ed, ?_⟩
+--- Tablet/PlanarRot90Orthogonal.lean	2026-11-28 22:43:44.767992939 -0500
++++ ../../found/Tablet/PlanarRot90Orthogonal.lean	2026-11-28 23:04:01.798739370 -0500
+@@ -10,5 +10,4 @@
+   dsimp [PlanarRot90]
+   rw [PiLp.inner_apply]
+   simp
+-  rw [real_inner_comm (d.ofLp 0) (d.ofLp 1)]
+   ring
+--- Tablet/PolygonalArcCollarLocalTopologyDataExists.lean	2026-11-28 22:43:44.775992825 -0500
++++ ../../found/Tablet/PolygonalArcCollarLocalTopologyDataExists.lean	2026-11-28 23:04:01.802739313 -0500
+@@ -137,7 +137,7 @@
+     have hp : Continuous fun _ : E => p := continuous_const
+     have hd : Continuous fun _ : E => d := continuous_const
+     have hrot : Continuous fun _ : E => PlanarRot90 d := continuous_const
+-    simpa [add_assoc] using hp.add ((h0.smul hd).add (h1.smul hrot))
++    exact (hp.add (h0.smul hd)).add (h1.smul hrot)
+   have chart_mem_closure_image (p d : E) {S : Set E} {z : E}
+       (hz : z ∈ closure S) :
+       p + z 0 • d + z 1 • PlanarRot90 d ∈
+--- Tablet/PolygonalArcCollarMiddleTubeDataExists.lean	2026-11-28 22:43:44.775992825 -0500
++++ ../../found/Tablet/PolygonalArcCollarMiddleTubeDataExists.lean	2026-11-28 23:04:01.806739256 -0500
+@@ -102,15 +102,7 @@
+     dsimp [normal]
+     rw [PiLp.inner_apply]
+     simp
+-    rw [real_inner_comm
+-      (γ.vertices[j + 1].ofLp 0 - γ.vertices[j].ofLp 0)
+-      (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1)]
+-    rw [← inner_add_right]
+-    have hcancel :
+-        γ.vertices[j].ofLp 1 - γ.vertices[j + 1].ofLp 1 +
+-            (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1) = 0 := by
+-      ring
+-    rw [hcancel, inner_zero_right]
++    ring
+   have normal_norm_eq_tangent_norm :
+       ∀ (j : ℕ) (hj : j + 1 < γ.vertices.length),
+         ‖normal j hj‖ = ‖γ.vertices[j + 1] - γ.vertices[j]‖ := by
+--- Tablet/PolygonalArcCollarSeparatedTubeDataExists.lean	2026-11-28 22:43:44.775992825 -0500
++++ ../../found/Tablet/PolygonalArcCollarSeparatedTubeDataExists.lean	2026-11-28 23:04:01.806739256 -0500
+@@ -211,15 +211,7 @@
+     dsimp [normal]
+     rw [PiLp.inner_apply]
+     simp
+-    rw [real_inner_comm
+-      (γ.vertices[j + 1].ofLp 0 - γ.vertices[j].ofLp 0)
+-      (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1)]
+-    rw [← inner_add_right]
+-    have hcancel :
+-        γ.vertices[j].ofLp 1 - γ.vertices[j + 1].ofLp 1 +
+-            (γ.vertices[j + 1].ofLp 1 - γ.vertices[j].ofLp 1) = 0 := by
+-      ring
+-    rw [hcancel, inner_zero_right]
++    ring
+   have normal_norm_eq_tangent_norm :
+       ∀ (j : ℕ) (hj : j + 1 < γ.vertices.length),
+         ‖normal j hj‖ = ‖γ.vertices[j + 1] - γ.vertices[j]‖ := by
+--- Tablet/PlanarRot90Decomposition.lean	2026-11-28 22:43:44.767992939 -0500
++++ ../../found/Tablet/PlanarRot90Decomposition.lean	2026-11-28 23:04:01.798739370 -0500
+@@ -17,10 +17,6 @@
+   intro k
+   fin_cases k
+   · simp [PlanarRot90, PiLp.inner_apply, hnormsq]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 0) = d.ofLp 0 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 1) = d.ofLp 1 * v.ofLp 1 by rfl]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 1) = d.ofLp 1 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 0) = d.ofLp 0 * v.ofLp 1 by rfl]
+     have hden : d.ofLp 0 ^ 2 + d.ofLp 1 ^ 2 ≠ 0 := by
+       have hnormne : ‖d‖ ^ 2 ≠ 0 := by
+         exact pow_ne_zero 2 (by simpa [norm_eq_zero] using hd)
+@@ -32,10 +28,6 @@
+     field_simp [hden]
+     ring
+   · simp [PlanarRot90, PiLp.inner_apply, hnormsq]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 0) = d.ofLp 0 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 1) = d.ofLp 1 * v.ofLp 1 by rfl]
+-    rw [show inner ℝ (v.ofLp 0) (d.ofLp 1) = d.ofLp 1 * v.ofLp 0 by rfl]
+-    rw [show inner ℝ (v.ofLp 1) (d.ofLp 0) = d.ofLp 0 * v.ofLp 1 by rfl]
+     have hdenprod : d.ofLp 0 * d.ofLp 0 + d.ofLp 1 * d.ofLp 1 ≠ 0 := by
+       have hnormne : ‖d‖ ^ 2 ≠ 0 := by
+         exact pow_ne_zero 2 (by simpa [norm_eq_zero] using hd)
+--- Tablet/PlanarRot90ClockwiseWedgeRayPartition.lean	2026-11-28 22:43:44.767992939 -0500
++++ ../../found/Tablet/PlanarRot90ClockwiseWedgeRayPartition.lean	2026-11-28 23:04:01.798739370 -0500
+@@ -424,7 +424,7 @@
+         have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
+           have htmp := congrArg (fun x => x - p) hqray
+           rw [← hqeq] at htmp
+-          dsimp at htmp
++          try dsimp at htmp
+           have hleft :
+               p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
+                 z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
+@@ -438,7 +438,7 @@
+           have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
+             have htmp := congrArg (fun x => x - p) hqray
+             rw [← hqeq] at htmp
+-            dsimp at htmp
++            try dsimp at htmp
+             have hleft :
+                 p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
+                   z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
+@@ -451,7 +451,7 @@
+           have hvec : t • u j = z 0 • u i + z 1 • PlanarRot90 (u i) := by
+             have htmp := congrArg (fun x => x - p) hqray
+             rw [← hqeq] at htmp
+-            dsimp at htmp
++            try dsimp at htmp
+             have hleft :
+                 p + z 0 • u i + z 1 • PlanarRot90 (u i) - p =
+                   z 0 • u i + z 1 • PlanarRot90 (u i) := by abel
+--- Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-28 22:43:44.751993165 -0500
++++ ../../found/Tablet/FinitePolygonalSetCyclicElementarySegmentOccurrenceFamily.lean	2026-11-28 23:04:01.790739483 -0500
+@@ -80,13 +80,13 @@
+   let pieceNumber : PieceIndex → ℕ := fun i => i.1
+   have pieceNumber_lt : ∀ i : PieceIndex, pieceNumber i + 1 < L.length := by
+     intro i
+-    dsimp [pieceNumber, PieceIndex]
++    have := i.2
++    simp only [pieceNumber]
+     omega
+   have pieceNumber_surjective :
+       ∀ k (hk : k + 1 < L.length), ∃ i : PieceIndex, pieceNumber i = k := by
+     intro k hk
+     refine ⟨⟨k, ?_⟩, rfl⟩
+-    dsimp [PieceIndex]
+     omega
+   have pieceNumber_injective :
+       ∀ i j : PieceIndex, pieceNumber i = pieceNumber j → i = j := by
+@@ -112,8 +112,7 @@
+     pieceTargetParam, pieceSource, pieceTarget, pieceCarrier, ?_, ?_, ?_, ?_,
+     ?_, ?_, ?_⟩
+   · intro i
+-    simpa [pieceSourceParam, pieceTargetParam] using
+-      hlt (pieceNumber i) (pieceNumber_lt i)
++    exact Subtype.mk_lt_mk.mpr (hlt (pieceNumber i) (pieceNumber_lt i))
+   · intro i
+     rfl
+   · intro i
+--- Tablet/FiniteAnchorListPolygonalScreening.lean	2026-11-28 22:43:44.747993222 -0500
++++ ../../found/Tablet/FiniteAnchorListPolygonalScreening.lean	2026-11-28 23:04:01.786739540 -0500
+@@ -75,7 +75,7 @@
+                   · intro i hxi _hai
+                     have hi3 : i < 3 := by simpa using hxi
+                     interval_cases i
+-                    · simpa using hclose0 (by simp)
++                    · exact hclose0 (by simp)
+                     · simpa [Metric.mem_ball] using hxball
+                     · change dist target target < ρ
+                       rw [dist_self]
+@@ -151,7 +151,7 @@
+                   · intro i hxi hai
+                     cases i with
+                     | zero =>
+-                        simpa using hclose0 (by simp)
++                        exact hclose0 (by simp)
+                     | succ j =>
+                         have hxi' : j < ys.length := by
+                           simp at hxi
+--- Tablet/PolygonalArcEndpointTaperedWedgeModel.lean	2026-11-28 22:43:44.779992768 -0500
++++ ../../found/Tablet/PolygonalArcEndpointTaperedWedgeModel.lean	2026-11-28 23:04:01.806739256 -0500
+@@ -32,27 +32,21 @@
+     repeat' apply IsOpen.inter
+     · exact isOpen_lt continuous_const hcoord0
+     · exact isOpen_lt hcoord0 continuous_const
+-    · simpa [add_comm, add_left_comm, add_assoc] using
+-        (isOpen_lt continuous_const hlin2 : IsOpen {z : Fin 2 → ℝ | 0 < z 1 + K * z 0})
+-    · simpa [sub_neg_eq_add, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
+-        (isOpen_lt hlinUpper continuous_const :
+-          IsOpen {z : Fin 2 → ℝ | z 1 - K * z 0 < 0})
++    · exact isOpen_lt continuous_const hlin2
++    · exact isOpen_lt hcoord1 (continuous_const.mul hcoord0)
+   have hL_open : IsOpen L := by
+     dsimp [L]
+     repeat' apply IsOpen.inter
+     · exact isOpen_lt continuous_const hcoord0
+     · exact isOpen_lt hcoord0 continuous_const
+     · exact isOpen_lt continuous_const hcoord1
+-    · simpa [sub_neg_eq_add, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
+-        (isOpen_lt hlinUpper continuous_const :
+-          IsOpen {z : Fin 2 → ℝ | z 1 - K * z 0 < 0})
++    · exact isOpen_lt hcoord1 (continuous_const.mul hcoord0)
+   have hR_open : IsOpen R := by
+     dsimp [R]
+     repeat' apply IsOpen.inter
+     · exact isOpen_lt continuous_const hcoord0
+     · exact isOpen_lt hcoord0 continuous_const
+-    · simpa [add_comm, add_left_comm, add_assoc] using
+-        (isOpen_lt continuous_const hlin2 : IsOpen {z : Fin 2 → ℝ | 0 < z 1 + K * z 0})
++    · exact isOpen_lt continuous_const hlin2
+     · exact isOpen_lt hcoord1 continuous_const
+   let X : (Fin 2 → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj 0
+   let Y : (Fin 2 → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj 1
+--- Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-28 22:43:44.795992541 -0500
++++ ../../found/Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-28 23:04:01.810739200 -0500
+@@ -67,7 +67,7 @@
+         have hsame_sub : σ.SameCycle γ δ := by
+           exact (Equiv.Perm.sameCycle_subtypePerm).2 hsame
+         rcases hsame_sub.exists_nat_pow_eq with ⟨n, hn⟩
+-        exact ⟨n, by simpa using hn⟩
++        exact ⟨n, by rw [← Equiv.Perm.coe_pow]; exact hn⟩
+       adjacent_endpoint := by
+         intro γ
+         have hγmemFin : γ.1 ∈ arcs.toFinset := by

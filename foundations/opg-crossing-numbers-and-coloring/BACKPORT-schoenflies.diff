@@ -1,0 +1,13 @@
+--- Schoenflies/Subarc.lean	2026-11-28 22:41:57.185518111 -0500
++++ ../../found/Schoenflies/Subarc.lean	2026-11-28 22:45:41.174342672 -0500
+@@ -78,7 +78,9 @@
+ theorem image_reparam_I : reparam a b '' I = uIcc a b := by
+   have h : (fun θ : ℝ => a + θ • (b - a)) '' Icc (0 : ℝ) 1 = uIcc a b := by
+     rw [← segment_eq_image' ℝ a b, segment_eq_uIcc]
+-  simpa [reparam, smul_eq_mul] using h
++  have h' : (fun θ : ℝ => a + θ * (b - a)) '' Icc (0 : ℝ) 1 = uIcc a b := by
++    simpa only [smul_eq_mul] using h
++  exact h'
+ 
+ theorem mapsTo_reparam : MapsTo (reparam a b) I (uIcc a b) :=
+   mapsTo_iff_image_subset.mpr image_reparam_I.subset
