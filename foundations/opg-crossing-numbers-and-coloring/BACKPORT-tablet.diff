@@ -31,6 +31,28 @@
    · exact hpieceInterior Bprefix (by simp [pieces])
    · exact hpieceInterior Tail.tailArc (by simp [pieces])
    · intro z hz
+--- ../ext/crossing-consequences/Tablet/CircularArcEndpointSphereBranch.lean	2026-11-29 00:11:47.660689424 -0500
++++ Tablet/CircularArcEndpointSphereBranch.lean	2026-11-29 01:30:07.284777349 -0500
+@@ -314,15 +314,15 @@
+     rcases himage with ⟨s, hs, hsρ⟩
+     let q₀ : EuclideanSpace ℝ (Fin 2) := η s
+     have hs_sphere : q₀ ∈ Metric.sphere o ρ := by
+-      rw [Metric.mem_sphere]
+-      simpa [q₀, f] using hsρ
++      rw [Metric.mem_sphere, dist_eq_norm]
++      simpa [q₀, f, dist_eq_norm] using hsρ
+     have hs_range : q₀ ∈ Set.range η := ⟨s, rfl⟩
+-    refine ⟨q₀, ⟨by simpa [o] using hs_sphere, hs_range⟩, ?_⟩
++    refine ⟨q₀, ⟨by exact hs_sphere, hs_range⟩, ?_⟩
+     intro q hq
+     rcases hq with ⟨hqSphere, hqRange⟩
+     rcases hqRange with ⟨t, rfl⟩
+     have ht_dist : dist (η t) o = ρ := by
+-      simpa [o] using Metric.mem_sphere.mp hqSphere
++      exact Metric.mem_sphere.mp hqSphere
+     have ht_not_tail : ¬ aI ≤ t := by
+       intro hat
+       have ht_le_one : t ≤ oneI := by
 --- ../ext/crossing-consequences/Tablet/CrossingLemma.lean	2026-11-29 00:11:31.540890440 -0500
 +++ Tablet/CrossingLemma.lean	2026-11-29 01:09:21.684452834 -0500
 @@ -145,7 +145,7 @@
@@ -1239,6 +1261,802 @@
          constructor
          · exact h.1.symm
          · rcases h.2 with hab | hba
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementCircularEndpointSupportingHalfspace.lean	2026-11-29 00:11:37.932774827 -0500
++++ Tablet/PolygonalReplacementCircularEndpointSupportingHalfspace.lean	2026-11-29 01:20:46.210159038 -0500
+@@ -31,7 +31,7 @@
+     let u : EuclideanSpace ℝ (Fin 2) := b - c
+     have hvnorm : ‖v‖ = r := by
+       have hdist : dist a c = r := by
+-        simpa [Metric.mem_sphere] using ha
++        simpa [Metric.mem_sphere, dist_eq_norm] using ha
+       simpa [v, dist_eq_norm] using hdist
+     have hvinner : inner ℝ v v = r ^ 2 := by
+       rw [inner_self_eq_norm_sq_to_K]
+@@ -91,6 +91,6 @@
+       hpClosed
+   have ha_not_ball : a ∉ Metric.ball c r := by
+     have hdist : dist a c = r := by
+-      simpa [Metric.mem_sphere] using ha
++      simpa [Metric.mem_sphere, dist_eq_norm] using ha
+     simp [Metric.mem_ball, hdist]
+   exact ha_not_ball (hpa ▸ hpBall)
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementCircularMiddleSubarcSampledBySafeCover.lean	2026-11-29 00:11:38.484767607 -0500
++++ Tablet/PolygonalReplacementCircularMiddleSubarcSampledBySafeCover.lean	2026-11-29 01:21:13.070087034 -0500
+@@ -154,9 +154,9 @@
+             Metric.ball (centerFor n).1.1 (radius (centerFor n).1) := by
+     intro n u hu
+     have hleft : (realParams (Fin.castSucc n) : ℝ) ≤ (u : ℝ) := by
+-      simpa [params, toDomain] using hu.1
++      exact hu.1
+     have hright : (u : ℝ) ≤ (realParams (Fin.succ n) : ℝ) := by
+-      simpa [params, toDomain] using hu.2
++      exact hu.2
+     let uReal : Set.Icc (us : ℝ) (ut : ℝ) :=
+       ⟨u.1, ⟨le_trans (realParams (Fin.castSucc n)).2.1 hleft,
+         le_trans hright (realParams (Fin.succ n)).2.2⟩⟩
+@@ -169,7 +169,7 @@
+     have hdomain_eq : toDomain uReal = u := by
+       apply Subtype.ext
+       rfl
+-    simpa [centerFor, hdomain_eq] using hball
++    exact hball
+   exact ⟨centers, radius, hcover, hpos, hconvex, htube, hvertex,
+     hintersection, m, params, centerFor, hm_pos, hparams_mem,
+     hparams_start, hparams_end, hparams_strict, hsubinterval⟩
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementCircularSourceEndpointCenterOrder.lean	2026-11-29 00:12:00.732668138 -0500
++++ Tablet/PolygonalReplacementCircularSourceEndpointCenterOrder.lean	2026-11-29 01:20:46.210159038 -0500
+@@ -75,14 +75,14 @@
+       simpa [e] using hγcarrier
+     rw [hcarrier_e] at hp
+     rcases hp with ⟨t, rfl⟩
+-    rw [Metric.mem_sphere]
++    rw [Metric.mem_sphere, dist_eq_norm]
+     exact hγcircle t
+   have hedge_source_circle :
+       D.edgeSource e ∈ Metric.sphere c r := by
+     have hγsource_e :
+         γ ⟨0, by simp⟩ = D.edgeSource e := by
+       simpa [e] using hγsource
+-    rw [Metric.mem_sphere]
++    rw [Metric.mem_sphere, dist_eq_norm]
+     rw [← hγsource_e]
+     exact hγcircle ⟨0, by simp⟩
+   rcases residualPieceData.source_endpoint_order i with hvertex | hintersection
+@@ -104,7 +104,7 @@
+       have hdist :
+           dist (residualPieceData.source i) (D.vertexPlacement v) =
+             controlDisks.vertexRadius v := by
+-        simpa [Metric.mem_sphere] using hsource_sphere
++        simpa [Metric.mem_sphere, dist_eq_norm] using hsource_sphere
+       rw [hsource_eq_center, dist_self] at hdist
+       linarith [controlDisks.vertexRadius_pos v]
+     have hsourceParam_ne_zero :
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementCircularSourceRetainedHalfspacePoint.lean	2026-11-29 00:11:48.476685664 -0500
++++ Tablet/PolygonalReplacementCircularSourceRetainedHalfspacePoint.lean	2026-11-29 01:31:58.348524124 -0500
+@@ -100,7 +100,7 @@
+                     R ^ 2 ≤ inner ℝ (edgeAtOwner u - A) (s - A) := by
+     intro A R hR hAowner hsA hsowner havoid ε hε
+     have hs_dist_A : dist s A = R := by
+-      simpa [Metric.mem_sphere] using hsA
++      simpa [Metric.mem_sphere, dist_eq_norm] using hsA
+     obtain ⟨B, hB0⟩ :
+         ∃ B : OrthonormalBasis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)),
+           B 0 = (R⁻¹ : ℝ) • (s - A) := by
+@@ -115,14 +115,17 @@
+       have hv : Orthonormal ℝ (({0} : Set (Fin 2)).restrict v) := by
+         rw [orthonormal_iff_ite]
+         intro j k
+-        simp only [Set.restrict_apply]
++        try simp only [Set.restrict_apply]
+         rcases j with ⟨j, hj⟩
+         rcases k with ⟨k, hk⟩
+         have hj0 : j = 0 := by simpa using hj
+         have hk0 : k = 0 := by simpa using hk
+         subst hj0
+         subst hk0
+-        simp [v, hv_norm]
++        first
++          | (simp [v, hv_norm]; done)
++          | (simp [v]; left; exact hv_norm)
++          | (left; exact hv_norm)
+       have hcard :
+           Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) =
+             Fintype.card (Fin 2) := by
+@@ -159,9 +162,9 @@
+       simp [Fin.sum_univ_two]
+     have hcenter0 : B.repr centerVec 0 = R / 2 := by
+       have hdist_Ac : dist A c = r := by
+-        simpa [Metric.mem_sphere] using hAowner
++        simpa [Metric.mem_sphere, dist_eq_norm] using hAowner
+       have hdist_sc : dist s c = r := by
+-        simpa [Metric.mem_sphere] using hsowner
++        simpa [Metric.mem_sphere, dist_eq_norm] using hsowner
+       have hnorm_eq : ‖sourceVec - centerVec‖ = ‖centerVec‖ := by
+         have h1 : ‖sourceVec - centerVec‖ = dist s c := by
+           rw [dist_eq_norm]
+@@ -205,9 +208,9 @@
+       have howner_eq :
+           R * x + (x ^ 2 + y ^ 2) = 2 * (B.repr centerVec 1) * y := by
+         have hdist_Ac : dist A c = r := by
+-          simpa [Metric.mem_sphere] using hAowner
++          simpa [Metric.mem_sphere, dist_eq_norm] using hAowner
+         have hdist_qc : dist q c = r := by
+-          simpa [Metric.mem_sphere] using hqowner
++          simpa [Metric.mem_sphere, dist_eq_norm] using hqowner
+         have hnorm_eq : ‖sourceVec + d - centerVec‖ = ‖centerVec‖ := by
+           have h1 : ‖sourceVec + d - centerVec‖ = dist q c := by
+             rw [dist_eq_norm]
+@@ -336,12 +339,12 @@
+             s ∈ Metric.closedBall (D.vertexPlacement v)
+               (controlDisks.vertexRadius v) := by
+           rw [Metric.mem_closedBall]
+-          exact le_of_eq (by simpa [s, Metric.mem_sphere] using hv_sphere)
++          exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+         have hs_closed_v₀ :
+             s ∈ Metric.closedBall (D.vertexPlacement v₀)
+               (controlDisks.vertexRadius v₀) := by
+           rw [Metric.mem_closedBall]
+-          exact le_of_eq (by simpa [s, Metric.mem_sphere] using hs_vertex_sphere)
++          exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hs_vertex_sphere)
+         have hdisj :
+             Disjoint
+               (Metric.closedBall (D.vertexPlacement v)
+@@ -367,12 +370,12 @@
+           s ∈ Metric.closedBall (D.vertexPlacement v)
+             (controlDisks.vertexRadius v) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using hv_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+       have hs_closed_x :
+           s ∈ Metric.closedBall x.1
+             (controlDisks.intersectionRadius x) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using hs_intersection_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hs_intersection_sphere)
+       have hdisj :
+           Disjoint
+             (Metric.closedBall (D.vertexPlacement v)
+@@ -391,12 +394,12 @@
+           s ∈ Metric.closedBall (D.vertexPlacement v)
+             (controlDisks.vertexRadius v) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using hs_vertex_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hs_vertex_sphere)
+       have hs_closed_x :
+           s ∈ Metric.closedBall x.1
+             (controlDisks.intersectionRadius x) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using hx_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hx_sphere)
+       have hdisj :
+           Disjoint
+             (Metric.closedBall (D.vertexPlacement v)
+@@ -414,13 +417,13 @@
+             s ∈ Metric.closedBall x.1
+               (controlDisks.intersectionRadius x) := by
+           rw [Metric.mem_closedBall]
+-          exact le_of_eq (by simpa [s, Metric.mem_sphere] using hx_sphere)
++          exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hx_sphere)
+         have hs_closed_x₀ :
+             s ∈ Metric.closedBall x₀.1
+               (controlDisks.intersectionRadius x₀) := by
+           rw [Metric.mem_closedBall]
+           exact le_of_eq
+-            (by simpa [s, Metric.mem_sphere] using hs_intersection_sphere)
++            (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hs_intersection_sphere)
+         have hdisj :
+             Disjoint
+               (Metric.closedBall x.1 (controlDisks.intersectionRadius x))
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementCircularTargetEndpointCenterOrder.lean	2026-11-29 00:11:48.720684604 -0500
++++ Tablet/PolygonalReplacementCircularTargetEndpointCenterOrder.lean	2026-11-29 01:20:46.210159038 -0500
+@@ -75,14 +75,14 @@
+       simpa [e] using hγcarrier
+     rw [hcarrier_e] at hp
+     rcases hp with ⟨t, rfl⟩
+-    rw [Metric.mem_sphere]
++    rw [Metric.mem_sphere, dist_eq_norm]
+     exact hγcircle t
+   have hedge_target_circle :
+       D.edgeTarget e ∈ Metric.sphere c r := by
+     have hγtarget_e :
+         γ ⟨1, by simp⟩ = D.edgeTarget e := by
+       simpa [e] using hγtarget
+-    rw [Metric.mem_sphere]
++    rw [Metric.mem_sphere, dist_eq_norm]
+     rw [← hγtarget_e]
+     exact hγcircle ⟨1, by simp⟩
+   rcases residualPieceData.target_endpoint_order i with hvertex | hintersection
+@@ -104,7 +104,7 @@
+       have hdist :
+           dist (residualPieceData.target i) (D.vertexPlacement v) =
+             controlDisks.vertexRadius v := by
+-        simpa [Metric.mem_sphere] using htarget_sphere
++        simpa [Metric.mem_sphere, dist_eq_norm] using htarget_sphere
+       rw [htarget_eq_center, dist_self] at hdist
+       linarith [controlDisks.vertexRadius_pos v]
+     have htargetParam_ne_one :
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementCircularTargetRetainedHalfspacePoint.lean	2026-11-29 00:11:37.612779351 -0500
++++ Tablet/PolygonalReplacementCircularTargetRetainedHalfspacePoint.lean	2026-11-29 01:31:58.348524124 -0500
+@@ -100,7 +100,7 @@
+                     R ^ 2 ≤ inner ℝ (edgeAtOwner u - A) (s - A) := by
+     intro A R hR hAowner hsA hsowner havoid ε hε
+     have hs_dist_A : dist s A = R := by
+-      simpa [Metric.mem_sphere] using hsA
++      simpa [Metric.mem_sphere, dist_eq_norm] using hsA
+     obtain ⟨B, hB0⟩ :
+         ∃ B : OrthonormalBasis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)),
+           B 0 = (R⁻¹ : ℝ) • (s - A) := by
+@@ -115,14 +115,17 @@
+       have hv : Orthonormal ℝ (({0} : Set (Fin 2)).restrict v) := by
+         rw [orthonormal_iff_ite]
+         intro j k
+-        simp only [Set.restrict_apply]
++        try simp only [Set.restrict_apply]
+         rcases j with ⟨j, hj⟩
+         rcases k with ⟨k, hk⟩
+         have hj0 : j = 0 := by simpa using hj
+         have hk0 : k = 0 := by simpa using hk
+         subst hj0
+         subst hk0
+-        simp [v, hv_norm]
++        first
++          | (simp [v, hv_norm]; done)
++          | (simp [v]; left; exact hv_norm)
++          | (left; exact hv_norm)
+       have hcard :
+           Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) =
+             Fintype.card (Fin 2) := by
+@@ -159,9 +162,9 @@
+       simp [Fin.sum_univ_two]
+     have hcenter0 : B.repr centerVec 0 = R / 2 := by
+       have hdist_Ac : dist A c = r := by
+-        simpa [Metric.mem_sphere] using hAowner
++        simpa [Metric.mem_sphere, dist_eq_norm] using hAowner
+       have hdist_sc : dist s c = r := by
+-        simpa [Metric.mem_sphere] using hsowner
++        simpa [Metric.mem_sphere, dist_eq_norm] using hsowner
+       have hnorm_eq : ‖sourceVec - centerVec‖ = ‖centerVec‖ := by
+         have h1 : ‖sourceVec - centerVec‖ = dist s c := by
+           rw [dist_eq_norm]
+@@ -205,9 +208,9 @@
+       have howner_eq :
+           R * x + (x ^ 2 + y ^ 2) = 2 * (B.repr centerVec 1) * y := by
+         have hdist_Ac : dist A c = r := by
+-          simpa [Metric.mem_sphere] using hAowner
++          simpa [Metric.mem_sphere, dist_eq_norm] using hAowner
+         have hdist_qc : dist q c = r := by
+-          simpa [Metric.mem_sphere] using hqowner
++          simpa [Metric.mem_sphere, dist_eq_norm] using hqowner
+         have hnorm_eq : ‖sourceVec + d - centerVec‖ = ‖centerVec‖ := by
+           have h1 : ‖sourceVec + d - centerVec‖ = dist q c := by
+             rw [dist_eq_norm]
+@@ -336,12 +339,12 @@
+             s ∈ Metric.closedBall (D.vertexPlacement v)
+               (controlDisks.vertexRadius v) := by
+           rw [Metric.mem_closedBall]
+-          exact le_of_eq (by simpa [s, Metric.mem_sphere] using hv_sphere)
++          exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+         have ht_closed_v₀ :
+             s ∈ Metric.closedBall (D.vertexPlacement v₀)
+               (controlDisks.vertexRadius v₀) := by
+           rw [Metric.mem_closedBall]
+-          exact le_of_eq (by simpa [s, Metric.mem_sphere] using ht_vertex_sphere)
++          exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using ht_vertex_sphere)
+         have hdisj :
+             Disjoint
+               (Metric.closedBall (D.vertexPlacement v)
+@@ -367,12 +370,12 @@
+           s ∈ Metric.closedBall (D.vertexPlacement v)
+             (controlDisks.vertexRadius v) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using hv_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+       have ht_closed_x :
+           s ∈ Metric.closedBall x.1
+             (controlDisks.intersectionRadius x) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using ht_intersection_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using ht_intersection_sphere)
+       have hdisj :
+           Disjoint
+             (Metric.closedBall (D.vertexPlacement v)
+@@ -391,12 +394,12 @@
+           s ∈ Metric.closedBall (D.vertexPlacement v)
+             (controlDisks.vertexRadius v) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using ht_vertex_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using ht_vertex_sphere)
+       have ht_closed_x :
+           s ∈ Metric.closedBall x.1
+             (controlDisks.intersectionRadius x) := by
+         rw [Metric.mem_closedBall]
+-        exact le_of_eq (by simpa [s, Metric.mem_sphere] using hx_sphere)
++        exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hx_sphere)
+       have hdisj :
+           Disjoint
+             (Metric.closedBall (D.vertexPlacement v)
+@@ -414,13 +417,13 @@
+             s ∈ Metric.closedBall x.1
+               (controlDisks.intersectionRadius x) := by
+           rw [Metric.mem_closedBall]
+-          exact le_of_eq (by simpa [s, Metric.mem_sphere] using hx_sphere)
++          exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hx_sphere)
+         have ht_closed_x₀ :
+             s ∈ Metric.closedBall x₀.1
+               (controlDisks.intersectionRadius x₀) := by
+           rw [Metric.mem_closedBall]
+           exact le_of_eq
+-            (by simpa [s, Metric.mem_sphere] using ht_intersection_sphere)
++            (by simpa [s, Metric.mem_sphere, dist_eq_norm] using ht_intersection_sphere)
+         have hdisj :
+             Disjoint
+               (Metric.closedBall x.1 (controlDisks.intersectionRadius x))
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementControlCenterDisks.lean	2026-11-29 00:11:50.344678537 -0500
++++ Tablet/PolygonalReplacementControlCenterDisks.lean	2026-11-29 01:21:13.074087023 -0500
+@@ -111,11 +111,7 @@
+           (fun j : Index =>
+             if i = j then (1 : ℝ) else dist (center i) (center j) / 3) ≤
+           dist (center i) (center j) / 3 := by
+-      simpa [hij] using
+-        (Finset.inf'_le
+-          (fun j : Index =>
+-            if i = j then (1 : ℝ) else dist (center i) (center j) / 3)
+-          (Finset.mem_univ j))
++      exact le_trans (Finset.inf'_le _ (Finset.mem_univ j)) (by rw [if_neg hij])
+     exact hhalf.trans_le hle
+   have radius_disjoint :
+       ∀ ⦃i j : Index⦄, i ≠ j →
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementEdgeAssemblies.lean	2026-11-29 00:11:55.028668517 -0500
++++ Tablet/PolygonalReplacementEdgeAssemblies.lean	2026-11-29 01:24:15.369617416 -0500
+@@ -342,7 +342,7 @@
+       have hpDist :
+           dist p (D.vertexPlacement v) =
+             controlDisks.vertexRadius v := by
+-        simpa [Metric.mem_sphere] using hpSphere
++        simpa [Metric.mem_sphere, dist_eq_norm] using hpSphere
+       have hzero :
+           (0 : ℝ) = controlDisks.vertexRadius v := by
+         simpa [hpCenter] using hpDist
+@@ -359,7 +359,7 @@
+     have hpDistEq :
+         dist p (D.vertexPlacement v) =
+           controlDisks.vertexRadius v := by
+-      simpa [Metric.mem_sphere] using hpSphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hpSphere
+     have hpDistLt :
+         dist p (D.vertexPlacement v) <
+           controlDisks.vertexRadius v := by
+@@ -390,7 +390,7 @@
+       localDiskFillings.intersection_chain_relativeInterior_subset_ball x e hpRel
+     have hpDistEq :
+         dist p x.1 = controlDisks.intersectionRadius x := by
+-      simpa [Metric.mem_sphere] using hpSphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hpSphere
+     have hpDistLt :
+         dist p x.1 < controlDisks.intersectionRadius x := by
+       simpa [Metric.mem_ball] using hpBall
+@@ -734,20 +734,22 @@
+       dsimp [k]
+       omega
+     refine ⟨k, hk, ?_, ?_⟩
+-    · dsimp [PolygonalArcReverse]
++    · simp only [show (PolygonalArcReverse Γ).vertices = Γ.vertices.reverse from rfl,
++        List.getElem_reverse]
+       have hm_lt : m < Γ.vertices.reverse.length :=
+         Nat.lt_trans (Nat.lt_succ_self m) hm
+       have hidx : Γ.vertices.length - 1 - m = k + 1 := by
+         dsimp [k]
+         omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := Γ.vertices) (i := m) (h := hm_lt))
+-    · dsimp [PolygonalArcReverse]
++      congr 1
++      all_goals omega
++    · simp only [show (PolygonalArcReverse Γ).vertices = Γ.vertices.reverse from rfl,
++        List.getElem_reverse]
+       have hidx : Γ.vertices.length - 1 - (m + 1) = k := by
+         dsimp [k]
+         omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := Γ.vertices) (i := m + 1) (h := hm))
++      congr 1
++      all_goals omega
+   have original_segment_to_reverse :
+       ∀ Γ m (hm : m + 1 < Γ.vertices.length),
+         ∃ r : ℕ, ∃ hr : r + 1 < (PolygonalArcReverse Γ).vertices.length,
+@@ -759,20 +761,22 @@
+       simp [PolygonalArcReverse, r, List.length_reverse]
+       omega
+     refine ⟨r, hr, ?_, ?_⟩
+-    · dsimp [PolygonalArcReverse]
++    · simp only [show (PolygonalArcReverse Γ).vertices = Γ.vertices.reverse from rfl,
++        List.getElem_reverse]
+       have hr_lt : r < Γ.vertices.reverse.length :=
+         Nat.lt_trans (Nat.lt_succ_self r) hr
+       have hidx : Γ.vertices.length - 1 - r = m + 1 := by
+         dsimp [r]
+         omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := Γ.vertices) (i := r) (h := hr_lt))
+-    · dsimp [PolygonalArcReverse]
++      congr 1
++      all_goals omega
++    · simp only [show (PolygonalArcReverse Γ).vertices = Γ.vertices.reverse from rfl,
++        List.getElem_reverse]
+       have hidx : Γ.vertices.length - 1 - (r + 1) = m := by
+         dsimp [r]
+         omega
+-      simpa [hidx] using
+-        (List.getElem_reverse (l := Γ.vertices) (i := r + 1) (h := hr))
++      congr 1
++      all_goals omega
+   have reverse_segment_match_to_original
+       (Λ Γ : PolygonalArc) (i m : ℕ)
+       (hi : i + 1 < Λ.vertices.length)
+@@ -1589,7 +1593,7 @@
+                   intro n
+                   simpa using hgap_chain n.succ)
+               simpa [List.map_map, Function.comp_def, Fin.succ,
+-                Fin.castSucc, List.append_assoc] using ih'
++                Fin.castSucc, List.append_assoc, Fin.last] using ih'
+             · intro y hy
+               have hy' : y = chain (Fin.succ 0) := by
+                 cases K with
+@@ -1598,8 +1602,9 @@
+                     simpa [Fin.succ, Fin.last] using hy
+                 | succ K =>
+                     symm
+-                    simpa [List.finRange_succ, List.map_map,
+-                      Function.comp_def, Fin.succ, Fin.castSucc] using hy
++                    simp [List.finRange_succ, List.map_map,
++                      Function.comp_def, Fin.succ, Fin.castSucc] at hy
++                    exact hy
+               subst y
+               exact hgap_chain 0
+     have finBlockHead_of_eq_zero :
+@@ -1855,7 +1860,7 @@
+             simp only [List.map_cons, List.flatten_cons, List.cons_append]
+             simp [Fin.succ]
+             simpa [List.finRange_succ, List.map_map, Function.comp_def,
+-              Fin.succ, Nat.mul_add] using ihq
++              Fin.succ, Nat.mul_add, Fin.last] using ihq
+   have finBlock_get?_gap :
+       ∀ (K : ℕ) (chain : Fin (K + 1) → PolygonalArc)
+         (gap : Fin K → PolygonalArc) (q : Fin K),
+@@ -1880,7 +1885,7 @@
+             simp only [List.map_cons, List.flatten_cons, List.cons_append]
+             simp [Fin.succ]
+             simpa [List.finRange_succ, List.map_map, Function.comp_def,
+-              Fin.succ, Nat.mul_add] using ihq
++              Fin.succ, Nat.mul_add, Fin.last] using ihq
+   have finBlock_get?_last :
+       ∀ (K : ℕ) (chain : Fin (K + 1) → PolygonalArc)
+         (gap : Fin K → PolygonalArc),
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementEndpointBoundaryParamOrder.lean	2026-11-29 00:11:42.184727004 -0500
++++ Tablet/PolygonalReplacementEndpointBoundaryParamOrder.lean	2026-11-29 01:20:46.214159027 -0500
+@@ -78,7 +78,7 @@
+   have hs_dist :
+       dist (edgeParam e s) (D.vertexPlacement sv) =
+         controlDisks.vertexRadius sv := by
+-    simpa [Metric.mem_sphere] using hs_sphere
++    simpa [Metric.mem_sphere, dist_eq_norm] using hs_sphere
+   have source_prefix_closed :
+       ∀ u : Set.Icc (0 : ℝ) 1, u ≤ s →
+         edgeParam e u ∈
+@@ -123,7 +123,7 @@
+     have hw_sphere :
+         edgeParam e w ∈
+           Metric.sphere (D.vertexPlacement sv) (controlDisks.vertexRadius sv) := by
+-      simpa [f, Metric.mem_sphere] using hw_eq
++      simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_eq
+     have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+       rw [hcarrier]
+       exact ⟨w, rfl⟩
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementEndpointDeletedIntervals.lean	2026-11-29 00:11:48.812684205 -0500
++++ Tablet/PolygonalReplacementEndpointDeletedIntervals.lean	2026-11-29 01:29:58.344797927 -0500
+@@ -83,7 +83,7 @@
+     have hs_dist :
+         dist (edgeParam e s) (D.vertexPlacement sv) =
+           controlDisks.vertexRadius sv := by
+-      simpa [Metric.mem_sphere] using hs_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hs_sphere
+     by_contra hnot_closed
+     have hdist_gt :
+         controlDisks.vertexRadius sv <
+@@ -123,7 +123,7 @@
+     have hw_sphere :
+         edgeParam e w ∈
+           Metric.sphere (D.vertexPlacement sv) (controlDisks.vertexRadius sv) := by
+-      simpa [f, Metric.mem_sphere] using hw_eq
++      simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_eq
+     have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+       rw [hcarrier]
+       exact ⟨w, rfl⟩
+@@ -157,7 +157,7 @@
+     have ht_dist :
+         dist (edgeParam e t) (D.vertexPlacement tv) =
+           controlDisks.vertexRadius tv := by
+-      simpa [Metric.mem_sphere] using ht_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using ht_sphere
+     by_contra hnot_closed
+     have hdist_gt :
+         controlDisks.vertexRadius tv <
+@@ -208,7 +208,7 @@
+     have hw_sphere :
+         edgeParam e w ∈
+           Metric.sphere (D.vertexPlacement tv) (controlDisks.vertexRadius tv) := by
+-      simpa [f, Metric.mem_sphere] using hw_dist
++      simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_dist
+     have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+       rw [hcarrier]
+       exact ⟨w, rfl⟩
+@@ -271,7 +271,7 @@
+     have hs_dist :
+         dist (edgeParam e s) (D.vertexPlacement sv) =
+           controlDisks.vertexRadius sv := by
+-      simpa [Metric.mem_sphere] using hs_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hs_sphere
+     have ht_not_source_closed :
+         edgeParam e t ∉
+           Metric.closedBall (D.vertexPlacement sv) (controlDisks.vertexRadius sv) := by
+@@ -315,7 +315,7 @@
+     have hw_sphere :
+         edgeParam e w ∈
+           Metric.sphere (D.vertexPlacement sv) (controlDisks.vertexRadius sv) := by
+-      simpa [f, Metric.mem_sphere] using hw_eq
++      simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_eq
+     have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+       rw [hcarrier]
+       exact ⟨w, rfl⟩
+@@ -378,7 +378,7 @@
+     have ht_dist :
+         dist (edgeParam e t) (D.vertexPlacement tv) =
+           controlDisks.vertexRadius tv := by
+-      simpa [Metric.mem_sphere] using ht_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using ht_sphere
+     have hs_not_target_closed :
+         edgeParam e s ∉
+           Metric.closedBall (D.vertexPlacement tv) (controlDisks.vertexRadius tv) := by
+@@ -422,7 +422,7 @@
+     have hw_sphere :
+         edgeParam e w ∈
+           Metric.sphere (D.vertexPlacement tv) (controlDisks.vertexRadius tv) := by
+-      simpa [f, Metric.mem_sphere] using hw_eq
++      simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_eq
+     have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+       rw [hcarrier]
+       exact ⟨w, rfl⟩
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementIntersectionCenterEndpointParamOrder.lean	2026-11-29 00:11:39.432755832 -0500
++++ Tablet/PolygonalReplacementIntersectionCenterEndpointParamOrder.lean	2026-11-29 01:29:58.344797927 -0500
+@@ -77,11 +77,11 @@
+     have hs_dist :
+         dist (edgeParam e s) (D.vertexPlacement sv) =
+           controlDisks.vertexRadius sv := by
+-      simpa [Metric.mem_sphere] using hs_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hs_sphere
+     have ht_dist :
+         dist (edgeParam e t) (D.vertexPlacement tv) =
+           controlDisks.vertexRadius tv := by
+-      simpa [Metric.mem_sphere] using ht_sphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using ht_sphere
+     have source_prefix_closed :
+         ∀ u : Set.Icc (0 : ℝ) 1, u ≤ s →
+           edgeParam e u ∈
+@@ -126,7 +126,7 @@
+       have hw_sphere :
+           edgeParam e w ∈
+             Metric.sphere (D.vertexPlacement sv) (controlDisks.vertexRadius sv) := by
+-        simpa [f, Metric.mem_sphere] using hw_eq
++        simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_eq
+       have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+         rw [hcarrier]
+         exact ⟨w, rfl⟩
+@@ -193,7 +193,7 @@
+       have hw_sphere :
+           edgeParam e w ∈
+             Metric.sphere (D.vertexPlacement tv) (controlDisks.vertexRadius tv) := by
+-        simpa [f, Metric.mem_sphere] using hw_dist
++        simpa [f, Metric.mem_sphere, dist_eq_norm] using hw_dist
+       have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+         rw [hcarrier]
+         exact ⟨w, rfl⟩
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementIntersectionCutOpenBallIff.lean	2026-11-29 00:12:01.052668396 -0500
++++ Tablet/PolygonalReplacementIntersectionCutOpenBallIff.lean	2026-11-29 01:29:58.344797927 -0500
+@@ -156,7 +156,7 @@
+         have hleft_ball : edgeParam e l ∈ Metric.ball x.1 rho := by
+           simpa [hu_eq_l] using hball
+         have hleft_dist : f l = rho := by
+-          simpa [f, rho, Metric.mem_sphere] using hleft_sphere
++          simpa [f, rho, Metric.mem_sphere, dist_eq_norm] using hleft_sphere
+         have hleft_dist_lt : f l < rho := by
+           simpa [f, rho, Metric.mem_ball] using hleft_ball
+         linarith
+@@ -172,8 +172,8 @@
+       obtain ⟨w, hw_interval, hw_eq⟩ :=
+         (intermediate_value_Icc' hs_le_u' hfcont.continuousOn) hmem
+       have hw_sphere : edgeParam e w ∈ Metric.sphere x.1 rho := by
+-        rw [Metric.mem_sphere]
+-        simpa [f] using hw_eq
++        rw [Metric.mem_sphere, dist_eq_norm]
++        simpa [f, dist_eq_norm] using hw_eq
+       have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+         rw [hcarrier]
+         exact ⟨w, rfl⟩
+@@ -192,7 +192,7 @@
+         have hright_ball : edgeParam e r ∈ Metric.ball x.1 rho := by
+           simpa [hu_eq_r] using hball
+         have hright_dist : f r = rho := by
+-          simpa [f, rho, Metric.mem_sphere] using hright_sphere
++          simpa [f, rho, Metric.mem_sphere, dist_eq_norm] using hright_sphere
+         have hright_dist_lt : f r < rho := by
+           simpa [f, rho, Metric.mem_ball] using hright_ball
+         linarith
+@@ -208,8 +208,8 @@
+       obtain ⟨w, hw_interval, hw_eq⟩ :=
+         (intermediate_value_Icc hu_le_t' hfcont.continuousOn) hmem
+       have hw_sphere : edgeParam e w ∈ Metric.sphere x.1 rho := by
+-        rw [Metric.mem_sphere]
+-        simpa [f] using hw_eq
++        rw [Metric.mem_sphere, dist_eq_norm]
++        simpa [f, dist_eq_norm] using hw_eq
+       have hw_carrier : edgeParam e w ∈ D.edgeCarrier e := by
+         rw [hcarrier]
+         exact ⟨w, rfl⟩
+@@ -234,8 +234,8 @@
+         exact hnot_ball (by simpa [f, rho, Metric.mem_ball] using hlt))
+     have hdist_eq : f u = rho := le_antisymm hdist_le hrho_le
+     have hu_sphere : edgeParam e u ∈ Metric.sphere x.1 rho := by
+-      rw [Metric.mem_sphere]
+-      simpa [f, rho] using hdist_eq
++      rw [Metric.mem_sphere, dist_eq_norm]
++      simpa [f, rho, dist_eq_norm] using hdist_eq
+     have hu_carrier : edgeParam e u ∈ D.edgeCarrier e := by
+       rw [hcarrier]
+       exact ⟨u, rfl⟩
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementIntersectionDiskChains.lean	2026-11-29 00:11:56.444667409 -0500
++++ Tablet/PolygonalReplacementIntersectionDiskChains.lean	2026-11-29 01:20:46.214159027 -0500
+@@ -127,12 +127,12 @@
+       ∀ x (e : {e : G.edgeFinset // x.1 ∈ D.edgeRelativeInterior e}),
+         dist (endpointA x e) x.1 = controlDisks.intersectionRadius x := by
+     intro x e
+-    simpa [Metric.mem_sphere] using (endpointSpec x e).2.1
++    simpa [Metric.mem_sphere, dist_eq_norm] using (endpointSpec x e).2.1
+   have endpointB_dist :
+       ∀ x (e : {e : G.edgeFinset // x.1 ∈ D.edgeRelativeInterior e}),
+         dist (endpointB x e) x.1 = controlDisks.intersectionRadius x := by
+     intro x e
+-    simpa [Metric.mem_sphere] using (endpointSpec x e).2.2.2.1
++    simpa [Metric.mem_sphere, dist_eq_norm] using (endpointSpec x e).2.2.2.1
+   have endpointInjective :
+       ∀ x,
+         Function.Injective
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementResidualIntervalPieceControlComplement.lean	2026-11-29 00:11:41.608732454 -0500
++++ Tablet/PolygonalReplacementResidualIntervalPieceControlComplement.lean	2026-11-29 01:33:26.108326807 -0500
+@@ -306,7 +306,7 @@
+                 (D.vertexPlacement (edgeEndpoints.edgeSourceVertex e)) =
+               controlDisks.vertexRadius (edgeEndpoints.edgeSourceVertex e) :=
+           le_antisymm hclosed_dist (le_of_not_gt hnot_lt)
+-        simpa [Metric.mem_sphere] using hdist
++        simpa [Metric.mem_sphere, dist_eq_norm] using hdist
+       have hp_eq_source :
+           edgeParam e u = edgeEndpoints.sourceBoundaryPoint e :=
+         edgeEndpoints.sourceBoundary_unique e (edgeParam e u)
+@@ -347,7 +347,7 @@
+                 (D.vertexPlacement (edgeEndpoints.edgeTargetVertex e)) =
+               controlDisks.vertexRadius (edgeEndpoints.edgeTargetVertex e) :=
+           le_antisymm hclosed_dist (le_of_not_gt hnot_lt)
+-        simpa [Metric.mem_sphere] using hdist
++        simpa [Metric.mem_sphere, dist_eq_norm] using hdist
+       have hp_eq_target :
+           edgeParam e u = edgeEndpoints.targetBoundaryPoint e :=
+         edgeEndpoints.targetBoundary_unique e (edgeParam e u)
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementResidualPieceSkeletonParameterBounds.lean	2026-11-29 00:11:47.076692329 -0500
++++ Tablet/PolygonalReplacementResidualPieceSkeletonParameterBounds.lean	2026-11-29 01:21:13.074087023 -0500
+@@ -126,7 +126,7 @@
+       rw [List.getLast?_eq_getElem?]
+       rw [List.getElem?_eq_some_iff]
+       refine ⟨?_, rfl⟩
+-      dsimp [last]
++      try dsimp [last]
+       omega
+     have hlast_eq :=
+       S.edgePieceOrder_last_targetParam e
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementSourceEndpointControlDiskNeighborhood.lean	2026-11-29 00:11:43.832713192 -0500
++++ Tablet/PolygonalReplacementSourceEndpointControlDiskNeighborhood.lean	2026-11-29 01:20:46.214159027 -0500
+@@ -65,7 +65,7 @@
+         s ∈ Metric.closedBall (D.vertexPlacement v)
+           (controlDisks.vertexRadius v) := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [s, Metric.mem_sphere] using hv_sphere)
++      exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+     have hs_not_other_vertex :
+         ∀ w : V, w ≠ v →
+           s ∉ Metric.closedBall (D.vertexPlacement w)
+@@ -137,7 +137,7 @@
+   · have hs_assigned_closed :
+         s ∈ Metric.closedBall x.1 (controlDisks.intersectionRadius x) := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [s, Metric.mem_sphere] using hx_sphere)
++      exact le_of_eq (by simpa [s, Metric.mem_sphere, dist_eq_norm] using hx_sphere)
+     have hs_not_vertex :
+         ∀ v : V,
+           s ∉ Metric.closedBall (D.vertexPlacement v)
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementStraightResidualPieceSegment.lean	2026-11-29 00:11:52.328673046 -0500
++++ Tablet/PolygonalReplacementStraightResidualPieceSegment.lean	2026-11-29 01:21:13.074087023 -0500
+@@ -101,11 +101,11 @@
+         (hline.trans (gamma_eq_lineMap_coord v).symm)
+     have f_bot : f ⊥ = 0 := by
+       dsimp [f, coord]
+-      rw [show gamma ⊥ = A by simpa [gamma, A] using hgamma_source]
++      rw [show gamma ⊥ = A by exact hgamma_source]
+       simp
+     have f_top : f ⊤ = 1 := by
+       dsimp [f, coord]
+-      rw [show gamma ⊤ = B by simpa [gamma, B] using hgamma_target]
++      rw [show gamma ⊤ = B by exact hgamma_target]
+       have hnorm : ‖B - A‖ ≠ 0 := by
+         have hBA : B - A ≠ 0 := sub_ne_zero.mpr hAB.symm
+         exact norm_ne_zero_iff.mpr hBA
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementTargetEndpointControlDiskNeighborhood.lean	2026-11-29 00:11:50.836676965 -0500
++++ Tablet/PolygonalReplacementTargetEndpointControlDiskNeighborhood.lean	2026-11-29 01:20:46.214159027 -0500
+@@ -65,7 +65,7 @@
+         t ∈ Metric.closedBall (D.vertexPlacement v)
+           (controlDisks.vertexRadius v) := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [t, Metric.mem_sphere] using hv_sphere)
++      exact le_of_eq (by simpa [t, Metric.mem_sphere, dist_eq_norm] using hv_sphere)
+     have ht_not_other_vertex :
+         ∀ w : V, w ≠ v →
+           t ∉ Metric.closedBall (D.vertexPlacement w)
+@@ -137,7 +137,7 @@
+   · have ht_assigned_closed :
+         t ∈ Metric.closedBall x.1 (controlDisks.intersectionRadius x) := by
+       rw [Metric.mem_closedBall]
+-      exact le_of_eq (by simpa [t, Metric.mem_sphere] using hx_sphere)
++      exact le_of_eq (by simpa [t, Metric.mem_sphere, dist_eq_norm] using hx_sphere)
+     have ht_not_vertex :
+         ∀ v : V,
+           t ∉ Metric.closedBall (D.vertexPlacement v)
+--- ../ext/crossing-consequences/Tablet/PolygonalReplacementVertexDiskSpokes.lean	2026-11-29 00:11:38.636765641 -0500
++++ Tablet/PolygonalReplacementVertexDiskSpokes.lean	2026-11-29 01:20:46.214159027 -0500
+@@ -71,7 +71,7 @@
+     have hsphere := (boundaryPoint_spec v e).1
+     have hdist : dist (boundaryPoint v e) (D.vertexPlacement v) =
+         controlDisks.vertexRadius v := by
+-      simpa [Metric.mem_sphere] using hsphere
++      simpa [Metric.mem_sphere, dist_eq_norm] using hsphere
+     have hzero : dist (boundaryPoint v e) (D.vertexPlacement v) = 0 := by
+       simp [← h]
+     have hpos := controlDisks.vertexRadius_pos v
+@@ -105,8 +105,8 @@
+     rw [openSegment_eq_image_lineMap] at hp_a hp_b
+     rcases hp_a with ⟨s, hs, hps⟩
+     rcases hp_b with ⟨t, ht, hpt⟩
+-    have hdist_a : dist a c = r := by simpa [Metric.mem_sphere] using ha
+-    have hdist_b : dist b c = r := by simpa [Metric.mem_sphere] using hb
++    have hdist_a : dist a c = r := by simpa [Metric.mem_sphere, dist_eq_norm] using ha
++    have hdist_b : dist b c = r := by simpa [Metric.mem_sphere, dist_eq_norm] using hb
+     have hdist_ca : dist c a = r := by simpa [dist_comm] using hdist_a
+     have hdist_cb : dist c b = r := by simpa [dist_comm] using hdist_b
+     have hpdist_s : dist p c = s * r := by
+@@ -157,7 +157,7 @@
+         controlDisks.vertexRadius v := by
+       have hdist' : dist (boundaryPoint v e) (D.vertexPlacement v) =
+           controlDisks.vertexRadius v := by
+-        simpa [Metric.mem_sphere] using hsphere
++        simpa [Metric.mem_sphere, dist_eq_norm] using hsphere
+       simpa [dist_comm] using hdist'
+     have hpseg : p ∈ segment ℝ (D.vertexPlacement v) (boundaryPoint v e) := by
+       simpa [hcarrier] using hp
+@@ -178,7 +178,7 @@
+       have hsphere := (boundaryPoint_spec v e).1
+       have hdist : dist (boundaryPoint v e) (D.vertexPlacement v) =
+           controlDisks.vertexRadius v := by
+-        simpa [Metric.mem_sphere] using hsphere
++        simpa [Metric.mem_sphere, dist_eq_norm] using hsphere
+       simp [Metric.mem_closedBall, hdist]
+     exact
+       openSegment_subset_ball_of_ne hcenter hbclosed
 --- ../ext/crossing-consequences/Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-29 00:11:52.648672346 -0500
 +++ Tablet/SimpleClosedPolygonalCurveOfCyclicArcList.lean	2026-11-29 00:11:59.612667397 -0500
 @@ -67,7 +67,7 @@

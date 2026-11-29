@@ -33,6 +33,10 @@ multi-module development will be inlined into the final proof file once complete
 
 `Albertson/Planarize.lean`, same axioms: `isDrawing_planar` (cutting every arc at the vertex and crossing points gives a plane multigraph `planarGraph D` in the sense of `schoenflies-lean`) and `exists_polygonal_planarization` (it has a polygonal plane redrawing, by Begué's lemma).
 
+`Tablet/PolygonalReplacementForGeometricArcs.lean` (Pegden, backported), same axioms: every drawing with straight-segment / circular-arc edges (`GeometricArcDrawing`, touchings and multiple points allowed) has an ordinary polygonal drawing with at most `Σ_p C(k_p, 2)` crossings.
+
+`VENDORED-MODULES-NEEDED.txt` lists the 579 Tablet modules the crossing-lemma chain imports (closure of `CrossingLemma` and `PolygonalReplacementForGeometricArcs`, about 6.1 MB).
+
 Not yet done: the bridge from Pegden's `CrossingNumber` to our `crossingNumber` (polygonal approximation of an arbitrary `Drawing` without increasing the crossing count).
 
 `Albertson/Statement.lean` is the corrected statement (without `main`); `Albertson/Regression.lean`
@@ -50,7 +54,7 @@ No file in the package (Schoenflies 44 + Tablet 495 + Albertson modules, ~133k l
   see `BACKPORT-schoenflies.diff`. License: `Schoenflies/LICENSE`.
 * `Tablet/` — Wesley Pegden / Trellis, *crossing-consequences*,
   https://github.com/wpegden/crossing-consequences @ `8769d142033fce042f502bf2857afb6b1375b5c3`
-  (Lean v4.30.0-rc2). The import closure of `Tablet.CrossingLemma` (495 modules: Euler's formula,
+  (Lean v4.30.0-rc2). The import closures of `Tablet.CrossingLemma` and `Tablet.PolygonalReplacementForGeometricArcs` (579 modules: Euler's formula,
   `m ≤ 3n − 6`, adjacent-crossing removal, crossing lemma). Backport to v4.33.1: ~90 local proof
   repairs in 57 files for Mathlib renames (`isBridge_iff`, `ReflTransGen.symmetric`, `SortedLT`, `Set`-as-predicate
   `dsimp` behaviour, `PiLp.inner_apply` normal form, `Metric.mem_sphere` simp normal form, `List.getElem_reverse` index casts), no statement changes; see
