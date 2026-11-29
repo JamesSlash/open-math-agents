@@ -284,3 +284,22 @@ Glue: `cross_conn` (clean connected good 3-plane → toPMap → cross3), `cross_
 via InducedSubdrawingBridge + Clean.clean_of), `cross_good` (sum over components; components with
 <3 vertices have 2m ≤ n), `prtt` (peel: NoAdjacentMinimalDrawing; heavy edge ≥4 crossings deleted).
 Next: Ackerman 4-planar density `KPlanarDensity V 4 6`, then BK 4(a).
+### Ackerman 4-planar density — route chosen (6:26 AM)
+Published route: Büngener, "A Simplified Proof for the Edge Density of 4-Planar Graphs"
+(arXiv 2509.20999v2), simplifying Ackerman (Comput. Geom. 85, 2019). Charge |f|+v(f)−4
+(total 4n−8), and the final charge is ≥ v(f)/3 ⇔ Σ_f (3|f|+2v(f)−12) ≥ 0.
+- DONE: `Albertson/Ack4.lean`, `PMap.dens6_of_chg4`: on any Euler + Local k map,
+  Σ_f(3|f|+2v−12) ≥ 0 ⇒ |E| ≤ 6(n−2). Axioms clean.
+- Needed in map-world (each one a separate milestone):
+  (A) Face classification: v≥3 ⇒ 3-triangle (from Filled); v=2 ⇒ 2-triangle, v=1 ⇒ 1-triangle or
+      1-quadrilateral (Props 5–6). These need crossing-reducing reroutes, so the map must be
+      crossing-minimal among maps with the same real set and ≥|E|.
+  (B) Prop 2 (a separating crossing ⇒ split and induct on n).
+  (C) Prop 7: every 0-triangle lies in an H* (needs the H*-replacement surgery and an extremal
+      choice that maximises the number of H*). This is the hardest part.
+  (D) Five-step discharging plus Props 8–12 (local, finite; `decide`-style case checks like ConfigC).
+- Extremal choice: a counterexample is chosen minimal in (n, X), then by fewest 0-triangles not
+  in an H*. Termination of (C) must be checked: does replacement lower the 0-triangles outside
+  H*? This is open in the paper's wording; we must prove a measure.
+Estimate: (D) 3–5k lines; (A)+(B)+(C) surgeries 8–15k lines. Multi-session.
+Credit: Ackerman (2019); Büngener (2025) for the simplified discharging.
