@@ -374,3 +374,12 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   (1-triangle, both neighbours 1-triangles), no Step-1/3 receiver has wedge dart `rot r`
   (= the edge of `face(rev r)` after `e` at `x`). Owner chain `z→w→x→y→u` count + `adj`/`NoParX`.
   Head side DONE 7:18 (`prop27_head`: no wedge dart precedes `rev r`). Next: Prop 2.6, 2.9, Steps 4–5, 2.10–2.13.
+- DONE (7:33 AM) `Albertson/Prop29.lean`: **Proposition 2.9** (`prop29`: a `1`-triangle with
+  `ch₃ < 0` has a neighbour with `ch₃ > 0`). Cores `p29_tail`/`p29_head`: a `1`-quadrilateral
+  neighbour gives through at most one crossing edge (wedge chains `Ed_St`, `Gd_St` on both wedge
+  sides + 4-crossing count + Prop 2.7). Also `fch13_gen` (`ch₃ ≥ 2|f|/3+|V(f)|−4`), `nonpos_cases`,
+  `q1_ge`, `Giv`. Axioms std only.
+  Kleitman: vendoring `AlbertsonK` (35 files, branch albertson-combinatorics @8a40bb97,
+  `KUncond.lean` = unconditional `cq_bound`/`kct_bound`) into this tree; building.
+  Route note: `hK` cannot be removed *inside* `Albertson.Sampling` (AlbertsonK imports it — cycle);
+  instead downstream consumers use `AlbertsonK.cq_bound`/`kct_bound`.
