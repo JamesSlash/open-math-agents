@@ -278,3 +278,9 @@ Next (drawing glue): `KPlanarCross V 3 (7/3) (25/3)` via toPMap per connected cl
 (Σ component crossings ≤ total; small components budget 0), then a peel-style induction
 deleting edges with ≥4 crossings (each costs ≥4 ≥ 7/3) ⇒ cr(G) ≥ 7/3 m − 25/3 (n−2).
 Credit: Pach–Radoičić–Tardos–Tóth (DCG 2006) for the statement; charging proof is ours via Goetze et al. trails.
+### PRTT DONE (Albertson/PRTTDraw.lean, axioms [propext, choice, Quot.sound])
+`Maps.prtt (hn : 3 ≤ |V|) G : 7/3·m − 25/3·(n−2) ≤ CrossingNumber G` — unconditional.
+Glue: `cross_conn` (clean connected good 3-plane → toPMap → cross3), `cross_comp` (per component
+via InducedSubdrawingBridge + Clean.clean_of), `cross_good` (sum over components; components with
+<3 vertices have 2m ≤ n), `prtt` (peel: NoAdjacentMinimalDrawing; heavy edge ≥4 crossings deleted).
+Next: Ackerman 4-planar density `KPlanarDensity V 4 6`, then BK 4(a).
