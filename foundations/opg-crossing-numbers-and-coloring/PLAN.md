@@ -272,3 +272,9 @@ Next: PRTT, Ackerman 4-planar density (KPlanarDensity V 4 6), BK 4(a).
 Negative only T0 (−4), T1 (−2); trails from T0/T1 end in cells C ∉ {T0,T1,Q0} with
 ch(C) ≥ 2 nI(C) (Q1 5≥4, P0 10≥10, Q2 7≥2, rest easy). Needs only Local 3 (τ), so reduce a
 crossing-minimal drawing by peeling edges with ≥4 crossings (each costs ≥4 ≥ 7/3 crossings).
+### PRTT map-level bound DONE (Albertson/PRTT.lean, axioms clean)
+`PMap.cross3 : Euler → Faces3 → Local 3 → NoParX → 7|E| − 25(n−2) ≤ 3X` (no filling needed).
+Next (drawing glue): `KPlanarCross V 3 (7/3) (25/3)` via toPMap per connected clean component
+(Σ component crossings ≤ total; small components budget 0), then a peel-style induction
+deleting edges with ≥4 crossings (each costs ≥4 ≥ 7/3) ⇒ cr(G) ≥ 7/3 m − 25/3 (n−2).
+Credit: Pach–Radoičić–Tardos–Tóth (DCG 2006) for the statement; charging proof is ours via Goetze et al. trails.
