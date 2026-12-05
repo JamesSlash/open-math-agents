@@ -17,6 +17,7 @@ import AlbertsonK.KUncond
 import AlbertsonK.Module6
 import Albertson.Regression
 import Albertson.KPlanar
+import Albertson.AckCoreOf
 import AlbertsonCert.Main
 
 open OMA.S_opg_crossing_numbers_and_coloring OMA.AlbertsonRegression AlbertsonComb
@@ -96,6 +97,18 @@ def BK4bHyp : Prop :=
 theorem bk4b (h4a : BK4aHyp) (hack : AckermanHyp) : BK4bHyp := fun W _ hn G _ =>
   OMA.AlbertsonFoundations.KPlanar.bk4b_of hn (fun H _ => h4a W hn H) (hack W) G
 
+/-- **Ackerman's `0`-pentagon lemmas** (Lemmas 2.19, 2.20, 2.21, 2.26, 2.27 of arXiv:1509.01932):
+after Steps 1–5 of Ackerman's discharging, every negative `0`-pentagon is repaid by Step 6.
+Stated on plane maps (`OMA.AlbertsonFoundations.Maps.AckPent6Hyp`). **Open.** Everything else
+in Ackerman's proof of the `4`-planar bound is proved: Steps 1–5, Props. 2.6–2.13
+(`Albertson.AckQ1.ch5_nonneg`), Step 6 (`Albertson.AckStep6`), the plane map of the
+planarization and the induction (`Albertson.AckCoreOf`, `Albertson.Ack4Wrap`). -/
+def AckPentHyp : Prop := OMA.AlbertsonFoundations.Maps.AckPent6Hyp.{0}
+
+/-- Ackerman's `4`-planar density from the `0`-pentagon lemmas (**proved**). -/
+theorem ackerman_of_pent (h : AckPentHyp) : AckermanHyp := fun W _ =>
+  OMA.AlbertsonFoundations.Maps.Ack4.density4_of_pent6 h W
+
 /-- Zarankiewicz/Harary–Hill number `Z(r) = ¼⌊r/2⌋⌊(r−1)/2⌋⌊(r−2)/2⌋⌊(r−3)/2⌋`. -/
 def Zr (r : ℕ) : ℕ := (r / 2) * ((r - 1) / 2) * ((r - 2) / 2) * ((r - 3) / 2) / 4
 
@@ -146,14 +159,16 @@ def SmallExcessHyp : Prop := CritCase fun s n => 19 ≤ s ∧ n ≤ s + 5
 
 /-- **Near range glue, `c ≥ 6`** (Sadhu Prop. 4.4: Gallai join, reserved routing
 `AlbertsonComb.reserved_routing`, smoothing, `cr_superadd`, Lemma 2.7 via Kleitman,
-`W(r,c) ≥ Λ(r,c)` arithmetic, 19 residual pairs by sampling + `J`). -/
+`W(r,c) ≥ Λ(r,c)` arithmetic, 19 residual pairs by sampling + `J`; the residual pairs need
+the Harary–Hill bound `cr(K_s) ≤ Z(s)`). **Proved**: `AlbertsonA.nearGlue` (`Near.lean`). -/
 def NearGlue : Prop :=
-  KleitmanAll → SmoothingAll → BK4bHyp → NearCert →
+  KleitmanAll → SmoothingAll → BK4bHyp → HararyHillHyp → NearCert →
     CritCase fun s n => 19 ≤ s ∧ s + 6 ≤ n ∧ 4 * n < 5 * s
 
 /-- **Bounded range glue** (Sadhu Prop. 5.2 + Lemma 5.1 + module 7 translation: at the graph
 point `(n/s, ω/s, 1/s)` the certified test polynomial's positivity contradicts
-`cr(H) ≤ Z(s) − 1`, using BK, sampling (L2.3), (2.5) `C_w` via Kleitman, and Theorem 3.4). -/
+`cr(H) ≤ Z(s) − 1`, using BK, sampling (L2.3), (2.5) `C_w` via Kleitman, and Theorem 3.4).
+**Proved**: `AlbertsonA.boundedGlue` (`Bounded.lean`). -/
 def BoundedGlue : Prop :=
   KleitmanAll → BK4bHyp → HararyHillHyp → BoundedCert →
     CritCase fun s n => 19 ≤ s ∧ 5 * s ≤ 4 * n ∧ n ≤ 3 * s
