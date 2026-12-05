@@ -408,5 +408,15 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   `density4_of_pent6 : AckPent6Hyp → KPlanarDensity V 4 6`.
   `Albertson/AckP214.lean`: **Prop. 2.14** (`p214`, `p214_gen`, via `P'(f)` = `Pv`,
   `|P(f)| ≤ |P'(f)| ≤ |f| − |V(f)|`, `share_ge`), and `recv_one`/`recv_two` (Step 6 receipts).
-  Remaining for Ackerman: `AckPent6Hyp` (Props. 2.16–2.18, 2.22–2.25, Lemmas 2.19–2.21, 2.26,
+  `Albertson/AckP216.lean`: **Prop. 2.16** (`p216 : 2 ≤ recv6 d₀`, `p216_nonneg`). Toolkit for
+  the remaining 0-pentagon lemmas:
+  - `real_end`: four straight steps through crossings, starting at a crossing, end at a real
+    vertex.
+  - `wedge_empty_Ed` / `wedge_empty_Gd`: a giving edge whose owner meets two more crossings has
+    an empty wedge.
+  - `nb_fr0`: the face across a giving edge has no real corner.
+  - `pv_card_lt`: `P'(f)` misses a corner whose vertex-neighbour is not a negative 0-pentagon.
+  - `A₂ ≠ B₄`: by `Local.adj` in the 0-triangle case and by `NoPar` in the 1-triangle case, with
+    `P' ≠ A₂` from the potential `exists_up`.
+  Remaining for Ackerman: `AckPent6Hyp` (Props. 2.17, 2.18, 2.22–2.25, Lemmas 2.19–2.21, 2.26,
   2.27).
