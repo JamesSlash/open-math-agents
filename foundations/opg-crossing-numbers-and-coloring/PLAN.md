@@ -393,3 +393,20 @@ Cost: the discharging is long (~25 pp of cases), but local and decide-friendly.
   `q1_vals` (`ch₃` of a 1-quad ∈ {0,1/3,2/3}), `nb_tail_ge`/`nb_head_ge`. Axioms std only.
   Remaining for Prop 2.13: 1-quadrilaterals (Prop 2.11; uses min degree ≥ 7 — available in
   `AckCore`, must be added as a `PMap` hypothesis). Then Step 6.
+- DONE (2026-12-04) `Albertson/AckQ1.lean`: **Prop. 2.11** (`prop211`: a 1-quadrilateral with
+  `ch₃ = 1/3` does not give in Step 4 on both crossing edges; cases `p211_c1`/`p211_c2` by wedge
+  chains + 4-crossing count + `NoParX`, no degree hypothesis needed) and Prop. 2.13 for
+  1-quadrilaterals (`ch5_q1`), hence `ch5_nonneg`: after Step 5 only `0`-pentagons can be negative.
+  `Albertson/AckStep6.lean`: Step 6 as a flow (`fl6`: a face with `ch₅ ≥ 0` shares it equally
+  among its vertex-neighbour negative `0`-pentagons, one canonical dart per face via
+  `Quotient.out`), `ch6_nonneg` and `dens6_of_pent6` from `Pent6` (the inequality of Lemmas
+  2.19–2.27). `AckPent6Hyp` quantifies it over all Local-4, NoParX, NoPar, Faces3, Euler,
+  FaceSimple maps (`NoPar`: no parallel edges at all, crossed or not; Ackerman's 0-pentagon
+  lemmas use it in nine places, and the paper's other global assumptions, n ≥ 11 and δ ≥ 7, are
+  not used after Prop. 2.1).
+  `Albertson/AckCoreOf.lean`: `toPMap_noPar`, `ackCore_of_pent6 : AckPent6Hyp → AckCore` and
+  `density4_of_pent6 : AckPent6Hyp → KPlanarDensity V 4 6`.
+  `Albertson/AckP214.lean`: **Prop. 2.14** (`p214`, `p214_gen`, via `P'(f)` = `Pv`,
+  `|P(f)| ≤ |P'(f)| ≤ |f| − |V(f)|`, `share_ge`), and `recv_one`/`recv_two` (Step 6 receipts).
+  Remaining for Ackerman: `AckPent6Hyp` (Props. 2.16–2.18, 2.22–2.25, Lemmas 2.19–2.21, 2.26,
+  2.27).
