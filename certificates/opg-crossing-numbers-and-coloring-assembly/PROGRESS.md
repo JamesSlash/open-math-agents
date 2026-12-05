@@ -42,6 +42,14 @@
   - `Albertson/AckP214.lean`: **Prop. 2.14** (`p214`, `p214_gen`: |P(f)| ≤ |P'(f)| ≤ |f| − |V(f)|
     and the share bound `share_ge`), plus `recv_one`/`recv_two` (a negative 0-pentagon receives at
     least the shares of its giving faces), the bookkeeping for Lemmas 2.19–2.27.
+  - `Albertson/AckP216.lean` (foundations `57b21b2`): **Prop. 2.16** (`p216`, `p216_nonneg`).
+    The setting: a negative 0-pentagon giving in Step 1 through e₀ and e₁, and through e₃ to a
+    0-triangle or to a 1-triangle with one wedge quadrilateral. Such a pentagon gets ≥ 2/3 from
+    f₀. New tools for the remaining 0-pentagon lemmas:
+    - `real_end` (five crossings are too many);
+    - `wedge_empty_Ed` / `wedge_empty_Gd` (empty wedges);
+    - `nb_fr0` (the face across a giving edge has no real corner);
+    - `pv_card_lt` (the P'(f) bound with one excluded corner).
 
 ### Open inputs after this session (hypotheses of `main_of_pent`) and what each needs
 1. `SmallCasesHyp` (5 ≤ s ≤ 18). s = 5 is *equivalent* to the Four Colour Theorem; s = 6 uses the
@@ -51,9 +59,9 @@
    8 ≤ s ≤ 18 has a uniform sampling route (SMALLCASES_PLAN.md §2). It needs the r+2 structure
    lemma, cr(TK_r) ≥ cr(K_r) and a tail argument.
 2. `BK4aHyp`: Büngener–Kaufmann Thm 4(a), a discharging proof of the same kind as Ackerman's.
-3. `AckPentHyp`: Ackerman Props. 2.16–2.18, 2.22–2.25 and Lemmas 2.19–2.21, 2.26, 2.27, about
-   ten pages of case analysis on 0-pentagons (wedge chains + the four-crossings count, as in
-   Prop. 2.11). Prop. 2.14 and the Step 6 bookkeeping are done.
+3. `AckPentHyp`: Ackerman Props. 2.17, 2.18, 2.22–2.25 and Lemmas 2.19–2.21, 2.26, 2.27. This is
+   case analysis on 0-pentagons: wedge chains plus the four-crossings count, as in Prop. 2.11.
+   Done so far: Props. 2.14 and 2.16 and the Step 6 bookkeeping.
 4. `HararyHillHyp`: cr(K_r) ≤ Z(r). This needs an explicit polygonal drawing of K_r (the cylindrical
    Harary–Hill/Blažek–Koman drawing) inside the `Drawing` framework, with its crossings counted.
 5. `SmallExcessHyp`: s ≥ 19, n ≤ s + 5. This needs the Barát–Tóth Cor. 11 / Luiz–Richter
