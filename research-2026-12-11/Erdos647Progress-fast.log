@@ -1,0 +1,3 @@
+'Erdos647Progress.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos647Progress.smoothScreen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos647Progress.falsePositives' depends on axioms: [propext, Classical.choice, Quot.sound]
