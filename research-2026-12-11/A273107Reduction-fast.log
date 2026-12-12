@@ -1,0 +1,2 @@
+'OMA.R_oeis_a273107_R1.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a273107_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]

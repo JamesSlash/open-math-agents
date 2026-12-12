@@ -1,0 +1,5 @@
+Bound 100000000 triples in two families 22608846
+Residual for 4 not dividing n 112
+Last ten [(4799, 1), (5831, 1), (6551, 1), (6719, 1), (6911, 1), (7991, 1), (8231, 1), (12335, 1), (14639, 0), (24671, 1)]
+Original predicate below two for 4 not dividing n {1: 0, 2: 1, 5: 0, 6: 1, 7: 1, 9: 1, 10: 1, 23: 1, 25: 1, 26: 1, 31: 1, 42: 1, 55: 1}
+PASS. Scaling and the checked transitions imply the conjecture through 100000000
