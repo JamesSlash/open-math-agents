@@ -1,0 +1,8 @@
+'OMA.R_oeis_a273107_R1.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a273107_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunBinary.two_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunBinary.prime_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunBinary.composite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunCover.squarefree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a273107_R1.through_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a273107_R1.sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
